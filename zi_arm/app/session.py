@@ -74,7 +74,6 @@ class Session:
         except Refusal as r:
             self.note = {"kind": "refused", "code": r.code, "params": r.params}
         finally:
-            self.arm.motion.busy = False
             if self.run:
                 self.run = dict(self.run, active=False)
 
