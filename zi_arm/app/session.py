@@ -16,13 +16,14 @@ NOTES = ("arrived", "lift_done", "parked", "stopped", "powered", "limp", "tour_d
 
 
 class Session:
-    def __init__(self, arm, programs, sim, inspector=None, inspection="off"):
+    def __init__(self, arm, programs, sim, inspector=None, inspection="off", settings=None):
         self.arm = arm
         self.programs = programs
         self.sim = sim
         self.inspector = inspector         # the Inspector port, or None when no service is set up
         self.inspection = inspection       # "live", "fake" or "off": told to the page
         self.board = None                  # the board last inspected, or in work (app/inspection.py)
+        self.settings = settings           # Store of arm.json, or None when the settings are not to be written
         self.note = None
         self.run = None                    # {"name", "step", "active"}: the program step in hand, or the last one done
         self.seq = 0                       # number of commands taken so far

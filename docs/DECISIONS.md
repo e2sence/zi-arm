@@ -107,3 +107,12 @@ drop the board, aside from the motion, so a slow service never delays a stop.
 With `--sim` and no inspect.json the composition root uses `FakeInspect`, which passes every
 board. Why: the full cycle and its page can be rehearsed with no service, phone or network.
 It cannot reach a real station: without inspect.json a real station has no inspector at all.
+
+## D16. Joint zeros are declared, not searched for (2026-12-05)
+
+The operator puts the arm in a reference pose and declares it (`zero`), and reverses a joint
+that counts the wrong way (`flip`); the result is written to arm.json. Why: the drives are
+direct, the encoders absolute within a turn, and there are no limit switches to home against.
+Angles are read modulo 360 degrees, so the controller's turn count never matters; in return
+every joint's limits must lie inside -180..180, which the settings check enforces.
+A simulated arm on the example settings takes the declaration until restart and writes nothing.

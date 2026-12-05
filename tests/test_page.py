@@ -39,12 +39,12 @@ class Page(unittest.TestCase):
     def test_the_page_has_words_for_every_code(self):
         texts = read(os.path.join(WEB, "js", "texts.js"))
         for code in CODES + NOTES:
-            self.assertRegex(texts, r"\b%s: \(" % code, "web/js/texts.js has no text for '%s'" % code)
+            self.assertTrue(re.search(r"\b%s: \(" % code, texts), "web/js/texts.js has no text for '%s'" % code)
 
     def test_the_protocol_document_lists_every_code_and_command(self):
         doc = read(os.path.join(ROOT, "docs", "PROTOCOL.md"))
         for name in CODES + NOTES + tuple(COMMANDS):
-            self.assertIn("`%s`" % name, doc, "docs/PROTOCOL.md does not mention `%s`" % name)
+            self.assertTrue("`%s`" % name in doc, "docs/PROTOCOL.md does not mention `%s`" % name)
 
     def test_the_page_only_sends_commands_that_exist(self):
         sent = set()
@@ -59,7 +59,7 @@ class Page(unittest.TestCase):
         # docs/DECISIONS.md, D4: the page asks `plan`; an inverse solution needs acos or asin
         for path in page_files():
             if path.endswith(".js"):
-                self.assertNotRegex(read(path), r"Math\.(acos|asin)|WebSocket", os.path.relpath(path, ROOT))
+                self.assertIsNone(re.search(r"Math\.(acos|asin)|WebSocket", read(path)), os.path.relpath(path, ROOT))
 
     def test_everything_the_page_loads_exists(self):
         html = read(os.path.join(WEB, "index.html"))
@@ -75,7 +75,7 @@ class Page(unittest.TestCase):
     def test_no_third_party_hosts(self):
         for path in page_files():
             if path.endswith((".html", ".js", ".css")):
-                self.assertNotRegex(read(path), r"https?://", os.path.relpath(path, ROOT))
+                self.assertIsNone(re.search(r"https?://", read(path)), os.path.relpath(path, ROOT))
 
     @unittest.skipUnless(shutil.which("node"), "Node is not installed: the page's own tests are skipped")
     def test_the_pages_own_tests_pass(self):

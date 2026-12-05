@@ -61,6 +61,28 @@ the same steps and sends nothing.
 The numbers in `travel` come from a collision study of the CAD assembly (docs/DECISIONS.md, D5).
 If the phone sled, the head bracket or link 2 change shape, the study must be repeated.
 
+## Setting up the joints (once after assembly)
+
+A controller reports turns from wherever its magnet happened to sit. Set-up tells the program
+where each joint's zero is and which way it counts. On the page: "Joint set-up" in the side panel.
+
+1. Start the process. The motors are off.
+2. Direction first. Turn each joint by hand the way the page's model should turn and watch its
+   angle: J1 and J2 counter-clockwise seen from above is positive, J3 the same, J4 positive is
+   up. If a joint counts the other way, press its "↔".
+3. Put the arm in the reference pose: links 1 and 2 in one straight line along the table's X
+   axis, the phone's long side across it, the lift bars level (check them with a spirit level;
+   with its motor off the lift rests on its stop, so switch the motors on and bring it level
+   with the J4 slider first).
+4. Press "Take this pose as the zeros of all joints", or "0° here" for one joint at a time.
+
+The result is written to `zero` and `sign` in arm.json. Nothing moves during set-up, and it is
+refused while the arm is moving. It must be repeated if a motor, a magnet or a controller is
+remounted.
+
+After set-up, check `gravity_nm` on the lift: with the motors on and the bars level, the lift
+must hold without sagging; if it pushes down instead, the value has the wrong sign.
+
 ## Teaching a program
 
 The program is the table under the 3D view; hand control stays in the side panel, so both are

@@ -85,6 +85,7 @@ packages. three.js is vendored as one file. The same 200-line rule applies, chec
 | `js/status.js`, `js/manual.js` | the side panel: status, stop, hand control |
 | `js/programs.js`, `js/steps.js` | the program dock under the 3D view: toolbar and the table of steps |
 | `js/camera.js` | pairing the phone that is the station's camera |
+| `js/setup.js` | joint set-up: zeros and directions |
 | `js/dom.js` | element helpers |
 
 The page computes no kinematics. It poses the model from the joint angles in the state, takes

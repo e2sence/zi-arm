@@ -41,11 +41,12 @@ def build_bus(cfg, sim):
     return MoteusBus(cfg["bus_map"], [j["id"] for j in cfg["joints"]])
 
 
-async def serve(cfg, sim, host, port, programs_path, started=None, inspection=None):
+async def serve(cfg, sim, host, port, programs_path, started=None, inspection=None, settings_path=None):
     """Run the station until cancelled. started: a future that receives (session, port)."""
     arm = Arm(cfg, build_bus(cfg, sim))
     await arm.start()
-    session = Session(arm, Programs(JsonFile(programs_path)), sim, *build_inspector(inspection, sim))
+    settings = JsonFile(settings_path) if settings_path else None
+    session = Session(arm, Programs(JsonFile(programs_path)), sim, *build_inspector(inspection, sim), settings=settings)
     api = Api(session)
     server = Server(api.routes(), api.streams(), os.path.join(config.ROOT, "web"))
     try:
@@ -89,7 +90,9 @@ def main():
     try:
         cfg = config.load(a.config, sim=a.sim)
         inspection = config.load_inspection(a.inspect)
-        asyncio.run(until_stopped(serve(cfg, a.sim, a.host, a.port, a.programs, inspection=inspection)))
+        path = config.locate(a.config, a.sim)
+        asyncio.run(until_stopped(serve(cfg, a.sim, a.host, a.port, a.programs, inspection=inspection,
+                                        settings_path=path if config.writable(path) else None)))
     except (config.ConfigError, Refusal) as e:
         sys.exit("zi_arm: %s" % e)
     except OSError as e:                               # the port is taken, the web folder is missing...

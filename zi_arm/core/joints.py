@@ -24,6 +24,23 @@ class Joints:
         """The controller position for a joint angle, within one turn of the zero."""
         return j.get("zero", 0.0) + j.get("sign", 1) * degrees / 360.0
 
+    def set_zero(self, index, turns, angle=0.0):
+        """Make the controller position `turns` read as `angle` degrees on joint `index`."""
+        j = self.cfg[index]
+        j["zero"] = turns - j.get("sign", 1) * angle / 360.0
+
+    def flip(self, index, turns):
+        """Reverse a joint's direction, keeping the angle it reads at controller position `turns`."""
+        j = self.cfg[index]
+        angle = self.degrees(j, turns)
+        j["sign"] = -j.get("sign", 1)
+        self.set_zero(index, turns, angle)
+
+    def calibration(self):
+        """What setting up the joints decides: [{"name", "id", "zero", "sign"}]."""
+        return [{"name": j["name"], "id": j["id"], "zero": round(j.get("zero", 0.0), 6), "sign": j.get("sign", 1)}
+                for j in self.cfg]
+
     def own_pace(self):
         """{id: (velocity, accel)} as configured, turns/s and turns/s^2."""
         return {j["id"]: (j.get("velocity", 0.25), j.get("accel", 0.5)) for j in self.cfg}

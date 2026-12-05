@@ -82,6 +82,17 @@ If a step fails or the operator stops, the service is told to drop the board. Wi
 `camera` replies with the link the phone must open and its QR code as rows of `0` and `1`
 (`1` is a dark module).
 
+### Setting up the joints
+
+Done once after assembly (docs/OPERATIONS.md). Neither command moves the arm; both are refused
+with `busy` while it is moving. Both reply `{"joints": [{"name", "id", "zero", "sign"}],
+"saved": true | false}`; `saved` is false when the process runs from the example settings.
+
+| op | fields | effect |
+|---|---|---|
+| `zero` | `at: [a1..a4]`, `null` = leave | declare that joint i stands at `at[i]` degrees now |
+| `flip` | `joint` (0-based) | reverse the direction in which the joint counts; its present angle stays |
+
 ## GET /api/events
 
 Server-Sent Events. Two event types.
@@ -121,6 +132,7 @@ Refusals (`error.code`, `fault.code`, `note.code` with kind `refused`):
 | `program_exists` | `name` | |
 | `empty_program` | `name` | |
 | `no_step` | `step` (1-based) | |
+| `busy` | | the arm is moving; stop it first |
 | `sim_only` | | only a simulated arm can do this |
 | `no_answer` | `joints` | controllers do not answer |
 | `fault` | `joint fault` | a controller reports a fault |

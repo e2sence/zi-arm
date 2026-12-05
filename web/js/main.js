@@ -9,6 +9,7 @@ import { createManual } from './manual.js';
 import { createOverlay } from './overlay.js';
 import { createPrograms } from './programs.js';
 import { createScene } from './scene.js';
+import { createSetup } from './setup.js';
 import { createStatus } from './status.js';
 import * as texts from './texts.js';
 
@@ -51,12 +52,14 @@ async function start() {
 
   const status = createStatus(app, scene), manual = createManual(app), programs_ = createPrograms(app);
   createCamera(app);
+  const setup = createSetup(app);
   ['v-ref', 'v-hw'].forEach((id) => $(id).addEventListener('change', () => app.render()));
 
   app.render = () => {
     status.render();
     manual.render();
     programs_.mark();
+    setup.render();
     const st = S.st;
     if (!st || !overlay) return;
     const ghost = ghostPose(S.edit, st), shown = [$('v-ref').checked, $('v-hw').checked];

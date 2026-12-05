@@ -118,6 +118,17 @@
         </div>
       </section>
       <section>
+        <details class="setup" id="setup">
+          <summary class="label">Наладка осей</summary>
+          <p class="note">Делается один раз после сборки. Поставьте руку в исходную позу: звенья вытянуты в одну линию
+            вдоль оси X, телефон длинной стороной поперёк, тяги подъёма горизонтально. Затем нажмите «Принять за нули».
+            Если ось на странице вращается в обратную сторону, нажмите «↔» у этой оси.</p>
+          <div id="setup-rows"></div>
+          <p><button type="button" id="setup-all">Принять эту позу за нули всех осей</button></p>
+          <p class="note" id="setup-note"></p>
+        </details>
+      </section>
+      <section>
         <p class="label">Показать</p>
         <label class="check"><input type="checkbox" id="v-ref" checked> Моторы, платы, телефон</label>
         <label class="check"><input type="checkbox" id="v-hw" checked> Подшипники и болты</label>

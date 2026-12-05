@@ -26,6 +26,7 @@ class Config(unittest.TestCase):
                              (lambda c: c["joints"][1].update(id=c["joints"][0]["id"]), "share"),
                              (lambda c: c["joints"][0].update(sign=2), "sign"),
                              (lambda c: c["joints"][0].update(min=10, max=5), "min"),
+                             (lambda c: c["joints"][0].update(max=180), "inside -180..180"),
                              (lambda c: c["joints"][0].pop("max"), "max")):
             cfg = json.loads(json.dumps(good))
             change(cfg)

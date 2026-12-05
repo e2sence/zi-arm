@@ -40,5 +40,12 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .actions button.stop { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; flex: 1 0 100%; padding: 12px; font-size: 15px; }
 .actions button:disabled, .joint input:disabled { opacity: .45; cursor: default; }
 .actions { margin-top: 0; }
+.setup summary { cursor: pointer; margin: 0; }
+.setup .srow { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto auto; gap: 6px; align-items: center; margin: 4px 0; font-size: 13px; }
+.setup .srow b { font: 500 14px var(--font-mono); }
+.setup .srow output { font: 400 13px var(--font-mono); font-variant-numeric: tabular-nums; }
+.setup button { font: 500 12px var(--font-body); padding: 6px 9px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+.setup button:hover { border-color: var(--accent); color: var(--accent); }
+.setup button:disabled { opacity: .45; cursor: default; }
 
 .actions button[hidden] { display: none; }

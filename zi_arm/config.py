@@ -10,12 +10,23 @@ class ConfigError(Exception):
     pass
 
 
-def load(path=None, sim=False):
-    """arm.json next to the package; a simulated arm may run from the example file."""
+def locate(path=None, sim=False):
+    """The settings file in use: arm.json next to the package; a simulated arm may run from the
+    example file, which is never written to."""
     if path is None:
         path = os.path.join(ROOT, "arm.json")
         if sim and not os.path.exists(path):
             path = os.path.join(ROOT, "arm.example.json")
+    return path
+
+
+def writable(path):
+    """Settings found by set-up (joint zeros) may be written back, except into the example."""
+    return os.path.basename(path) != "arm.example.json"
+
+
+def load(path=None, sim=False):
+    path = locate(path, sim)
     try:
         with open(path, encoding="utf-8") as f:
             cfg = json.load(f)
@@ -45,6 +56,10 @@ def check(cfg, path="settings"):
             raise ConfigError("%s: %s sign must be 1 or -1" % (path, j["name"]))
         if not j["min"] < j["max"]:
             raise ConfigError("%s: %s min must be below max" % (path, j["name"]))
+        # a controller knows its position within one turn only; angles are read modulo 360, so a
+        # joint's range must stay inside half a turn each way for the reading to be unambiguous
+        if j["min"] <= -180 or j["max"] >= 180:
+            raise ConfigError("%s: %s limits must lie inside -180..180" % (path, j["name"]))
 
 
 def sim_start(cfg):

@@ -12,8 +12,8 @@ CODES = (
     "out_of_reach", "too_close", "height_out_of_range", "joint_limit", "head_in_link",
     # what was asked makes no sense
     "bad_command", "bad_step", "no_program", "no_step", "program_exists", "empty_program",
-    # only a simulated arm can do it
-    "sim_only",
+    # not now, or only a simulated arm can do it
+    "busy", "sim_only",
     # the hardware did not comply
     "no_answer", "fault", "watchdog", "move_timeout", "not_at_rest",
     # Zone Inspect: not set up, cannot be reached, or said no (its own reason is in the parameters)

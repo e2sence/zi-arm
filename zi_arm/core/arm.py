@@ -104,6 +104,31 @@ class Arm:
             if d is not None and not self.cycle.powered(j["id"]):
                 self.cycle.bus.push(j["id"], self.joints.turns(j, max(lo, min(hi, d))))
 
+    # ---- setting up -------------------------------------------------------------
+    def _still(self):
+        if self.motion.busy:
+            raise Refusal("busy")
+
+    def zero(self, at):
+        """Declare where the joints are: at[i] degrees for joint i, None to leave it.
+        The operator has put the arm in a known pose; nothing moves."""
+        self._still()
+        for i, (angle, (lo, hi)) in enumerate(zip(at, self.joints.limits)):
+            if angle is not None and not lo <= angle <= hi:
+                raise Refusal("joint_limit", joint=i + 1, angle=round(angle, 1), min=lo, max=hi)
+        for i, angle in enumerate(at):
+            if angle is not None:
+                self.joints.set_zero(i, self.cycle.state[self.joints.ids[i]].position, angle)
+        return self.joints.calibration()
+
+    def flip(self, index):
+        """Reverse the direction in which joint `index` counts; its present angle stays."""
+        self._still()
+        if not 0 <= index < len(self.joints):
+            raise Refusal("bad_command", field="joint")
+        self.joints.flip(index, self.cycle.state[self.joints.ids[index]].position)
+        return self.joints.calibration()
+
     # ---- moves ------------------------------------------------------------------
     async def move(self, degrees, timeout=30.0):
         await self.motion.move(degrees, timeout)

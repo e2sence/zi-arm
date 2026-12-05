@@ -13,9 +13,9 @@ recorded hardware run.
    commit `ec69b23`), not against the service. Unknown until a real run: timing of a frame
    taken through the phone, behaviour on a weak network, and whether the QR code drawn by
    `web/js/camera.js` scans (the page has only been shown an empty one).
-3. **No joint zeroing procedure.** `zero` in arm.json must be set by hand. To do: a command and
-   a page for it, and a check that each joint's working range does not cross the encoder's
-   turn boundary.
+3. **Joint set-up has never been done on hardware.** The commands and the page exist and are
+   tested on the simulated arm; the procedure in docs/OPERATIONS.md is written from the
+   mechanics, not from doing it.
 4. **The lift is not held without power.** By design the mechanical stop carries it; not yet
    verified on the built arm.
 5. **Collision numbers are from ideal CAD geometry.** At the field's near corner (280, -150)
