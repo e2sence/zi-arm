@@ -316,7 +316,6 @@ details summary { cursor: pointer; font-size: 13px; }
       <p class="label">Показать</p>
       <label class="check"><input type="checkbox" id="v-ref" checked> Моторы, платы, телефон</label>
       <label class="check"><input type="checkbox" id="v-hw" checked> Подшипники и болты</label>
-      <label class="check"><input type="checkbox" id="v-work" checked> Плата на столе</label>
     </section>
     </div>
 
@@ -638,7 +637,7 @@ details summary { cursor: pointer; font-size: 13px; }
         if (r.group === 'drive') holder.position.set(0, 0, -m.ZA);
         if (r.group === 'follow') holder.position.set(0, 0, -(m.ZA + m.SP));
         (r.group === 'g3' ? g.mod : g[r.group]).add(holder);
-        items.push({ holder: holder, kind: r.name === 'pcba' ? 'work' : r.printed ? 'print' : (/bolt|brg|bearing|stop/.test(r.name) ? 'hw' : 'ref') });
+        items.push({ holder: holder, kind: r.name === 'pcba' ? 'work' : r.printed ? 'print' : (/bolt|brg|bearing|stop|magnet/.test(r.name) ? 'hw' : 'ref') });
       });
       g.items = items;
       root.add(g.all);
@@ -756,7 +755,7 @@ details summary { cursor: pointer; font-size: 13px; }
       markSteps();
 
       var showRef = document.getElementById('v-ref').checked, showHw = document.getElementById('v-hw').checked;
-      var showWork = document.getElementById('v-work').checked;
+      var showWork = true;
       arm.items.forEach(function (it) {
         it.holder.visible = it.kind === 'print' || (it.kind === 'work' ? showWork : it.kind === 'ref' ? showRef : showHw);
       });
@@ -791,7 +790,15 @@ details summary { cursor: pointer; font-size: 13px; }
       });
       document.getElementById('fr').textContent = fmt(2 * h * tl) + ' × ' + fmt(2 * h * ts);
       document.getElementById('yaw').textContent = Math.round(wrap(L.psi * 180 / Math.PI)) + '°';
-      draw();
+      // the state arrives 20 times a second; the scene is redrawn only when something in it has moved
+      var sig = q.map(function (v) { return v.toFixed(2); }).join() + '|' + (far ? want.map(function (v) { return v.toFixed(1); }).join() : '') + '|' + showRef + showHw;
+      if (sig !== lastSig) { lastSig = sig; redraw(); }
+    }
+    var lastSig = '', pending = false;
+    function redraw() {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(function () { pending = false; draw(); });
     }
 
     var pointers = {}, pinch = 0;
@@ -835,7 +842,7 @@ details summary { cursor: pointer; font-size: 13px; }
     Array.prototype.forEach.call(cubeEl.querySelectorAll('button'), function (b) {
       b.addEventListener('click', function () { goView(rad(+b.dataset.az), rad(+b.dataset.el), view.dist); });
     });
-    ['v-work', 'v-ref', 'v-hw'].forEach(function (id) { document.getElementById(id).addEventListener('change', update); });
+    ['v-ref', 'v-hw'].forEach(function (id) { document.getElementById(id).addEventListener('change', update); });
 
     applyTheme();
     if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);

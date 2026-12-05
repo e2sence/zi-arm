@@ -6,7 +6,7 @@
   "tolerance_deg": 0.5,
   "geometry": { "L1": 220.0, "L2": 220.0, "lift_bar": 150.0, "lens_ahead": 58.0, "lens_height": 185.4, "elbow": -1 },
   "field": { "x0": 280.0, "size": 300.0 },
-  "travel": { "joint": 3, "above": -19, "turn": 2, "clear": [-151, 120] },
+  "travel": { "joint": 3, "above": -25, "turn": 2, "clear": [-151, 120] },
   "joints": [
     { "name": "J1", "id": 1, "sign": 1, "zero": 0.0, "min": -170, "max": 170, "velocity": 0.15, "accel": 0.25, "torque": 1.5, "sim_start": 60 },
     { "name": "J2", "id": 2, "sign": 1, "zero": 0.0, "min": -165, "max": 165, "velocity": 0.15, "accel": 0.3, "torque": 0.8, "sim_start": -120 },
