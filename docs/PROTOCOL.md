@@ -74,12 +74,14 @@ Server-Sent Events. Two event types.
 `state`: on connect, on every change (at most 20 times a second), and once a second otherwise.
 
     {"q": [..4], "target": [..4, null = motor off], "pose": [x, y, z, yaw],
+     "target_pose": null | [x, y, z, yaw],
      "joints": [{"name", "mode": "off|position|fault|timeout", "fault": 0, "torque": 0.0}],
      "busy": false, "powered": true, "fault": null | {"code", "params"},
      "note": null | {"kind": "done|info|refused", "code", "params"},
      "run": null | {"name", "step", "active"}, "seq": 12}
 
 `seq` counts accepted commands. `run` is the program step in hand, or the last one done.
+`target_pose` is where the commanded angles put the lens; null while any motor is off.
 
 ## Codes
 

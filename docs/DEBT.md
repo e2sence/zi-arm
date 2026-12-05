@@ -11,18 +11,18 @@ recorded hardware run.
 2. **The "shot" step takes no picture.** It waits for rest and leaves an `info` note. To do:
    an `Inspector` port in `app/ports.py`, an adapter for the Zone Inspect station API, a fake
    for the tests.
-3. **The operator's page still speaks the prototype's WebSocket protocol** and does not work
-   with this server. To do: split `web/index.html` into modules of at most 200 lines, move it to
-   docs/PROTOCOL.md, take its kinematics out (D4), give it the code-to-text table (D7), and
-   extend `tests/test_architecture.py` to the `web` folder.
-4. **No joint zeroing procedure.** `zero` in arm.json must be set by hand. To do: a command and
+3. **No joint zeroing procedure.** `zero` in arm.json must be set by hand. To do: a command and
    a page for it, and a check that each joint's working range does not cross the encoder's
    turn boundary.
-5. **The lift is not held without power.** By design the mechanical stop carries it; not yet
+4. **The lift is not held without power.** By design the mechanical stop carries it; not yet
    verified on the built arm.
-6. **Collision numbers are from ideal CAD geometry.** At the field's near corner (280, -150)
+5. **Collision numbers are from ideal CAD geometry.** At the field's near corner (280, -150)
    the clearance at a lens height of 120 mm is 2 mm, before any sag of printed links. To verify
    on the built arm.
-7. **No motion log.** Planned: record angles, torques and faults; replay on the page's model.
-8. **No service unit for the Pi.** `deploy.sh` restarts a `zi_arm` service that is not defined
+6. **No motion log.** Planned: record angles, torques and faults; replay on the page's model.
+7. **No service unit for the Pi.** `deploy.sh` restarts a `zi_arm` service that is not defined
    in this repository yet.
+8. **The camera's field of view on the page is approximate** (69 by 42 degrees, `web/js/overlay.js`).
+   To measure on a real frame at a known height.
+9. **The page has been exercised only in headless Chromium.** Not yet seen on the Pi's own
+   browser or in Safari; rendering speed on the Pi 4 is unmeasured.

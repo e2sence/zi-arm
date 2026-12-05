@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Marks the page\u0027s scripts as ES modules for Node, which runs their tests. Nothing is installed from npm."
+}

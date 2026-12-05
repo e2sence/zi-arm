@@ -9,7 +9,7 @@ Python 3.8+. On the station (Raspberry Pi 4, pi3hat, four moteus controllers) it
 vendor driver as well.
 
     ./run.sh --sim        # then open http://localhost:8080/
-    ./test.sh             # every test, nothing to install
+    ./test.sh             # every test, nothing to install (the page's own tests run if Node is present)
 
 ## Status
 
@@ -17,7 +17,7 @@ vendor driver as well.
 |---|---|
 | Kinematics, self-collision rule, motion, programs | working, tested on the simulated arm |
 | HTTP interface (docs/PROTOCOL.md) | working, tested |
-| Operator's page | being ported to the HTTP interface: see docs/DEBT.md, item 3 |
+| Operator's page | working; checked in headless Chromium only: docs/DEBT.md, item 9 |
 | moteus bus on the pi3hat | written, never run on hardware: docs/DEBT.md, item 1 |
 | Zone Inspect link (the "shot" step) | not written: docs/DEBT.md, item 2 |
 
@@ -38,7 +38,7 @@ vendor driver as well.
     zi_arm/drivers    the bus: simulation, moteus on pi3hat
     zi_arm/app        the station: hand control, program editor, runner
     zi_arm/adapters   files and HTTP
-    web/              the operator's page and the arm's model
+    web/              the operator's page (ES modules, no build step) and the arm's model
     tests/            unit, contract, scenario, protocol and architecture tests
 
 ## Licence

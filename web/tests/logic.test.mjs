@@ -1,0 +1,87 @@
+// Run: node --test web/tests   (test.sh does it when Node is installed)
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { ghostPose, isLimp, nextZone, programNames, sceneKey, sliderPose, statusKey, wrap } from '../js/logic.js';
+import { latestOnly } from '../js/link.js';
+import * as texts from '../js/texts.js';
+
+const state = (over) => ({ q: [60, -120, 60, -30], target: [60, -120, 60, -30], pose: [408, 0, 110, 0],
+  target_pose: [408, 0, 110, 0], busy: false, powered: true, fault: null, run: null, note: null, ...over });
+
+test('wrap keeps angles in -180..180', () => {
+  assert.equal(wrap(190), -170);
+  assert.equal(wrap(-190), 170);
+  assert.equal(wrap(45), 45);
+});
+
+test('statusKey names what the arm is doing', () => {
+  assert.equal(statusKey(false, state()), 'no_link');
+  assert.equal(statusKey(true, null), 'no_link');
+  assert.equal(statusKey(true, state()), 'holding');
+  assert.equal(statusKey(true, state({ busy: true })), 'moving');
+  assert.equal(statusKey(true, state({ busy: true, run: { name: 'A', step: 1, active: true } })), 'program');
+  assert.equal(statusKey(true, state({ busy: true, run: { name: 'A', step: 1, active: false } })), 'moving');
+  assert.equal(statusKey(true, state({ powered: false, target: [null, null, null, null] })), 'off');
+  assert.equal(statusKey(true, state({ target: [null, null, null, -30] })), 'limp');
+  assert.equal(statusKey(true, state({ target: [60, null, null, -30] })), 'partial');
+  assert.equal(statusKey(true, state({ fault: { code: 'fault', params: { joint: 'J1', fault: 33 } } })), 'fault');
+});
+
+test('the ghost shows only a pose that differs from the arm', () => {
+  assert.equal(ghostPose(null, state()), null);
+  assert.deepEqual(ghostPose(null, state({ target: [70, -120, 60, -30] })), [70, -120, 60, -30]);
+  assert.deepEqual(ghostPose([10, 0, 0, 0], state()), [10, 0, 0, 0]);
+  assert.equal(ghostPose(null, state({ target: [null, null, null, -30] })), null);
+  assert.equal(ghostPose([60.5, -120, 60, -30], state()), null);
+  assert.equal(ghostPose(null, null), null);
+});
+
+test('sliders follow the drag, then the command, then the arm', () => {
+  assert.deepEqual(sliderPose({ x: 1, y: 2, z: 3 }, state()), [1, 2, 3]);
+  assert.deepEqual(sliderPose(null, state({ target_pose: [500, 10, 200, 0] })), [500, 10, 200]);
+  assert.deepEqual(sliderPose(null, state({ target_pose: null })), [408, 0, 110]);
+  assert.equal(sliderPose(null, null), null);
+});
+
+test('a new shot gets the serial number first, then the next zone', () => {
+  assert.equal(nextZone([]), 'serial');
+  assert.equal(nextZone([{ type: 'shot', zone: 'serial' }]), 1);
+  assert.equal(nextZone([{ type: 'shot', zone: 'serial' }, { type: 'move' }, { type: 'shot', zone: 4 }]), 5);
+});
+
+test('programs are listed in order; isLimp; sceneKey changes with the pose', () => {
+  assert.deepEqual(programNames({ b: {}, a: {}, C: {} }), ['a', 'b', 'C']);
+  assert.equal(isLimp([1, null, 3, 4]), true);
+  assert.equal(isLimp([1, 2, 3, 4]), false);
+  const a = sceneKey(state(), null, [true, true]);
+  assert.equal(a, sceneKey(state({ note: { code: 'x' } }), null, [true, true]));
+  assert.notEqual(a, sceneKey(state({ q: [61, -120, 60, -30] }), null, [true, true]));
+  assert.notEqual(a, sceneKey(state(), [1, 2, 3, 4], [true, true]));
+  assert.notEqual(a, sceneKey(state(), null, [false, true]));
+});
+
+test('latestOnly drops answers that a newer request has overtaken', async () => {
+  const seen = [];
+  const gates = [];
+  const ask = latestOnly((n) => new Promise((resolve) => gates.push(() => resolve(n))), (n) => seen.push(n));
+  ask(1); ask(2); ask(3);
+  assert.equal(gates.length, 1);                       // one in flight
+  gates.shift()();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual(seen, []);                          // 1 was overtaken: its answer is not shown
+  gates.shift()();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual(seen, [3]);                         // 2 was never sent
+});
+
+test('texts: refusals, notes and statuses read as sentences', () => {
+  assert.match(texts.refusal({ code: 'out_of_reach', params: { x: 900, y: 0, over: 252.7 } }), /253 мм/);
+  assert.match(texts.refusal({ code: 'joint_limit', params: { joint: 4, angle: -35, min: -30, max: 30 } }), /J4/);
+  assert.equal(texts.refusal({ code: 'never_heard_of' }), 'Отказ: never_heard_of');
+  assert.equal(texts.note(null), '');
+  assert.match(texts.note({ kind: 'refused', code: 'head_in_link', params: { min_lift: -25 } }), /^Отказ: /);
+  assert.equal(texts.note({ kind: 'done', code: 'program_done', params: { name: 'A' } }), 'Программа «A» выполнена');
+  assert.match(texts.status('fault', state({ fault: { code: 'fault', params: { joint: 'J1', fault: 33 } } })), /J1.*33/);
+  assert.equal(texts.mm(0.4), '0 мм');
+  assert.equal(texts.degrees(-12.34), '-12,3°');
+});

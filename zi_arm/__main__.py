@@ -5,6 +5,7 @@ import argparse
 import asyncio
 import logging
 import os
+import signal
 import sys
 
 from . import config
@@ -34,16 +35,32 @@ async def serve(cfg, sim, host, port, programs_path, started=None):
     session = Session(arm, Programs(JsonFile(programs_path)), sim)
     api = Api(session)
     server = Server(api.routes(), api.streams(), os.path.join(config.ROOT, "web"))
-    port = await server.start(host, port)
-    log.info("%s, page at http://%s:%d/", "SIMULATED arm" if sim else "arm on pi3hat",
-             "localhost" if host in ("0.0.0.0", "") else host, port)
-    if started:
-        started.set_result((session, port))
     try:
+        port = await server.start(host, port)
+        log.info("%s, page at http://%s:%d/", "SIMULATED arm" if sim else "arm on pi3hat",
+                 "localhost" if host in ("0.0.0.0", "") else host, port)
+        if started:
+            started.set_result((session, port))
         await asyncio.Event().wait()
     finally:
         await server.close()
         await session.close()                          # lowers the lift and switches the motors off
+
+
+async def until_stopped(work):
+    """Run until Ctrl+C or a service manager's SIGTERM; either way the work is cancelled, so its
+    cleanup runs. Without this a SIGTERM would kill the process with the motors still on."""
+    task = asyncio.ensure_future(work)
+    loop = asyncio.get_running_loop()
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        try:
+            loop.add_signal_handler(sig, task.cancel)
+        except NotImplementedError:                    # Windows: Ctrl+C still arrives as KeyboardInterrupt
+            pass
+    try:
+        await task
+    except asyncio.CancelledError:
+        log.info("stopped")
 
 
 def main():
@@ -57,12 +74,13 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(name)s: %(message)s")
     try:
         cfg = config.load(a.config, sim=a.sim)
-        asyncio.run(serve(cfg, a.sim, a.host, a.port, a.programs))
+        asyncio.run(until_stopped(serve(cfg, a.sim, a.host, a.port, a.programs)))
     except (config.ConfigError, Refusal) as e:
         sys.exit("zi_arm: %s" % e)
+    except OSError as e:                               # the port is taken, the web folder is missing...
+        sys.exit("zi_arm: cannot start: %s" % e)
     except KeyboardInterrupt:
         pass
-
 
 if __name__ == "__main__":
     main()

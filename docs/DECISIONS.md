@@ -69,3 +69,16 @@ MoveIt (far more than four axes with one known obstacle need).
 Proprietary licence, the same as zone-inspect, in a public repository. `web/meshes.json`
 contains simplified geometry of the MAD 1005 and 8308 motors from their manufacturers' models,
 kept as is by the owner's decision; to be replaced by plain shapes if a manufacturer objects.
+
+## D11. The page is plain ES modules, no build step (2026-12-05)
+
+Why: nothing to install, nothing to keep up to date, and what is in the repository is exactly
+what the browser runs. Lost: a framework with a bundler. Reopen when: the panel grows past
+what hand-written DOM code keeps readable.
+
+## D12. The process stops on SIGTERM as on Ctrl+C (2026-12-05)
+
+Both cancel the main task, so the lift is lowered and the motors are switched off before the
+process leaves. Why: a service manager stops a service with SIGTERM, and without a handler the
+process would die with the motors on. `kill -9` and a power cut still skip this; the mechanical
+stop is what covers them.

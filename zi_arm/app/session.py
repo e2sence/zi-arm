@@ -10,6 +10,9 @@ import asyncio
 from ..domain.errors import Refusal
 
 PROTOCOL = 1
+# every note code a state may carry besides refusal codes; the page must have words for each
+NOTES = ("arrived", "lift_done", "parked", "stopped", "powered", "limp", "tour_done", "program_done",
+         "tour_point", "shot")
 
 
 class Session:
@@ -39,6 +42,8 @@ class Session:
         return bool(self._motion and not self._motion.done())
 
     def say(self, kind, code, **params):
+        if code not in NOTES:
+            raise ValueError("unknown note code: %s" % code)
         self.note = {"kind": kind, "code": code, "params": params}
 
     async def stop_motion(self):

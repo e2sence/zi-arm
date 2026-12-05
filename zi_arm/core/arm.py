@@ -45,6 +45,11 @@ class Arm:
     def pose(self):
         return kin.fk(self.angles(), self.geometry)
 
+    def _target_pose(self):
+        """Where the commanded angles put the lens; None while any motor is off."""
+        t = self.targets()
+        return None if None in t else [round(v, 2) for v in kin.fk(t, self.geometry)]
+
     def z_range(self):
         lo, hi = self.joints.limits[self.envelope.lift]
         return kin.lens_z(self.geometry, lo), kin.lens_z(self.geometry, hi)
@@ -55,6 +60,7 @@ class Arm:
             "q": [round(a, 3) for a in self.angles()],
             "target": [None if a is None else round(a, 3) for a in self.targets()],
             "pose": [round(v, 2) for v in self.pose()],
+            "target_pose": self._target_pose(),
             "joints": [{"name": j["name"], "mode": MODE_NAMES.get(c.state[j["id"]].mode, str(c.state[j["id"]].mode)),
                         "fault": c.state[j["id"]].fault, "torque": round(c.state[j["id"]].torque, 3)}
                        for j in self.joints],

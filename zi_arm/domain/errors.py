@@ -3,16 +3,26 @@
 A refusal carries a machine code and the numbers behind it, never display text. The page
 turns the code into words in the operator's language; logs print it as it is.
 
-Codes used in the project (docs/PROTOCOL.md lists their parameters):
-    out_of_reach, too_close, height_out_of_range, joint_limit, head_in_link     where the arm cannot stand
-    bad_command, bad_step, no_program, no_step, program_exists, empty_program    what was asked makes no sense
-    sim_only                                                                     only a simulated arm can do it
-    no_answer, fault, watchdog, move_timeout, not_at_rest                        the hardware did not comply
+docs/PROTOCOL.md gives the parameters of every code.
 """
+
+
+CODES = (
+    # where the arm cannot stand
+    "out_of_reach", "too_close", "height_out_of_range", "joint_limit", "head_in_link",
+    # what was asked makes no sense
+    "bad_command", "bad_step", "no_program", "no_step", "program_exists", "empty_program",
+    # only a simulated arm can do it
+    "sim_only",
+    # the hardware did not comply
+    "no_answer", "fault", "watchdog", "move_timeout", "not_at_rest",
+)
 
 
 class Refusal(Exception):
     def __init__(self, code, **params):
+        if code not in CODES:
+            raise ValueError("unknown refusal code: %s" % code)     # a code must be in the protocol before it is used
         super().__init__(code)
         self.code = code
         self.params = params

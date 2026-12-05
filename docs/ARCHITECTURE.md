@@ -2,7 +2,8 @@
 
 ## Rules
 
-These are checked by `tests/test_architecture.py`; a change that breaks one does not merge.
+These are checked by `tests/test_architecture.py` and `tests/test_page.py`; a change that
+breaks one does not merge.
 
 1. No module is longer than 200 lines.
 2. A layer imports only the layers listed for it below.
@@ -67,6 +68,26 @@ against every bus.
 
 State travels the other way as an event stream (`GET /api/events`).
 
+## The page
+
+`web/` is plain ES modules loaded by the browser as they are: no framework, no bundler, no npm
+packages. three.js is vendored as one file. The same 200-line rule applies, checked by
+`tests/test_page.py`.
+
+| Module | Holds |
+|---|---|
+| `js/main.js` | the page's state `S` and the wiring |
+| `js/link.js` | the protocol: hello, commands, the event stream |
+| `js/logic.js` | everything derived from the state; pure, tested with Node |
+| `js/texts.js` | every word shown: the code-to-text tables |
+| `js/scene.js`, `js/armview.js`, `js/overlay.js` | the 3D view, the arm and its ghost, field and camera cone |
+| `js/status.js`, `js/manual.js`, `js/programs.js`, `js/steps.js` | the panel |
+| `js/dom.js` | element helpers |
+
+The page computes no kinematics. It poses the model from the joint angles in the state, takes
+the lens pose from the state, and asks the `plan` command when it needs joint angles for a point.
+A module changes `S` and calls `app.render()`; nothing else is shared.
+
 ## Refusals
 
 Every "cannot do this" is a `domain.errors.Refusal` with a machine code and parameters, never
@@ -82,7 +103,9 @@ Programs store poses, not joint angles, so they survive re-zeroing a joint.
 ## Adding things
 
 - A command: a handler in the fitting `app` module, its name in that module's `COMMANDS`,
-  a section in docs/PROTOCOL.md, a test in `tests/test_commands.py`.
+  a row in docs/PROTOCOL.md, a test in `tests/test_commands.py`.
+- A refusal or note code: `domain/errors.py` CODES or `app/session.py` NOTES, a row in
+  docs/PROTOCOL.md, a line in `web/js/texts.js`. The tests fail until all three agree.
 - A step type: `domain/steps.py` (shape), `app/runner.py` (what it does), tests for both.
 - A bus: a class in `drivers/` that satisfies `Bus`, a subclass of `BusContract` in the tests,
   one line in `build_bus` in `__main__.py`.

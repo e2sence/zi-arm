@@ -1,0 +1,84 @@
+"""The operator's page against the project's rules and the protocol."""
+import os
+import re
+import shutil
+import subprocess
+import unittest
+
+from tests.helpers import ROOT
+from zi_arm.app.commands import COMMANDS
+from zi_arm.app.session import NOTES
+from zi_arm.domain.errors import CODES
+
+WEB = os.path.join(ROOT, "web")
+VENDORED = {"three.min.js", "three.LICENSE", "meshes.json"}      # third-party library and generated model data
+MAX_LINES = 200
+
+
+def page_files():
+    for base, _, names in os.walk(WEB):
+        for name in sorted(names):
+            if name not in VENDORED:
+                yield os.path.join(base, name)
+
+
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+class Page(unittest.TestCase):
+    def test_no_file_is_longer_than_200_lines(self):
+        seen = 0
+        for path in page_files():
+            seen += 1
+            count = read(path).count("\n")
+            self.assertLessEqual(count, MAX_LINES, "%s has %d lines" % (os.path.relpath(path, ROOT), count))
+        self.assertGreater(seen, 10)
+
+    def test_the_page_has_words_for_every_code(self):
+        texts = read(os.path.join(WEB, "js", "texts.js"))
+        for code in CODES + NOTES:
+            self.assertRegex(texts, r"\b%s: \(" % code, "web/js/texts.js has no text for '%s'" % code)
+
+    def test_the_protocol_document_lists_every_code_and_command(self):
+        doc = read(os.path.join(ROOT, "docs", "PROTOCOL.md"))
+        for name in CODES + NOTES + tuple(COMMANDS):
+            self.assertIn("`%s`" % name, doc, "docs/PROTOCOL.md does not mention `%s`" % name)
+
+    def test_the_page_only_sends_commands_that_exist(self):
+        sent = set()
+        for path in page_files():
+            if path.endswith(".js"):
+                sent |= set(re.findall(r"op: '([a-z_]+)'", read(path)))
+                sent |= set(re.findall(r"send\('([a-z_]+)'", read(path)))
+        self.assertGreater(len(sent), 12)
+        self.assertEqual(sent - set(COMMANDS), set())
+
+    def test_kinematics_stays_on_the_server(self):
+        # docs/DECISIONS.md, D4: the page asks `plan`; an inverse solution needs acos or asin
+        for path in page_files():
+            if path.endswith(".js"):
+                self.assertNotRegex(read(path), r"Math\.(acos|asin)|WebSocket", os.path.relpath(path, ROOT))
+
+    def test_everything_the_page_loads_exists(self):
+        html = read(os.path.join(WEB, "index.html"))
+        loaded = re.findall(r'(?:src|href)="([^"]+)"', html)
+        self.assertGreaterEqual(len(loaded), 5)
+        for ref in loaded:
+            self.assertTrue(os.path.isfile(os.path.join(WEB, ref)), ref)
+        for path in page_files():
+            if path.endswith(".js"):
+                for ref in re.findall(r"from '(\./[^']+)'", read(path)):
+                    self.assertTrue(os.path.isfile(os.path.join(os.path.dirname(path), ref)), "%s imports %s" % (path, ref))
+
+    def test_no_third_party_hosts(self):
+        for path in page_files():
+            if path.endswith((".html", ".js", ".css")):
+                self.assertNotRegex(read(path), r"https?://", os.path.relpath(path, ROOT))
+
+    @unittest.skipUnless(shutil.which("node"), "Node is not installed: the page's own tests are skipped")
+    def test_the_pages_own_tests_pass(self):
+        tests = sorted(os.path.join("web", "tests", n) for n in os.listdir(os.path.join(WEB, "tests")))
+        done = subprocess.run(["node", "--test"] + tests, cwd=ROOT, capture_output=True, text=True, timeout=120)
+        self.assertEqual(done.returncode, 0, done.stdout[-3000:])

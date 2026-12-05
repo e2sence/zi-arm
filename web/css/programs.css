@@ -1,0 +1,24 @@
+.prow { display: flex; gap: 6px; align-items: center; margin: 6px 0; font-size: 13px; }
+.prow.wrap { flex-wrap: wrap; }
+.prow input[type="text"], .prow select { flex: 1; min-width: 0; font: 400 13px var(--font-mono); padding: 7px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+.prow button, .step button { font: 500 12px var(--font-body); padding: 7px 9px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; flex: none; }
+.prow button:hover, .step button:hover { border-color: var(--accent); color: var(--accent); }
+.prow button:disabled, .step button:disabled { opacity: .45; cursor: default; }
+.prow button.go { background: var(--ink); border-color: var(--ink); color: var(--panel); font-weight: 600; flex: 1; }
+.steps { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.step { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 6px; align-items: start; padding: 5px; border: 1px solid var(--line); border-radius: 7px; }
+.step.sel { border-color: var(--ink); }
+.step.run { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.step.done .n { color: var(--accent); border-color: var(--accent); }
+.step .n { width: 30px; padding: 6px 0; font: 500 13px var(--font-mono); text-align: center; }
+.step.sel .n { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+.step .body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.step .l { display: flex; gap: 5px; align-items: center; min-height: 28px; font-size: 13px; }
+.step .k { color: var(--muted); font-size: 12px; flex: none; }
+.step input { min-width: 0; width: 100%; font: 400 12px var(--font-mono); padding: 5px 5px; border-radius: 5px; border: 1px solid var(--line); background: transparent; color: var(--ink); -moz-appearance: textfield; }
+.step input[type="number"] { text-align: right; }
+.step input.short { width: 64px; flex: none; }
+.step input::-webkit-outer-spin-button, .step input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.step .tools { display: grid; grid-template-columns: repeat(2, 26px); gap: 3px; }
+.step .tools button { padding: 5px 0; text-align: center; }
+.step.simple .tools { grid-template-columns: repeat(4, 26px); }

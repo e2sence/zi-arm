@@ -1,0 +1,91 @@
+// The page: wires the link to the process, the 3D view and the panel together.
+// S is the page's whole state; every module reads it and calls app.render() after changing it.
+import { createArm } from './armview.js';
+import { $ } from './dom.js';
+import { createLink } from './link.js';
+import { ghostPose, sceneKey } from './logic.js';
+import { createManual } from './manual.js';
+import { createOverlay } from './overlay.js';
+import { createPrograms } from './programs.js';
+import { createScene } from './scene.js';
+import { createStatus } from './status.js';
+import * as texts from './texts.js';
+
+const S = {
+  live: false,       // the event stream is open
+  sim: false,        // the process runs a simulated arm
+  st: null,          // the last state event
+  programs: {},      // the last programs event
+  edit: null,        // joint angles being previewed, not yet commanded
+  drag: null,        // {x, y, z} while an X, Y, Z slider is dragged
+  refused: '',       // why the last command was refused, in words
+};
+
+function fail() {
+  $('view').style.display = 'none';
+  $('fail').style.display = 'flex';
+}
+
+async function start() {
+  const app = { S, render: () => {}, send: null, link: null };
+  const scene = createScene($('view'), $('stage'), $('cube'));
+  const meshes = await (await fetch('meshes.json')).json();
+  const arm = createArm(scene, meshes);
+  let overlay = null, lastKey = '';
+
+  app.link = createLink({
+    onState: (st) => { S.st = st; S.live = true; app.render(); },
+    onPrograms: (programs) => { S.programs = programs; programs_.render(true); },
+    onUp: () => { S.live = true; app.render(); },
+    onDown: () => { S.live = false; S.st = null; app.render(); },
+  });
+  // A command from the panel: a refusal is shown in words until the next command.
+  app.send = async (msg) => {
+    const reply = await app.link.command(msg);
+    S.refused = reply.ok ? '' : texts.refusal(reply.error);
+    app.render();
+    return reply;
+  };
+
+  const status = createStatus(app, scene), manual = createManual(app), programs_ = createPrograms(app);
+  ['v-ref', 'v-hw'].forEach((id) => $(id).addEventListener('change', () => app.render()));
+
+  app.render = () => {
+    status.render();
+    manual.render();
+    programs_.mark();
+    const st = S.st;
+    if (!st || !overlay) return;
+    const ghost = ghostPose(S.edit, st), shown = [$('v-ref').checked, $('v-hw').checked];
+    const key = sceneKey(st, ghost, shown);
+    if (key === lastKey) return;                       // the state arrives 20 times a second; redraw only on change
+    lastKey = key;
+    arm.pose(st.q);
+    arm.ghost(ghost);
+    arm.show(...shown);
+    const frame = overlay.update(st.pose);
+    $('fr').textContent = Math.round(frame[0]) + ' × ' + Math.round(frame[1]);
+    $('yaw').textContent = Math.round(st.pose[3]) + '°';
+    scene.redraw();
+  };
+
+  scene.start();
+  // The process may not be up yet: keep asking until it answers.
+  for (;;) {
+    try {
+      const hello = await app.link.hello();
+      S.sim = hello.sim;
+      manual.limits(hello);
+      overlay = createOverlay(scene, hello.field, ['dim-x', 'dim-y', 'dim-z'].map($));
+      break;
+    } catch (e) {
+      app.render();
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+  }
+  app.link.listen();
+  programs_.render(true);
+  app.render();
+}
+
+if (window.THREE) start().catch(fail); else fail();

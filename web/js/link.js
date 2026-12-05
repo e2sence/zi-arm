@@ -1,0 +1,48 @@
+// The link to the control process: docs/PROTOCOL.md, version 1.
+export const PROTOCOL = 1;
+
+export function createLink({ onState, onPrograms, onUp, onDown }) {
+  async function hello() {
+    const r = await fetch('/api/hello');
+    const h = await r.json();
+    if (h.protocol !== PROTOCOL) throw new Error('protocol ' + h.protocol);
+    return h;
+  }
+
+  // One command. Always resolves: {ok: true, ...} or {ok: false, error: {code, params}}.
+  async function command(msg) {
+    try {
+      const r = await fetch('/api/command', { method: 'POST', body: JSON.stringify(msg) });
+      return await r.json();
+    } catch (e) {
+      return { ok: false, error: { code: 'link_down', params: {} } };
+    }
+  }
+
+  // The event stream. The browser reconnects it by itself after a break.
+  function listen() {
+    const es = new EventSource('/api/events');
+    es.addEventListener('state', (e) => onState(JSON.parse(e.data)));
+    es.addEventListener('programs', (e) => onPrograms(JSON.parse(e.data)));
+    es.onopen = onUp;
+    es.onerror = onDown;
+    return es;
+  }
+
+  return { hello, command, listen };
+}
+
+// Calls of an async function where only the latest answer matters (previews while dragging):
+// at most one request is in flight, and the newest waiting one replaces older ones.
+export function latestOnly(call, onResult) {
+  let busy = false;
+  let waiting = null;
+  async function pump(arg) {
+    busy = true;
+    const result = await call(arg);
+    if (waiting === null) onResult(result, arg);
+    busy = false;
+    if (waiting !== null) { const next = waiting; waiting = null; pump(next); }
+  }
+  return (arg) => { if (busy) waiting = arg; else pump(arg); };
+}
