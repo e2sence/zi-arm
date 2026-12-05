@@ -123,3 +123,5 @@ details summary { cursor: pointer; font-size: 13px; }
 .cube button:hover { border-color: var(--accent); color: var(--accent); }
 @media (min-width: 761px) { .app { grid-template-columns: minmax(0, 1fr) 392px; } }
 .panel > * { flex: none; }
+/* the left column: the 3D view above, the program below */
+.work { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; }

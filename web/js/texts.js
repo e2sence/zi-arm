@@ -50,7 +50,7 @@ const STATUS = {
 
 export const MODES = { off: 'выкл', position: 'держит', fault: 'ОШИБКА', timeout: 'ТАЙМАУТ' };
 export const JOINTS = ['Плечо, MAD 1005', 'Локоть, MAD 1005', 'Поворот головки, 8308', 'Подъём, 8308'];
-export const STEPS = { move: 'Ехать', shot: 'Кадр, зона', wait: 'Пауза', park: 'Опустить подъём' };
+export const STEPS = { move: 'Ехать в точку', shot: 'Кадр зоны', wait: 'Пауза', park: 'Опустить подъём' };
 
 export function refusal(error) {
   const make = REFUSALS[error.code];

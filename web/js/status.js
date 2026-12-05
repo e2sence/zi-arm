@@ -1,23 +1,11 @@
 // The top of the panel: connection, what the arm is doing, how the last command ended, and the
-// buttons that are always at hand (stop, motors, park). Also the two tabs.
-import { $, remember } from './dom.js';
+// buttons that are always at hand (stop, motors, park).
+import { $ } from './dom.js';
 import { isLimp, statusKey } from './logic.js';
 import * as texts from './texts.js';
 
-const TABS = ['manual', 'prog'];
-
 export function createStatus(app, scene) {
   const stateEl = $('state'), noteEl = $('note'), connEl = $('conn');
-
-  function showTab(name) {
-    TABS.forEach((k) => {
-      $('tab-' + k).hidden = k !== name;
-      $('tabb-' + k).setAttribute('aria-selected', k === name ? 'true' : 'false');
-    });
-    remember('zi_tab', name);
-  }
-  TABS.forEach((k) => $('tabb-' + k).addEventListener('click', () => showTab(k)));
-  showTab(remember('zi_tab') === 'prog' ? 'prog' : 'manual');
 
   $('btn-stop').addEventListener('click', () => { app.S.edit = null; app.send({ op: 'stop' }); });
   $('btn-limp').addEventListener('click', () => app.send({ op: 'limp' }));

@@ -81,7 +81,8 @@ packages. three.js is vendored as one file. The same 200-line rule applies, chec
 | `js/logic.js` | everything derived from the state; pure, tested with Node |
 | `js/texts.js` | every word shown: the code-to-text tables |
 | `js/scene.js`, `js/armview.js`, `js/overlay.js` | the 3D view, the arm and its ghost, field and camera cone |
-| `js/status.js`, `js/manual.js`, `js/programs.js`, `js/steps.js` | the panel |
+| `js/status.js`, `js/manual.js` | the side panel: status, stop, hand control |
+| `js/programs.js`, `js/steps.js` | the program dock under the 3D view: toolbar and the table of steps |
 | `js/dom.js` | element helpers |
 
 The page computes no kinematics. It poses the model from the joint angles in the state, takes

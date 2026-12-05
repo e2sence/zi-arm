@@ -37,11 +37,18 @@ If the phone sled, the head bracket or link 2 change shape, the study must be re
 
 ## Teaching a program
 
+The program is the table under the 3D view; hand control stays in the side panel, so both are
+in sight at once.
+
 1. Create a program named exactly as the Zone Inspect recipe.
 2. "Release motors": shoulder, elbow and head go free; the lift keeps holding.
 3. Set the height with Z, lead the lens over the zone by hand.
-4. Add a "point here" step, then a "shot" step for the zone.
-5. "Motors on", then run the program whole or step by step.
+4. "+ Point here" adds a move to where the lens is; "+ Shot" adds the frame of a zone.
+   A new step goes after the selected row.
+5. "Motors on", then run the program whole, from the selected row, or one step at a time.
+
+Coordinates, labels, zones and pauses are edited in the table. "Here" on a move row overwrites
+it with the lens's present place.
 
 ## When something goes wrong
 

@@ -10,23 +10,57 @@
 </head>
 <body>
 <div class="app">
-  <div class="stage" id="stage">
-    <canvas id="view" aria-label="Трёхмерная модель руки в её текущем положении"></canvas>
-    <div class="stage-note">Сплошная рука — где она сейчас. Полупрозрачная — куда ей приказано.</div>
-    <div class="dim" id="dim-x"></div>
-    <div class="dim" id="dim-y"></div>
-    <div class="dim" id="dim-z"></div>
-    <div class="cube-wrap" aria-label="Виды по осям">
-      <div class="cube" id="cube">
-        <button type="button" data-az="0" data-el="0" style="transform: translateZ(28px)">Спереди</button>
-        <button type="button" data-az="180" data-el="0" style="transform: rotateY(180deg) translateZ(28px)">Сзади</button>
-        <button type="button" data-az="90" data-el="0" style="transform: rotateY(90deg) translateZ(28px)">Справа</button>
-        <button type="button" data-az="-90" data-el="0" style="transform: rotateY(-90deg) translateZ(28px)">Слева</button>
-        <button type="button" data-az="0" data-el="89.4" style="transform: rotateX(90deg) translateZ(28px)">Сверху</button>
-        <button type="button" data-az="0" data-el="-89.4" style="transform: rotateX(-90deg) translateZ(28px)">Снизу</button>
+  <div class="work">
+    <div class="stage" id="stage">
+      <canvas id="view" aria-label="Трёхмерная модель руки в её текущем положении"></canvas>
+      <div class="stage-note">Сплошная рука — где она сейчас. Полупрозрачная — куда ей приказано.</div>
+      <div class="dim" id="dim-x"></div>
+      <div class="dim" id="dim-y"></div>
+      <div class="dim" id="dim-z"></div>
+      <div class="cube-wrap" aria-label="Виды по осям">
+        <div class="cube" id="cube">
+          <button type="button" data-az="0" data-el="0" style="transform: translateZ(28px)">Спереди</button>
+          <button type="button" data-az="180" data-el="0" style="transform: rotateY(180deg) translateZ(28px)">Сзади</button>
+          <button type="button" data-az="90" data-el="0" style="transform: rotateY(90deg) translateZ(28px)">Справа</button>
+          <button type="button" data-az="-90" data-el="0" style="transform: rotateY(-90deg) translateZ(28px)">Слева</button>
+          <button type="button" data-az="0" data-el="89.4" style="transform: rotateX(90deg) translateZ(28px)">Сверху</button>
+          <button type="button" data-az="0" data-el="-89.4" style="transform: rotateX(-90deg) translateZ(28px)">Снизу</button>
+        </div>
       </div>
+      <div class="fail" id="fail">Не удалось показать модель: нет трёхмерной графики или не загрузился файл с деталями.</div>
     </div>
-    <div class="fail" id="fail">Не удалось показать модель: нет трёхмерной графики или не загрузился файл с деталями.</div>
+
+    <section class="dock" id="dock" aria-label="Программа">
+      <div class="bar">
+        <button type="button" class="fold" id="btn-fold" aria-expanded="true" title="Свернуть или развернуть программу">Программа</button>
+        <select id="prog" aria-label="Программа"></select>
+        <input type="text" id="pnote" placeholder="Примечание: изделие, оснастка" autocomplete="off" aria-label="Примечание">
+        <span class="meta" id="pmeta"></span>
+        <input type="text" id="pnew" placeholder="Новая: имя рецепта Zone Inspect" autocomplete="off" aria-label="Имя новой программы">
+        <button type="button" id="btn-pnew">Создать</button>
+        <button type="button" id="btn-pcopy" title="Новая программа с шагами выбранной">Копия</button>
+        <button type="button" id="btn-pdel" title="Удалить программу">Удалить</button>
+      </div>
+      <div class="fold-body" id="dock-body">
+        <div class="bar">
+          <button type="button" class="go" id="btn-run">▶ Пуск</button>
+          <button type="button" id="btn-step" title="Выполнить выбранный шаг и перейти к следующему">Шаг</button>
+          <button type="button" id="btn-from" title="Выполнить от выбранного шага до конца">С выбранного</button>
+          <span class="gap"></span>
+          <button type="button" id="add-move" title="Точка там, где объектив сейчас">+ Точка здесь</button>
+          <button type="button" id="add-shot">+ Кадр</button>
+          <button type="button" id="add-wait">+ Пауза</button>
+          <button type="button" id="add-park">+ Парковка</button>
+        </div>
+        <div class="table-wrap">
+          <table class="steps">
+            <thead><tr><th>№</th><th>Действие</th><th>Метка / зона</th><th>X, мм</th><th>Y, мм</th><th>Z, мм</th><th></th></tr></thead>
+            <tbody id="steps"></tbody>
+          </table>
+          <p class="note" id="steps-empty"></p>
+        </div>
+      </div>
+    </section>
   </div>
 
   <aside class="panel">
@@ -48,32 +82,6 @@
       <button type="button" id="btn-view">Сбросить вид</button>
     </div>
 
-    <div class="tabs" role="tablist">
-      <button type="button" role="tab" id="tabb-manual" aria-selected="true">Ручное</button>
-      <button type="button" role="tab" id="tabb-prog" aria-selected="false">Программы</button>
-    </div>
-
-    <div class="tab" id="tab-prog" hidden>
-      <section>
-        <p class="label">Программа</p>
-        <div class="prow"><select id="prog" aria-label="Программа"></select>
-          <button type="button" id="btn-pdel" title="Удалить программу">Удалить</button></div>
-        <div class="prow"><input type="text" id="pnote" placeholder="Примечание: изделие, оснастка" autocomplete="off" aria-label="Примечание"></div>
-        <p class="note" id="pmeta"></p>
-        <div class="prow"><input type="text" id="pnew" placeholder="Новая: имя рецепта Zone Inspect" autocomplete="off" aria-label="Имя новой программы">
-          <button type="button" id="btn-pnew">Создать</button><button type="button" id="btn-pcopy" title="Новая программа с шагами выбранной">Копия</button></div>
-      </section>
-      <section>
-        <p class="label">Шаги</p>
-        <div class="steps" id="steps"></div>
-        <div class="prow wrap"><button type="button" id="add-move" title="Точка там, где объектив сейчас">+ Точка здесь</button><button type="button" id="add-shot">+ Кадр</button>
-          <button type="button" id="add-wait">+ Пауза</button><button type="button" id="add-park">+ Парковка</button></div>
-        <div class="prow"><button type="button" class="go" id="btn-run">▶ Пуск</button><button type="button" id="btn-step" title="Выполнить выбранный шаг и перейти к следующему">Шаг</button>
-          <button type="button" id="btn-from" title="Выполнить от выбранного шага до конца">С выбранного</button></div>
-      </section>
-    </div>
-
-    <div class="tab" id="tab-manual">
       <section>
         <p class="label">Объектив над столом</p>
         <div class="joints">
@@ -101,7 +109,6 @@
         <label class="check"><input type="checkbox" id="v-ref" checked> Моторы, платы, телефон</label>
         <label class="check"><input type="checkbox" id="v-hw" checked> Подшипники и болты</label>
       </section>
-    </div>
   </aside>
 </div>
 <script src="three.min.js"></script>
