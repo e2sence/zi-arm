@@ -22,8 +22,10 @@ recorded hardware run.
    the clearance at a lens height of 120 mm is 2 mm, before any sag of printed links. To verify
    on the built arm.
 6. **No motion log.** Planned: record angles, torques and faults; replay on the page's model.
-7. **No service unit for the Pi.** `deploy.sh` restarts a `zi_arm` service that is not defined
-   in this repository yet.
+7. **The service has never been installed on a Pi.** `station/zi_arm.service`, `station/install.sh`
+   and `deploy.sh` are checked by tests as far as a development machine allows (the installer's
+   dry run, the unit's settings). Unknown until done: the vendor driver's installation on the
+   Pi's Python, and opening the page in the Pi's browser at login (not set up at all).
 8. **The camera's field of view on the page is approximate** (69 by 42 degrees, `web/js/overlay.js`).
    To measure on a real frame at a known height.
 9. **The page has been exercised only in headless Chromium.** Not yet seen on the Pi's own

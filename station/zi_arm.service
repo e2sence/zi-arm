@@ -1,0 +1,28 @@
+# systemd unit of the control process. station/install.sh puts it into /etc/systemd/system
+# with @DIR@ replaced by the folder the project was copied to.
+[Unit]
+Description=zi-arm: control of the Zone Inspect station arm
+After=network-online.target
+Wants=network-online.target
+# a start that fails five times in a minute stays failed instead of looping
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+# the pi3hat needs root
+User=root
+WorkingDirectory=@DIR@
+ExecStart=@DIR@/run.sh
+# SIGTERM makes the process lower the lift and switch the motors off before it leaves
+# (docs/DECISIONS.md, D12); give it time to do so before systemd kills it
+KillSignal=SIGTERM
+TimeoutStopSec=30
+# after a crash, start again: the process always starts with the motors off
+Restart=on-failure
+RestartSec=3
+# exit status 2 is "cannot start as set up" (bad settings, port taken): restarting would not help
+RestartPreventExitStatus=2
+
+[Install]
+WantedBy=multi-user.target

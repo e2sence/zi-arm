@@ -116,3 +116,11 @@ direct, the encoders absolute within a turn, and there are no limit switches to 
 Angles are read modulo 360 degrees, so the controller's turn count never matters; in return
 every joint's limits must lie inside -180..180, which the settings check enforces.
 A simulated arm on the example settings takes the declaration until restart and writes nothing.
+
+## D17. One way onto the station: deploy.sh, then the installer (2026-12-05)
+
+`deploy.sh` runs the tests, copies the code and runs `station/install.sh` on the Pi, which
+installs the vendor driver, writes the systemd unit and restarts the service. The same two
+scripts serve the first installation and every update. The unit relies on D12 (SIGTERM) and
+on exit status 2 meaning "cannot start as set up", which is not retried.
+Lost: a package or a container image (more machinery than one small Python program needs).

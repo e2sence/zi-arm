@@ -10,14 +10,41 @@ Nothing to install: Python 3.8+ is enough. With no `arm.json`, the simulated arm
 
 ## Station (Raspberry Pi 4 + pi3hat)
 
-Not yet done on hardware: docs/DEBT.md, item 1. The intended procedure:
+None of this has been done on hardware yet: docs/DEBT.md, items 1 and 7.
 
+First time, from the development machine:
+
+    ./deploy.sh pi@<host>             # runs the tests, copies the code, installs and starts the service
+
+It fails to start until the station has its settings. On the Pi:
+
+    cd ~/zi_arm
     cp arm.example.json arm.json      # then edit: controller ids, bus_map, limits
-    sudo ./run.sh                     # the pi3hat needs root; the first run installs the vendor driver into .venv
-    ZI_HARDWARE=1 sudo ./test.sh -k MoteusBus     # the bus contract on the real controllers; the arm must be free to move
+    cp inspect.example.json inspect.json      # then edit: Zone Inspect address, key, station name
+    sudo systemctl restart zi_arm
 
-From the development machine: `./deploy.sh pi@<host>` copies the code and restarts the service.
-The Pi's `arm.json` and `programs.json` are never overwritten.
+Then set up the joints (below) and run the bus contract on the real controllers, with the arm
+free to move (the test turns the first joint by two degrees and back):
+
+    sudo systemctl stop zi_arm
+    ZI_HARDWARE=1 sudo ./test.sh -k MoteusBus
+    sudo systemctl start zi_arm
+
+Every later `./deploy.sh pi@<host>` updates the code and restarts the service. The station's
+`arm.json`, `programs.json` and `inspect.json` are never overwritten.
+
+| To | Do |
+|---|---|
+| see the log | `journalctl -u zi_arm -f` |
+| stop (lowers the lift, motors off) | `sudo systemctl stop zi_arm` |
+| run by hand instead | `sudo systemctl stop zi_arm`, then `sudo ./run.sh` |
+| not start at boot | `sudo systemctl disable zi_arm` |
+
+The service runs as root (the pi3hat needs it), restarts after a crash with the motors off, and
+does not retry a start that cannot work (bad settings, port taken: exit status 2).
+
+The operator's page is http://localhost:8080/ in the Pi's browser, or http://<host>:8080/ from
+another machine on the network. Opening it automatically at login is not set up.
 
 ## Zone Inspect: inspect.json
 

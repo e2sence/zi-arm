@@ -77,6 +77,14 @@ async def until_stopped(work):
         log.info("stopped")
 
 
+EXIT_CANNOT_START = 2                                  # station/zi_arm.service does not restart on this status
+
+
+def cannot_start(why):
+    print("zi_arm: cannot start: %s" % why, file=sys.stderr)
+    return EXIT_CANNOT_START
+
+
 def main():
     p = argparse.ArgumentParser(prog="zi_arm", description="Control process of the Zone Inspect station arm")
     p.add_argument("--sim", action="store_true", help="simulated arm, no hardware")
@@ -94,9 +102,9 @@ def main():
         asyncio.run(until_stopped(serve(cfg, a.sim, a.host, a.port, a.programs, inspection=inspection,
                                         settings_path=path if config.writable(path) else None)))
     except (config.ConfigError, Refusal) as e:
-        sys.exit("zi_arm: %s" % e)
+        sys.exit(cannot_start(str(e)))
     except OSError as e:                               # the port is taken, the web folder is missing...
-        sys.exit("zi_arm: cannot start: %s" % e)
+        sys.exit(cannot_start(str(e)))
     except KeyboardInterrupt:
         pass
 

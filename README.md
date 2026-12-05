@@ -39,6 +39,7 @@ vendor driver as well.
     zi_arm/app        the station: hand control, program editor, runner
     zi_arm/adapters   files and HTTP
     web/              the operator's page (ES modules, no build step) and the arm's model
+    station/          what is installed on the Pi: the systemd unit and its installer
     tests/            unit, contract, scenario, protocol and architecture tests
 
 ## Licence

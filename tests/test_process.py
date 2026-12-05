@@ -50,7 +50,7 @@ class Process(unittest.TestCase):
             try:
                 second = launch(tmp, "--port", str(port_of(first)))
                 err = second.stderr.read()
-                self.assertNotEqual(second.wait(timeout=10), 0)
+                self.assertEqual(second.wait(timeout=10), 2)        # "cannot start": the service does not retry it
                 second.stderr.close()
                 self.assertIn("cannot start", err)
                 self.assertNotIn("Traceback", err)
@@ -63,7 +63,7 @@ class Process(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             p = launch(tmp, "--config", os.path.join(tmp, "none.json"))
             err = p.stderr.read()
-            self.assertNotEqual(p.wait(timeout=10), 0)
+            self.assertEqual(p.wait(timeout=10), 2)
             p.stderr.close()
             self.assertIn("arm.example.json", err)
             self.assertNotIn("Traceback", err)
