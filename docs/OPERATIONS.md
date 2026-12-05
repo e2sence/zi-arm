@@ -19,6 +19,32 @@ Not yet done on hardware: docs/DEBT.md, item 1. The intended procedure:
 From the development machine: `./deploy.sh pi@<host>` copies the code and restarts the service.
 The Pi's `arm.json` and `programs.json` are never overwritten.
 
+## Zone Inspect: inspect.json
+
+    cp inspect.example.json inspect.json      # then edit
+
+| Field | Meaning |
+|---|---|
+| `url` | address of the Zone Inspect server, no trailing slash |
+| `key` | a station key (`apk_...`) issued by the Zone Inspect administrator |
+| `station` | this station's name; saved with every result. Two stations must not share one |
+
+The file holds an access key: it is not in git and `deploy.sh` never copies it. Without it a
+real station cannot inspect ("Inspect board" is disabled) and a simulated one uses a stand-in
+that passes every board, so the cycle can be rehearsed.
+
+The phone is the camera. "Camera" on the page shows a link and its QR code; open it on the
+phone, press Start camera and leave the page open and the phone on power. The link belongs
+to the station's name and survives restarts; "New link" replaces it.
+
+## Inspecting a board
+
+A program must take the serial number first, then the zones: a `shot` of zone `serial`, then
+`shot` steps with the zone numbers of the recipe. "Inspect board" runs the whole program: the
+recipe named as the program is loaded, each shot is taken and judged by Zone Inspect, and
+after the last step the board is saved and its verdict shown. "Dry run" moves the arm through
+the same steps and sends nothing.
+
 ## Settings: arm.json
 
 | Field | Meaning |
@@ -57,6 +83,8 @@ it with the lens's present place.
 | `fault`, `watchdog`, `no_answer` | a controller stopped; every motor is off | find the cause (power, cable, limit), then "Motors on" |
 | `move_timeout` | the arm did not arrive: blocked, or the torque limit is too low | free it; check `torque` |
 | `not_at_rest` | the arm keeps shaking after a move | raise `settle_s` or tune the controller gains |
-| `head_in_link` | the phone would run into link 2 there | raise the lens to the height the page names |
+| `head_in_link` | the phone would run into link 2 there | raise the lens |
+| `inspection_unreachable` | Zone Inspect did not answer | check the network and `url` in inspect.json |
+| `inspection_refused` | Zone Inspect said no; the page gives its reason | act on the reason: phone offline, code unreadable, wrong board, no such recipe |
 
 With the power cut, the lift is not held. The mechanical stop carries it.

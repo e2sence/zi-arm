@@ -25,7 +25,7 @@ Dependencies point downward only.
 | Layer | Holds | May import |
 |---|---|---|
 | `adapters` | HTTP server, the API, the JSON file store | `domain`, `app`, `adapters` |
-| `app` | the station: session, hand control, program editor, runner | `domain`, `core`, `app` |
+| `app` | the station: session, hand control, program editor, runner, board inspection | `domain`, `core`, `app` |
 | `core` | the arm: command cycle, joints, motion, the bus port | `domain`, `core` |
 | `domain` | pure calculations: kinematics, timing, envelope, steps, refusals | `domain` |
 | `drivers` | bus implementations: simulation, moteus | `core.ports` only |
@@ -45,6 +45,7 @@ A port is an interface a layer defines for something it needs from outside.
 | `Bus` | `core/ports.py` | `drivers/sim.py` (SimBus), `drivers/moteus.py` (MoteusBus) |
 | `Pushable` | `core/ports.py` | SimBus: a bus whose joints a hand can move |
 | `Store` | `app/ports.py` | `adapters/jsonfile.py` (JsonFile); the tests' MemoryStore |
+| `Inspector` | `app/ports.py` | `adapters/zoneinspect.py` (ZoneInspect), `adapters/fakeinspect.py` (FakeInspect, simulated stations only) |
 
 The simulated arm is not a mode inside the program. It is another implementation of `Bus`,
 chosen in the composition root. The same contract test (`tests/test_bus_contract.py`) runs
@@ -83,6 +84,7 @@ packages. three.js is vendored as one file. The same 200-line rule applies, chec
 | `js/scene.js`, `js/armview.js`, `js/overlay.js` | the 3D view, the arm and its ghost, field and camera cone |
 | `js/status.js`, `js/manual.js` | the side panel: status, stop, hand control |
 | `js/programs.js`, `js/steps.js` | the program dock under the 3D view: toolbar and the table of steps |
+| `js/camera.js` | pairing the phone that is the station's camera |
 | `js/dom.js` | element helpers |
 
 The page computes no kinematics. It poses the model from the joint angles in the state, takes

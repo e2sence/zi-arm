@@ -1,4 +1,5 @@
-"""The arm's settings file, arm.json. docs/OPERATIONS.md explains every field."""
+"""The settings files: arm.json for the arm, inspect.json for the link to Zone Inspect.
+docs/OPERATIONS.md explains every field."""
 import json
 import os
 
@@ -49,3 +50,20 @@ def check(cfg, path="settings"):
 def sim_start(cfg):
     """{controller id: turns} where each simulated joint wakes up ("sim_start", degrees)."""
     return {j["id"]: j.get("zero", 0.0) + j.get("sign", 1) * j.get("sim_start", 0.0) / 360.0 for j in cfg["joints"]}
+
+
+def load_inspection(path=None):
+    """inspect.json: {"url", "key", "station"}, or None when the file is not there.
+    It holds an access key: it is kept out of git and is never copied by deploy.sh."""
+    path = path or os.path.join(ROOT, "inspect.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            cfg = json.load(f)
+    except FileNotFoundError:
+        return None
+    except ValueError as e:
+        raise ConfigError("%s is not valid JSON: %s" % (path, e))
+    for key in ("url", "key", "station"):
+        if not isinstance(cfg.get(key), str) or not cfg[key].strip():
+            raise ConfigError("%s: \"%s\" is not set" % (path, key))
+    return {key: cfg[key].strip() for key in ("url", "key", "station")}

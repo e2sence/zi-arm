@@ -82,3 +82,28 @@ Both cancel the main task, so the lift is lowered and the motors are switched of
 process leaves. Why: a service manager stops a service with SIGTERM, and without a handler the
 process would die with the motors on. `kill -9` and a power cut still skip this; the mechanical
 stop is what covers them.
+
+## D13. Zone Inspect through a port, with our own small client (2026-12-05)
+
+`app/ports.py` defines `Inspector`; `adapters/zoneinspect.py` speaks the service's station API
+with urllib in a worker thread. The service takes each frame from the paired phone itself, so
+no picture passes through this program.
+Why not reuse Zone Inspect's `zi_station.py`: it is 303 lines with its own command line, it is
+synchronous, and copying it would put a second project's file under this project's rules.
+The adapter follows it request for request, and the stand-in service in
+`tests/test_zoneinspect.py` is written from the service's source.
+Reopen when: the station API changes; compare with `integrations/station/zi_station.py`.
+
+## D14. A board is inspected by the whole program only; other runs are dry (2026-12-05)
+
+`prog_run` with `inspect` loads the recipe, sends the shots to the service and finishes the
+board. Without it, and for single steps or a run from the middle, a shot only pauses.
+Why: a board has one start (the serial number) and one end; half a program cannot be a board,
+and teaching must not create inspection records. A stop or a failed step tells the service to
+drop the board, aside from the motion, so a slow service never delays a stop.
+
+## D15. A simulated station inspects with a stand-in (2026-12-05)
+
+With `--sim` and no inspect.json the composition root uses `FakeInspect`, which passes every
+board. Why: the full cycle and its page can be rehearsed with no service, phone or network.
+It cannot reach a real station: without inspect.json a real station has no inspector at all.

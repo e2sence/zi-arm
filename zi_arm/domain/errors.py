@@ -16,6 +16,8 @@ CODES = (
     "sim_only",
     # the hardware did not comply
     "no_answer", "fault", "watchdog", "move_timeout", "not_at_rest",
+    # Zone Inspect: not set up, cannot be reached, or said no (its own reason is in the parameters)
+    "inspection_off", "inspection_unreachable", "inspection_refused",
 )
 
 

@@ -12,30 +12,35 @@ from ..domain.errors import Refusal
 PROTOCOL = 1
 # every note code a state may carry besides refusal codes; the page must have words for each
 NOTES = ("arrived", "lift_done", "parked", "stopped", "powered", "limp", "tour_done", "program_done",
-         "tour_point", "shot")
+         "tour_point", "shot", "board_started", "zone_checked", "board_done")
 
 
 class Session:
-    def __init__(self, arm, programs, sim):
+    def __init__(self, arm, programs, sim, inspector=None, inspection="off"):
         self.arm = arm
         self.programs = programs
         self.sim = sim
+        self.inspector = inspector         # the Inspector port, or None when no service is set up
+        self.inspection = inspection       # "live", "fake" or "off": told to the page
+        self.board = None                  # the board last inspected, or in work (app/inspection.py)
         self.note = None
         self.run = None                    # {"name", "step", "active"}: the program step in hand, or the last one done
         self.seq = 0                       # number of commands taken so far
         self._motion = None
+        self._asides = set()
 
     def hello(self):
         """What does not change while the process runs."""
         a = self.arm
-        return {"protocol": PROTOCOL, "sim": self.sim, "geometry": a.geometry, "field": a.field,
+        return {"protocol": PROTOCOL, "sim": self.sim, "inspection": self.inspection,
+                "geometry": a.geometry, "field": a.field,
                 "joints": [{"name": n, "min": lo, "max": hi} for n, (lo, hi) in zip(a.joints.names, a.joints.limits)],
                 "z": [round(v, 1) for v in a.z_range()]}
 
     def state(self):
         s = self.arm.snapshot()
         s["busy"] = s["busy"] or self.moving()         # also between the steps of a program
-        s.update(note=self.note, run=self.run, seq=self.seq)
+        s.update(note=self.note, run=self.run, seq=self.seq, board=self.board)
         return s
 
     def moving(self):
@@ -71,6 +76,14 @@ class Session:
             if self.run:
                 self.run = dict(self.run, active=False)
 
+    def aside(self, work):
+        """Run something that must not hold a motion or a stop back (telling a remote service
+        that a board was dropped). It is awaited when the station closes."""
+        task = asyncio.ensure_future(work)
+        self._asides.add(task)
+        task.add_done_callback(self._asides.discard)
+
     async def close(self):
         await self.stop_motion()
+        await asyncio.gather(*self._asides, return_exceptions=True)
         await self.arm.close()

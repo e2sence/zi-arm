@@ -21,7 +21,23 @@ const REFUSALS = {
   watchdog: (p) => `Контроллер ${p.joint} отключился по таймауту`,
   move_timeout: (p) => `Рука не доехала за ${round(p.seconds)} с: упор или мал предел момента`,
   not_at_rest: () => 'Рука не успокаивается после остановки',
+  inspection_off: () => 'Zone Inspect не подключён: нет файла inspect.json',
+  inspection_unreachable: () => 'Zone Inspect не отвечает',
+  inspection_refused: (p) => 'Zone Inspect: ' + (INSPECT[p.reason] || p.text || p.reason),
   link_down: () => 'Нет связи с процессом управления',
+};
+
+// Zone Inspect's own reasons, where the operator can do something about them.
+const INSPECT = {
+  code_not_found: 'код платы не читается: ближе, резче, меньше бликов',
+  wrong_board: 'это плата другого изделия',
+  recipe_not_found: 'нет опубликованного рецепта с именем программы',
+  camera_offline: 'телефон не на связи: откройте на нём страницу камеры',
+  camera_busy: 'телефон занят другим кадром',
+  camera_timeout: 'телефон не прислал кадр вовремя',
+  no_board: 'плата не начата: в программе нет кадра серийного номера перед зонами',
+  no_zones: 'ни одна зона не проверена',
+  zone_not_found: 'в рецепте нет зоны с таким номером',
 };
 
 const NOTES = {
@@ -34,7 +50,10 @@ const NOTES = {
   tour_done: () => 'Обход закончен',
   program_done: (p) => `Программа «${p.name}» выполнена`,
   tour_point: (p) => `Обход: точка (${p.x}, ${p.y})`,
-  shot: (p) => `Кадр: зона ${p.zone} (пока без Zone Inspect)`,
+  shot: (p) => `Кадр: зона ${p.zone} (прогон без проверки)`,
+  board_started: (p) => `Плата ${p.serial}` + (p.previous ? `, проверялась раньше: ${p.previous}` : ''),
+  zone_checked: (p) => `Зона ${p.zone}: ${ZONES[p.status] || p.status}`,
+  board_done: (p) => `Плата ${p.serial}: ${VERDICTS[p.verdict] || p.verdict}`,
 };
 
 const STATUS = {
@@ -48,6 +67,8 @@ const STATUS = {
   holding: () => 'Стоит и держит',
 };
 
+export const ZONES = { ok: 'норма', warn: 'внимание', defect: 'ДЕФЕКТ', not_matched: 'кадр не совпал' };
+export const VERDICTS = { pass: 'ГОДЕН', fail: 'БРАК' };
 export const MODES = { off: 'выкл', position: 'держит', fault: 'ОШИБКА', timeout: 'ТАЙМАУТ' };
 export const JOINTS = ['Плечо, MAD 1005', 'Локоть, MAD 1005', 'Поворот головки, 8308', 'Подъём, 8308'];
 export const STEPS = { move: 'Ехать в точку', shot: 'Кадр зоны', wait: 'Пауза', park: 'Опустить подъём' };

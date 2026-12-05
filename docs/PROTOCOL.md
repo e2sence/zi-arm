@@ -7,10 +7,11 @@ is no authentication and no encryption.
 
 What does not change while the process runs.
 
-    {"protocol": 1, "sim": true, "geometry": {...}, "field": {"x0": 280, "size": 300},
+    {"protocol": 1, "sim": true, "inspection": "live", "geometry": {...}, "field": {"x0": 280, "size": 300},
      "joints": [{"name": "J1", "min": -170, "max": 170}, ...], "z": [110.4, 260.4]}
 
-`z` is the range of lens heights. A client must check `protocol`.
+`z` is the range of lens heights. `inspection` is `live` (Zone Inspect is set up), `fake` (a
+simulated station with a stand-in that always passes) or `off`. A client must check `protocol`.
 
 ## POST /api/command
 
@@ -52,7 +53,8 @@ A program is named after the Zone Inspect recipe it serves.
 | `step_set` | `name i step` | |
 | `step_del` | `name i` | |
 | `step_move` | `name i to` | |
-| `prog_run` | `name [from] [single]` | run from step `from` (0-based); `single` = that step only |
+| `prog_run` | `name [from] [single] [inspect]` | run from step `from` (0-based); `single` = that step only; `inspect` = as the inspection of one board |
+| `camera` | `[new]` | the phone that is the station's camera: replies `{"url", "qr", "online"}`; `new` replaces the link |
 
 Steps:
 
@@ -64,6 +66,21 @@ Steps:
 In `step_add` and `step_set` a move may carry `"here": true` instead of coordinates: the step
 takes the lens's place at that moment. Every move is checked: a pose the arm cannot stand in
 is refused and not stored.
+
+### Inspecting a board
+
+`prog_run` with `"inspect": true` runs the whole program (no `from`, no `single`) as one board:
+
+- the recipe named as the program is loaded from Zone Inspect before the arm moves;
+- at a `shot` of zone `serial` the service reads the board's code from the phone's frame;
+- at a `shot` of zone N the service checks zone N from the phone's frame;
+- after the last step the service saves the board and gives the verdict.
+
+If a step fails or the operator stops, the service is told to drop the board. Without
+`inspect` the run is dry: the arm moves, a `shot` only pauses, nothing is sent anywhere.
+
+`camera` replies with the link the phone must open and its QR code as rows of `0` and `1`
+(`1` is a dark module).
 
 ## GET /api/events
 
@@ -78,10 +95,14 @@ Server-Sent Events. Two event types.
      "joints": [{"name", "mode": "off|position|fault|timeout", "fault": 0, "torque": 0.0}],
      "busy": false, "powered": true, "fault": null | {"code", "params"},
      "note": null | {"kind": "done|info|refused", "code", "params"},
-     "run": null | {"name", "step", "active"}, "seq": 12}
+     "run": null | {"name", "step", "active"}, "seq": 12,
+     "board": null | {"recipe", "serial", "zones": {"1": {"status", "verdict", "label"}},
+                      "verdict": null | "pass" | "fail", "reason", "url", "active"}}
 
 `seq` counts accepted commands. `run` is the program step in hand, or the last one done.
 `target_pose` is where the commanded angles put the lens; null while any motor is off.
+`board` is the board in work or the last one inspected; a zone's `status` is `ok`, `warn`,
+`defect` or `not_matched`.
 
 ## Codes
 
@@ -106,6 +127,11 @@ Refusals (`error.code`, `fault.code`, `note.code` with kind `refused`):
 | `watchdog` | `joint` | a controller timed out |
 | `move_timeout` | `seconds` | the arm did not arrive |
 | `not_at_rest` | `seconds` | the arm did not stop shaking |
+| `inspection_off` | | no inspection service is set up (no inspect.json) |
+| `inspection_unreachable` | `url` | Zone Inspect did not answer after retries |
+| `inspection_refused` | `reason text` | Zone Inspect said no; `reason` is its own code (`code_not_found`, `wrong_board`, `camera_offline`, `recipe_not_found`, `no_board`, ...), `text` its message |
 
 Notes of kind `done`: `arrived`, `lift_done`, `parked`, `stopped`, `powered`, `limp`,
-`tour_done`, `program_done` (`name`). Of kind `info`: `tour_point` (`x y`), `shot` (`zone`).
+`tour_done`, `program_done` (`name`), `board_done` (`serial verdict`). Of kind `info`:
+`tour_point` (`x y`), `shot` (`zone`), `board_started` (`serial previous`),
+`zone_checked` (`zone status`).

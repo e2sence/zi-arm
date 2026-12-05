@@ -1,6 +1,6 @@
 // The table of a program's steps: one row per action, edited in place.
 import { btn, el, numberInput, textInput } from './dom.js';
-import { STEPS } from './texts.js';
+import { STEPS, ZONES } from './texts.js';
 
 const cell = (cls, ...content) => { const td = el('td', cls); td.append(...content); return td; };
 
@@ -39,16 +39,32 @@ export function renderSteps(body, steps, api) {
       btn('↓', 'Ниже', () => api.move(i, i + 1)),
       btn('×', 'Удалить шаг', () => api.remove(i)));
     const unit = step.type === 'wait' ? ', с' : '';
+    const result = cell('res');
+    if (step.type === 'shot') result.dataset.zone = step.zone;
     row.append(cell('n', btn(String(i + 1), 'Выбрать шаг', () => api.select(i))),
-      cell('act', (STEPS[step.type] || step.type) + unit), ...fields(step, i, api), cell('tools', ...tools));
+      cell('act', (STEPS[step.type] || step.type) + unit), ...fields(step, i, api), result, cell('tools', ...tools));
     // a click anywhere on the row that is not a control selects it
     row.addEventListener('click', (ev) => { if (!ev.target.closest('button, input')) api.select(i); });
     body.appendChild(row);
   });
 }
 
-// Highlight the selected step and the one the process is on (or has just finished).
-export function markSteps(body, selected, run) {
+// What a board's inspection said at a shot: the serial number read, or the zone's status.
+function resultOf(zone, board) {
+  if (!board) return ['', false];
+  if (zone === 'serial') return [board.serial || '', false];
+  const z = board.zones[zone];
+  return z ? [ZONES[z.status] || z.status, z.status !== 'ok'] : ['', false];
+}
+
+// Highlight the selected step and the one the process is on (or has just finished), and show
+// the results of the board being inspected (board: the state's board, if it is this program's).
+export function markSteps(body, selected, run, board) {
+  body.querySelectorAll('td.res[data-zone]').forEach((td) => {
+    const [text, bad] = resultOf(td.dataset.zone, board);
+    td.textContent = text;
+    td.classList.toggle('bad', bad);
+  });
   body.querySelectorAll('tr').forEach((row) => {
     const i = +row.dataset.i;
     const running = !!run && run.active && run.step === i;

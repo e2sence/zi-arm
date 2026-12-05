@@ -2,6 +2,7 @@
 import { $, el, remember } from './dom.js';
 import { nextZone, programNames } from './logic.js';
 import { markSteps, renderSteps } from './steps.js';
+import { VERDICTS } from './texts.js';
 
 const CONFIRM_MS = 3000;
 
@@ -24,11 +25,26 @@ export function createPrograms(app) {
 
   function mark() {
     const run = S.st && S.st.run && S.st.run.name === P.name ? S.st.run : null;
-    markSteps(stepsEl, P.selected, run);
+    const board = S.st && S.st.board && S.st.board.recipe === P.name ? S.st.board : null;
+    markSteps(stepsEl, P.selected, run, board);
+    showBoard(board);
     const usable = !!current() && S.live;
     ['add-move', 'add-shot', 'add-wait', 'add-park', 'btn-run', 'btn-step', 'btn-from', 'btn-pdel', 'btn-pcopy']
       .forEach((id) => { $(id).disabled = !usable; });
+    $('btn-inspect').disabled = !usable || S.inspection === 'off';
+    $('btn-cam').disabled = !S.live || S.inspection === 'off';
     $('btn-pnew').disabled = !S.live;
+  }
+
+  // The board in work or the last one: serial number and verdict, linked to its record.
+  function showBoard(board) {
+    const box = $('board');
+    box.textContent = '';
+    if (!board || !board.serial) return;
+    const text = board.serial + (board.verdict ? ': ' + (VERDICTS[board.verdict] || board.verdict) : ' …');
+    box.classList.toggle('bad', board.verdict === 'fail');
+    if (board.url) { const a = el('a', '', text); a.href = board.url; a.target = '_blank'; a.rel = 'noopener'; box.appendChild(a); }
+    else box.textContent = text;
   }
 
   // force: redraw the step rows even while a field in them has the focus (the list itself changed).
@@ -87,6 +103,7 @@ export function createPrograms(app) {
   $('add-wait').addEventListener('click', () => addStep({ type: 'wait', s: 1 }));
   $('add-park').addEventListener('click', () => addStep({ type: 'park' }));
   $('btn-run').addEventListener('click', () => send('prog_run', { from: 0 }));
+  $('btn-inspect').addEventListener('click', () => send('prog_run', { inspect: true }));
   $('btn-from').addEventListener('click', () => send('prog_run', { from: Math.max(0, P.selected) }));
   $('btn-step').addEventListener('click', () => {
     const p = current();

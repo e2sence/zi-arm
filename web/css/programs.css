@@ -49,6 +49,15 @@ table.steps { width: 100%; border-collapse: collapse; font-size: 13px; }
 .steps tr.sel td.n button { background: var(--ink); color: var(--panel); border-color: var(--ink); }
 .steps tr.run td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .steps tr.done td.n button { color: var(--accent); border-color: var(--accent); }
+.steps td.res { width: 150px; font-weight: 500; white-space: nowrap; }
+.steps td.res.bad, .bar .board.bad { color: var(--accent); }
+.bar .board { font-weight: 600; white-space: nowrap; }
+.bar .board a { color: inherit; }
+.pair { display: flex; gap: 14px; align-items: center; padding: 8px 12px; border-top: 1px solid var(--line); font-size: 13px; }
+.pair[hidden] { display: none; }
+.pair canvas { background: #fff; border-radius: 6px; flex: none; }
+.pair p { margin: 4px 0; overflow-wrap: anywhere; }
+.pair button { font: 500 12px var(--font-body); padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
 #steps-empty { padding: 10px 12px; margin: 0; }
 #steps-empty:empty { display: none; }
 @media (max-width: 760px) { .table-wrap { height: auto; max-height: 50vh; } }

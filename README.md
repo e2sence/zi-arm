@@ -19,7 +19,7 @@ vendor driver as well.
 | HTTP interface (docs/PROTOCOL.md) | working, tested |
 | Operator's page | working; checked in headless Chromium only: docs/DEBT.md, item 9 |
 | moteus bus on the pi3hat | written, never run on hardware: docs/DEBT.md, item 1 |
-| Zone Inspect link (the "shot" step) | not written: docs/DEBT.md, item 2 |
+| Zone Inspect link (inspecting a board) | written, tested against a stand-in, never run against the service: docs/DEBT.md, item 2 |
 
 ## Where to read
 

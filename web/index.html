@@ -43,18 +43,31 @@
       </div>
       <div class="fold-body" id="dock-body">
         <div class="bar">
-          <button type="button" class="go" id="btn-run">▶ Пуск</button>
+          <button type="button" class="go" id="btn-inspect" title="Выполнить программу целиком и проверить плату в Zone Inspect">▶ Проверить плату</button>
+          <button type="button" id="btn-run" title="Выполнить программу без проверки: рука едет, кадры не снимаются">Прогон</button>
           <button type="button" id="btn-step" title="Выполнить выбранный шаг и перейти к следующему">Шаг</button>
           <button type="button" id="btn-from" title="Выполнить от выбранного шага до конца">С выбранного</button>
+          <button type="button" id="btn-cam" title="Телефон — камера станции: ссылка и QR-код">Камера</button>
+          <span class="board" id="board"></span>
           <span class="gap"></span>
           <button type="button" id="add-move" title="Точка там, где объектив сейчас">+ Точка здесь</button>
           <button type="button" id="add-shot">+ Кадр</button>
           <button type="button" id="add-wait">+ Пауза</button>
           <button type="button" id="add-park">+ Парковка</button>
         </div>
+        <div class="pair" id="pair" hidden>
+          <canvas id="pair-qr" width="148" height="148" aria-label="QR-код ссылки для телефона"></canvas>
+          <div>
+            <p><b id="pair-state"></b></p>
+            <p class="note">Откройте ссылку на телефоне, нажмите Start camera и оставьте страницу открытой.</p>
+            <p><a id="pair-url" target="_blank" rel="noopener"></a></p>
+            <p><button type="button" id="pair-new" title="Старая ссылка перестанет работать">Новая ссылка</button>
+              <button type="button" id="pair-close">Закрыть</button></p>
+          </div>
+        </div>
         <div class="table-wrap">
           <table class="steps">
-            <thead><tr><th>№</th><th>Действие</th><th>Метка / зона</th><th>X, мм</th><th>Y, мм</th><th>Z, мм</th><th></th></tr></thead>
+            <thead><tr><th>№</th><th>Действие</th><th>Метка / зона</th><th>X, мм</th><th>Y, мм</th><th>Z, мм</th><th>Результат</th><th></th></tr></thead>
             <tbody id="steps"></tbody>
           </table>
           <p class="note" id="steps-empty"></p>

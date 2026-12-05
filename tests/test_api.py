@@ -86,6 +86,23 @@ class Station(unittest.TestCase):
         self.assertEqual((done["run"], done["note"]["params"]), ({"name": "FK-BA", "step": 1, "active": False}, {"name": "FK-BA"}))
         self.assertEqual([s["type"] for s in stored["FK-BA"]["steps"]], ["move", "park"])
 
+    def test_a_simulated_station_inspects_a_board_with_the_stand_in(self):
+        async def body(port, cmd, idle, path):
+            hello = json.loads((await http(port, "GET", "/api/hello"))[2])
+            await cmd(op="prog_create", name="R")
+            for step in ({"type": "move", "x": 450, "y": 0, "z": 160}, {"type": "shot", "zone": "serial"},
+                         {"type": "shot", "zone": 1}):
+                await cmd(op="step_add", name="R", step=step)
+            await cmd(op="power")
+            started = await cmd(op="prog_run", name="R", inspect=True)
+            done = await idle("board_done")
+            return hello["inspection"], started, done["board"], await cmd(op="camera")
+        kind, started, board, camera = self.station(body)
+        self.assertEqual((kind, started), ("fake", (200, {"ok": True})))
+        self.assertEqual((board["serial"], board["verdict"], board["zones"]["1"]["status"], board["active"]),
+                         ("SIM-0001", "pass", "ok", False))
+        self.assertEqual(camera, (200, {"ok": True, "url": "", "qr": [], "online": True}))
+
     def test_shutdown_parks_and_switches_off(self):
         async def body(port, cmd, idle, path):
             await cmd(op="power")

@@ -44,6 +44,33 @@ class Config(unittest.TestCase):
                 config.load(path)
 
 
+class InspectionSettings(unittest.TestCase):
+    def write(self, tmp, text):
+        path = os.path.join(tmp, "inspect.json")
+        with open(path, "w") as f:
+            f.write(text)
+        return path
+
+    def test_absent_means_not_set_up(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertIsNone(config.load_inspection(os.path.join(tmp, "inspect.json")))
+
+    def test_read_and_trimmed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.write(tmp, '{"url": " https://zi ", "key": "apk_1", "station": "robot-1", "extra": 1}')
+            self.assertEqual(config.load_inspection(path), {"url": "https://zi", "key": "apk_1", "station": "robot-1"})
+
+    def test_incomplete_or_broken_is_named(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for text, word in (('{"url": "https://zi", "key": ""}', "key"), ('{"url": "x", "key": "k"}', "station"), ("{", "JSON")):
+                with self.assertRaises(config.ConfigError) as r:
+                    config.load_inspection(self.write(tmp, text))
+                self.assertIn(word, str(r.exception))
+
+    def test_the_example_file_is_valid(self):
+        self.assertEqual(sorted(config.load_inspection(os.path.join(config.ROOT, "inspect.example.json"))), ["key", "station", "url"])
+
+
 class Store(unittest.TestCase):
     def test_round_trip_and_first_run(self):
         with tempfile.TemporaryDirectory() as tmp:

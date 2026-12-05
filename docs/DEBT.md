@@ -8,9 +8,11 @@ recorded hardware run.
    `ZI_HARDWARE=1 sudo ./test.sh -k MoteusBus` on the Pi with one joint free to move. Unknown
    until then: register names in query results, watchdog behaviour between cycles, the sign of
    `gravity_nm` on the lift.
-2. **The "shot" step takes no picture.** It waits for rest and leaves an `info` note. To do:
-   an `Inspector` port in `app/ports.py`, an adapter for the Zone Inspect station API, a fake
-   for the tests.
+2. **The Zone Inspect link has never met the real service or a phone.** `adapters/zoneinspect.py`
+   is tested against a stand-in written from the service's source (branch `trial-publish`,
+   commit `ec69b23`), not against the service. Unknown until a real run: timing of a frame
+   taken through the phone, behaviour on a weak network, and whether the QR code drawn by
+   `web/js/camera.js` scans (the page has only been shown an empty one).
 3. **No joint zeroing procedure.** `zero` in arm.json must be set by hand. To do: a command and
    a page for it, and a check that each joint's working range does not cross the encoder's
    turn boundary.

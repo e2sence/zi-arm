@@ -2,6 +2,7 @@ __pycache__/
 .venv/
 arm.json
 programs.json
+inspect.json
 *.tmp
 *.log
 .DS_Store

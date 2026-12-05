@@ -1,6 +1,7 @@
 // The page: wires the link to the process, the 3D view and the panel together.
 // S is the page's whole state; every module reads it and calls app.render() after changing it.
 import { createArm } from './armview.js';
+import { createCamera } from './camera.js';
 import { $ } from './dom.js';
 import { createLink } from './link.js';
 import { ghostPose, sceneKey } from './logic.js';
@@ -14,6 +15,7 @@ import * as texts from './texts.js';
 const S = {
   live: false,       // the event stream is open
   sim: false,        // the process runs a simulated arm
+  inspection: 'off', // 'live', 'fake' or 'off': what stands behind "inspect the board"
   st: null,          // the last state event
   programs: {},      // the last programs event
   edit: null,        // joint angles being previewed, not yet commanded
@@ -48,6 +50,7 @@ async function start() {
   };
 
   const status = createStatus(app, scene), manual = createManual(app), programs_ = createPrograms(app);
+  createCamera(app);
   ['v-ref', 'v-hw'].forEach((id) => $(id).addEventListener('change', () => app.render()));
 
   app.render = () => {
@@ -75,6 +78,7 @@ async function start() {
     try {
       const hello = await app.link.hello();
       S.sim = hello.sim;
+      S.inspection = hello.inspection;
       manual.limits(hello);
       overlay = createOverlay(scene, hello.field, ['dim-x', 'dim-y', 'dim-z'].map($));
       break;

@@ -1,4 +1,5 @@
 """python3 -m zi_arm [--sim] [--port 8080] [--host 0.0.0.0] [--config arm.json] [--programs programs.json]
+                     [--inspect inspect.json]
 
 The composition root: the only place that knows which bus, which store and which server are in use."""
 import argparse
@@ -20,6 +21,18 @@ from .domain.errors import Refusal
 log = logging.getLogger("zi_arm")
 
 
+def build_inspector(settings, sim):
+    """(inspector, kind): Zone Inspect when inspect.json is there; a stand-in that always passes
+    for a simulated station without one; nothing for a real station without one."""
+    if settings:
+        from .adapters.zoneinspect import ZoneInspect
+        return ZoneInspect(settings["url"], settings["key"], settings["station"]), "live"
+    if sim:
+        from .adapters.fakeinspect import FakeInspect
+        return FakeInspect(), "fake"
+    return None, "off"
+
+
 def build_bus(cfg, sim):
     if sim:
         from .drivers.sim import SimBus
@@ -28,11 +41,11 @@ def build_bus(cfg, sim):
     return MoteusBus(cfg["bus_map"], [j["id"] for j in cfg["joints"]])
 
 
-async def serve(cfg, sim, host, port, programs_path, started=None):
+async def serve(cfg, sim, host, port, programs_path, started=None, inspection=None):
     """Run the station until cancelled. started: a future that receives (session, port)."""
     arm = Arm(cfg, build_bus(cfg, sim))
     await arm.start()
-    session = Session(arm, Programs(JsonFile(programs_path)), sim)
+    session = Session(arm, Programs(JsonFile(programs_path)), sim, *build_inspector(inspection, sim))
     api = Api(session)
     server = Server(api.routes(), api.streams(), os.path.join(config.ROOT, "web"))
     try:
@@ -70,11 +83,13 @@ def main():
     p.add_argument("--port", type=int, default=8080)
     p.add_argument("--config", default=None, help="settings file (default: arm.json next to the package)")
     p.add_argument("--programs", default=os.path.join(config.ROOT, "programs.json"))
+    p.add_argument("--inspect", default=None, help="Zone Inspect settings (default: inspect.json next to the package)")
     a = p.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(name)s: %(message)s")
     try:
         cfg = config.load(a.config, sim=a.sim)
-        asyncio.run(until_stopped(serve(cfg, a.sim, a.host, a.port, a.programs)))
+        inspection = config.load_inspection(a.inspect)
+        asyncio.run(until_stopped(serve(cfg, a.sim, a.host, a.port, a.programs, inspection=inspection)))
     except (config.ConfigError, Refusal) as e:
         sys.exit("zi_arm: %s" % e)
     except OSError as e:                               # the port is taken, the web folder is missing...
