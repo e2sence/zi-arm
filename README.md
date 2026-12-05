@@ -1,64 +1,47 @@
-# zi_arm — управление рукой станции Zone Inspect
+# zi-arm
 
-Один процесс: держит цикл обмена с контроллерами, считает кинематику и раздаёт страницу
-с моделью руки. Страница показывает, где рука сейчас, и отправляет ей команды.
+Control software for the camera arm of a [Zone Inspect](https://github.com/e2sence/zone-inspect)
+station. A four-axis arm carries a phone over a board; this process moves the arm, keeps the
+per-recipe programs of where to stand and when to shoot, and serves the operator's page.
 
-## Запуск на Mac (симулятор, робот не нужен)
+One process, no build step. On a development machine it runs a simulated arm and needs only
+Python 3.8+. On the station (Raspberry Pi 4, pi3hat, four moteus controllers) it needs the
+vendor driver as well.
 
-    ./run.sh --sim
+    ./run.sh --sim        # then open http://localhost:8080/
+    ./test.sh             # every test, nothing to install
 
-Первый запуск сам создаёт окружение `.venv` и ставит туда зависимости.
+## Status
 
-Страница: http://localhost:8080/
-
-## Запуск на Pi (робот) — на железе ещё не проверялось
-
-    cp arm.example.json arm.json        # ID контроллеров, шины pi3hat, пределы
-    sudo ./run.sh
-
-Страница: http://<адрес Pi>:8080/ — с экрана Pi и с Mac по сети.
-
-Выкатка с Mac на Pi одной командой: `./deploy.sh pi@<адрес Pi>`.
-Файл `arm.json` и позы на Pi при этом не трогаются.
-
-## Проверка
-
-    .venv/bin/python -m unittest discover -s tests
-
-## Что где
-
-| Файл | Что делает |
+| Part | State |
 |---|---|
-| `zi_arm/kin.py` | Кинематика: точка над столом ↔ углы осей. Без железа. |
-| `zi_arm/bus.py` | Шина: симулятор осей или moteus на pi3hat, интерфейс один. |
-| `zi_arm/arm.py` | Цикл команд, переезды, правило «подъём, потом переезд», ожидание покоя. |
-| `zi_arm/server.py` | Веб-сервер и команды со страницы. |
-| `zi_arm/programs.py` | Программы: шаги руки по рецептам, файл `programs.json`. |
-| `web/index.html` | Страница: модель, ползунки, состояние осей. |
-| `web/meshes.json` | Детали для модели, из сборки `arm_assembly_6.step`. |
-| `arm.example.json` | Настройки: геометрия, оси, пределы, скорости. |
+| Kinematics, self-collision rule, motion, programs | working, tested on the simulated arm |
+| HTTP interface (docs/PROTOCOL.md) | working, tested |
+| Operator's page | being ported to the HTTP interface: see docs/DEBT.md, item 3 |
+| moteus bus on the pi3hat | written, never run on hardware: docs/DEBT.md, item 1 |
+| Zone Inspect link (the "shot" step) | not written: docs/DEBT.md, item 2 |
 
-## Координаты
+## Where to read
 
-Начало на столе под осью J1. X вдоль прямой руки, Y поперёк, Z вверх, миллиметры.
-Положение руки задаётся точкой стола под объективом (X, Y), высотой объектива Z
-и разворотом кадра.
+| Document | For |
+|---|---|
+| docs/ARCHITECTURE.md | layers, ports, the rules every change must keep |
+| docs/PROTOCOL.md | the HTTP interface: commands, events, refusal codes |
+| docs/OPERATIONS.md | settings, running on the Pi, deployment, teaching a program |
+| docs/DECISIONS.md | why things are the way they are, with the options that lost |
+| docs/DEBT.md | what is known to be missing or unproven |
 
-## Программы
+## Layout
 
-Программа — список действий руки для одной платы. Имя программы совпадает с именем рецепта
-Zone Inspect. Вкладка «Программы» на странице:
+    zi_arm/domain     pure calculations: kinematics, timing, self-collision envelope, steps
+    zi_arm/core       the arm: command cycle, joints, motion; the bus port
+    zi_arm/drivers    the bus: simulation, moteus on pi3hat
+    zi_arm/app        the station: hand control, program editor, runner
+    zi_arm/adapters   files and HTTP
+    web/              the operator's page and the arm's model
+    tests/            unit, contract, scenario, protocol and architecture tests
 
-1. Создать программу, ввести имя рецепта.
-2. «Отпустить моторы», ползунком Z задать высоту, рукой навести объектив.
-   В симуляторе вместо руки работают ползунки вкладки «Ручное».
-3. «+ Точка здесь» записывает шаг «Ехать» в текущее положение объектива. «+ Кадр» добавляет съёмку зоны.
-4. «Включить моторы», затем «Пуск», «Шаг» или ▶ у отдельного шага.
+## Licence
 
-Шаги: ехать в точку (X, Y, Z над столом), кадр зоны, пауза, опустить подъём.
-Точка хранится координатами, а не углами: её можно поправить числом.
-Файл `programs.json` лежит на станции и в git не идёт.
-
-## Чего пока нет
-
-Нули осей, связь шага «Кадр» с Zone Inspect, журнал движения.
+Proprietary: see LICENSE. `web/three.min.js` is three.js under its own MIT licence
+(`web/three.LICENSE`).

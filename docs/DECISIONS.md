@@ -1,0 +1,71 @@
+# Decisions
+
+Newest last. Each entry: what was decided, why, what lost, and what would reopen it.
+
+## D1. Layered structure with checked rules (2026-12-05)
+
+Five layers, dependencies downward only, 200 lines per module, enforced by tests.
+Why: the project must be handed to an outside maintainer at any stage; rules that are only
+written down erode. Lost: one flat package (how the two-day prototype was built).
+
+## D2. HTTP server on the standard library (2026-12-05)
+
+`adapters/http.py`: asyncio streams, JSON routes, Server-Sent Events, static files; one request
+per connection. Why: the simulated arm then needs nothing installed (the prototype's first run
+failed on `pip`), and a maintainer has no web framework to keep up to date.
+Lost: aiohttp with a WebSocket (the prototype).
+Reopen when: the server no longer fits one module, or the station needs authentication, file
+upload or video through this server. Then put a library behind the same routes; nothing above
+`adapters` changes.
+
+## D3. Commands by POST, state by event stream (2026-12-05)
+
+Why: works with any HTTP server, the browser reconnects the stream by itself, and both can be
+exercised with `curl`. Lost: one WebSocket for both directions.
+
+## D4. Kinematics only on the server (2026-12-05)
+
+The page asks `plan` for a preview instead of computing joint angles itself. Why: one
+implementation, and a preview reports the same refusals a move would. Lost: a second
+implementation in JavaScript (the prototype), which already lacked the self-collision rule.
+
+## D5. Self-collision as a sector rule, not geometry (2026-12-05)
+
+The arm can hit itself in one way only: with the lift low, the phone sled runs into link 2 when
+the head turns far. `domain/envelope.py` holds this as two numbers: lift `above` -25 degrees is
+safe at any head turn; head turns inside `clear` [-151, 120] are safe at any lift.
+Evidence: mesh collision study of assembly `arm_assembly_6` (head turn in 1 degree steps at
+eight lift angles and every elbow angle; 169 field points at seven heights). Collisions exist
+only below -26 degrees of lift, at head turns of 122 and more or -153 and less; the result does
+not depend on the elbow. Margin: 1 degree of lift, 2 degrees of head turn.
+Lost: collision checking of meshes at run time (heavy, and a dependency).
+Reopen when: the sled, head bracket, phone or link 2 change shape.
+
+## D6. Programs store poses, named after the recipe (2026-12-05)
+
+A step holds `(x, y, z, yaw)` over the table, not joint angles; the program's name is the
+Zone Inspect recipe's name. Why: poses survive re-zeroing and can be corrected by typing a
+number; the name is the only link needed to the recipe. Programs stay on the station for now;
+the recipe stays on the server.
+
+## D7. Refusals are codes; the page owns the words (2026-12-05)
+
+Why: logic is testable without strings, and the operator's language changes in one file.
+
+## D8. Motors start off; a refused command changes nothing (2026-12-05)
+
+After start every motor is off until "Motors on" or a motion command. A command that is refused
+leaves the motion in progress running. Why: no surprise motion on a real arm.
+
+## D9. Moves are joint-space, paced to arrive together (2026-12-05)
+
+Each controller runs its own speed/acceleration-limited profile; `domain/profile.py` scales the
+limits so all joints take as long as the slowest. Why: no trajectory streaming is needed, and
+between inspection points the path does not matter. Lost: Cartesian straight lines; ROS 2 with
+MoveIt (far more than four axes with one known obstacle need).
+
+## D10. Licence and third-party models (2026-12-05)
+
+Proprietary licence, the same as zone-inspect, in a public repository. `web/meshes.json`
+contains simplified geometry of the MAD 1005 and 8308 motors from their manufacturers' models,
+kept as is by the owner's decision; to be replaced by plain shapes if a manufacturer objects.

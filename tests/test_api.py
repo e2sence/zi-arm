@@ -1,0 +1,95 @@
+"""The whole process over HTTP, as the page uses it: the started station, real sockets."""
+import asyncio
+import json
+import os
+import tempfile
+import unittest
+
+from tests.helpers import events, http, settings
+from zi_arm.__main__ import serve
+from zi_arm.adapters.jsonfile import JsonFile
+
+
+class Station(unittest.TestCase):
+    def station(self, body):
+        async def go():
+            with tempfile.TemporaryDirectory() as tmp:
+                path = os.path.join(tmp, "programs.json")
+                started = asyncio.get_running_loop().create_future()
+                task = asyncio.ensure_future(serve(settings(), True, "127.0.0.1", 0, path, started))
+                _, port = await started
+
+                async def cmd(**msg):
+                    status, _, data = await http(port, "POST", "/api/command", msg)
+                    return status, json.loads(data)
+
+                async def idle(code):
+                    return await events(port, "/api/events", lambda e, d: e == "state" and not d["busy"]
+                                        and d["note"] and d["note"]["code"] == code)
+                try:
+                    return await body(port, cmd, idle, path)
+                finally:
+                    task.cancel()
+                    await asyncio.gather(task, return_exceptions=True)
+        return asyncio.run(go())
+
+    def test_hello(self):
+        async def body(port, cmd, idle, path):
+            return json.loads((await http(port, "GET", "/api/hello"))[2])
+        hello = self.station(body)
+        self.assertEqual((hello["protocol"], hello["sim"], len(hello["joints"])), (1, True, 4))
+        self.assertEqual(hello["z"], [110.4, 260.4])
+
+    def test_page_is_served(self):
+        async def body(port, cmd, idle, path):
+            return await http(port, "GET", "/")
+        status, headers, data = self.station(body)
+        self.assertEqual((status, headers["content-type"]), (200, "text/html; charset=utf-8"))
+        self.assertIn(b"THE ROBOT", data)
+
+    def test_move_and_see_it_arrive(self):
+        async def body(port, cmd, idle, path):
+            self.assertEqual(await cmd(op="power"), (200, {"ok": True}))
+            self.assertEqual(await cmd(op="goto", x=500, y=-100, z=240), (200, {"ok": True}))
+            return await idle("arrived")
+        state = self.station(body)
+        self.assertAlmostEqual(state["pose"][0], 500, delta=0.5)
+        self.assertEqual(state["fault"], None)
+
+    def test_refusals_have_a_status_and_a_code(self):
+        async def body(port, cmd, idle, path):
+            return (await cmd(op="goto", x=900, y=0, z=200), await cmd(op="goto", x=280, y=-150, z=111),
+                    await cmd(op="fly"), await http(port, "POST", "/api/command", raw=b"{not json"),
+                    await cmd(op="plan", x=430, y=0, z=200))
+        far, link, unknown, garbage, plan = self.station(body)
+        self.assertEqual((far[0], far[1]["ok"], far[1]["error"]["code"]), (409, False, "out_of_reach"))
+        self.assertEqual((link[0], link[1]["error"]), (409, {"code": "head_in_link", "params": {"min_lift": -25}}))
+        self.assertEqual((unknown[0], unknown[1]["error"]["code"]), (400, "bad_command"))
+        self.assertEqual((garbage[0], json.loads(garbage[2])["error"]["params"]), (400, {"field": "json"}))
+        self.assertEqual((plan[0], plan[1]["ok"], len(plan[1]["q"])), (200, True, 4))
+
+    def test_programs_are_stored_and_announced(self):
+        async def body(port, cmd, idle, path):
+            first = await events(port, "/api/events", lambda e, d: e == "programs")
+            await cmd(op="prog_create", name="FK-BA")
+            status, reply = await cmd(op="step_add", name="FK-BA", step={"type": "move", "x": 450, "y": 0, "z": 160})
+            seen = await events(port, "/api/events", lambda e, d: e == "programs")
+            await cmd(op="step_add", name="FK-BA", step={"type": "park"})
+            await cmd(op="power")
+            await cmd(op="prog_run", name="FK-BA")
+            done = await idle("program_done")
+            return first, (status, reply), seen, done, JsonFile(path).load()
+        first, added, seen, done, stored = self.station(body)
+        self.assertEqual(first, {})
+        self.assertEqual(added, (200, {"ok": True, "i": 0}))
+        self.assertEqual(seen["FK-BA"]["steps"][0]["x"], 450.0)
+        self.assertEqual((done["run"], done["note"]["params"]), ({"name": "FK-BA", "step": 1, "active": False}, {"name": "FK-BA"}))
+        self.assertEqual([s["type"] for s in stored["FK-BA"]["steps"]], ["move", "park"])
+
+    def test_shutdown_parks_and_switches_off(self):
+        async def body(port, cmd, idle, path):
+            await cmd(op="power")
+            await cmd(op="lift", z=200)
+            await idle("lift_done")
+            return None
+        self.assertIsNone(self.station(body))           # serve() is cancelled with the lift up and must end cleanly

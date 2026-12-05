@@ -1,0 +1,71 @@
+"""One station: the arm, its programs, and the single motion that may be in progress.
+
+A motion command starts a task and returns; how it ended is read from the state:
+    note = {"kind": "done" | "info" | "refused", "code": ..., "params": {...}}
+One motion at a time: starting a new one cancels the one in progress. A command that is
+refused changes nothing, the motion in progress included.
+"""
+import asyncio
+
+from ..domain.errors import Refusal
+
+PROTOCOL = 1
+
+
+class Session:
+    def __init__(self, arm, programs, sim):
+        self.arm = arm
+        self.programs = programs
+        self.sim = sim
+        self.note = None
+        self.run = None                    # {"name", "step", "active"}: the program step in hand, or the last one done
+        self.seq = 0                       # number of commands taken so far
+        self._motion = None
+
+    def hello(self):
+        """What does not change while the process runs."""
+        a = self.arm
+        return {"protocol": PROTOCOL, "sim": self.sim, "geometry": a.geometry, "field": a.field,
+                "joints": [{"name": n, "min": lo, "max": hi} for n, (lo, hi) in zip(a.joints.names, a.joints.limits)],
+                "z": [round(v, 1) for v in a.z_range()]}
+
+    def state(self):
+        s = self.arm.snapshot()
+        s["busy"] = s["busy"] or self.moving()         # also between the steps of a program
+        s.update(note=self.note, run=self.run, seq=self.seq)
+        return s
+
+    def moving(self):
+        return bool(self._motion and not self._motion.done())
+
+    def say(self, kind, code, **params):
+        self.note = {"kind": kind, "code": code, "params": params}
+
+    async def stop_motion(self):
+        if self.moving():
+            self._motion.cancel()
+            await asyncio.gather(self._motion, return_exceptions=True)
+        self._motion = None
+
+    async def begin(self, work, done=None):
+        """Replace the motion in progress with this one, running in the background.
+        done: the note code to leave when it ends well."""
+        await self.stop_motion()
+        self.note = None
+        self._motion = asyncio.ensure_future(self._guard(work, done))
+
+    async def _guard(self, work, done):
+        try:
+            await work
+            if done:
+                self.say("done", done)
+        except Refusal as r:
+            self.note = {"kind": "refused", "code": r.code, "params": r.params}
+        finally:
+            self.arm.motion.busy = False
+            if self.run:
+                self.run = dict(self.run, active=False)
+
+    async def close(self):
+        await self.stop_motion()
+        await self.arm.close()

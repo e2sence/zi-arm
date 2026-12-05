@@ -1,28 +1,51 @@
-"""The arm's settings file."""
+"""The arm's settings file, arm.json. docs/OPERATIONS.md explains every field."""
 import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+class ConfigError(Exception):
+    pass
+
+
 def load(path=None, sim=False):
-    """arm.json next to the package; in simulation the example file will do."""
+    """arm.json next to the package; a simulated arm may run from the example file."""
     if path is None:
         path = os.path.join(ROOT, "arm.json")
-        if not os.path.exists(path) and sim:
+        if sim and not os.path.exists(path):
             path = os.path.join(ROOT, "arm.example.json")
     try:
         with open(path, encoding="utf-8") as f:
             cfg = json.load(f)
-    except OSError:
-        raise SystemExit("No %s: copy arm.example.json to arm.json and set the controller ids" % path)
-    ids = [j["id"] for j in cfg["joints"]]
-    if len(set(ids)) != len(ids):
-        raise SystemExit("%s: two joints share a controller id" % path)
-    for j in cfg["joints"]:
-        if j.get("sign", 1) not in (1, -1):
-            raise SystemExit("%s: %s sign must be 1 or -1" % (path, j["name"]))
-        if not j["min"] < j["max"]:
-            raise SystemExit("%s: %s min must be below max" % (path, j["name"]))
-    cfg["_path"] = path
+    except FileNotFoundError:
+        raise ConfigError("no %s: copy arm.example.json to arm.json and set the controller ids" % path)
+    except ValueError as e:
+        raise ConfigError("%s is not valid JSON: %s" % (path, e))
+    check(cfg, path)
     return cfg
+
+
+def check(cfg, path="settings"):
+    for key in ("joints", "geometry"):
+        if key not in cfg:
+            raise ConfigError("%s: missing \"%s\"" % (path, key))
+    for key in ("L1", "L2", "lift_bar", "lens_ahead", "lens_height"):
+        if not isinstance(cfg["geometry"].get(key), (int, float)):
+            raise ConfigError("%s: geometry.%s must be a number" % (path, key))
+    ids = [j.get("id") for j in cfg["joints"]]
+    if len(set(ids)) != len(ids):
+        raise ConfigError("%s: two joints share a controller id" % path)
+    for j in cfg["joints"]:
+        for key in ("name", "id", "min", "max"):
+            if key not in j:
+                raise ConfigError("%s: a joint lacks \"%s\"" % (path, key))
+        if j.get("sign", 1) not in (1, -1):
+            raise ConfigError("%s: %s sign must be 1 or -1" % (path, j["name"]))
+        if not j["min"] < j["max"]:
+            raise ConfigError("%s: %s min must be below max" % (path, j["name"]))
+
+
+def sim_start(cfg):
+    """{controller id: turns} where each simulated joint wakes up ("sim_start", degrees)."""
+    return {j["id"]: j.get("zero", 0.0) + j.get("sign", 1) * j.get("sim_start", 0.0) / 360.0 for j in cfg["joints"]}
