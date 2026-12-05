@@ -1,7 +1,8 @@
 // Run: node --test web/tests   (test.sh does it when Node is installed)
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ghostPose, isLimp, nextZone, programNames, sceneKey, sliderPose, statusKey, wrap } from '../js/logic.js';
+import { eventsNear, ghostPose, isLimp, nextZone, programNames, recordingTitle, replayFrame, sceneKey, sliderPose,
+  statusKey, wrap } from '../js/logic.js';
 import { latestOnly } from '../js/link.js';
 import * as texts from '../js/texts.js';
 
@@ -84,4 +85,25 @@ test('texts: refusals, notes and statuses read as sentences', () => {
   assert.match(texts.status('fault', state({ fault: { code: 'fault', params: { joint: 'J1', fault: 33 } } })), /J1.*33/);
   assert.equal(texts.mm(0.4), '0 мм');
   assert.equal(texts.degrees(-12.34), '-12,3°');
+  assert.equal(texts.seconds(-0.01), '0,0 с');
+  assert.equal(texts.seconds(-12.34), '-12,3 с');
+});
+
+test('a recording is replayed frame by frame in the shape of a state', () => {
+  const rec = { name: '20261205-113214-move_timeout', period: 0.05,
+    columns: ['t', 'q', 'target', 'pose', 'torque', 'mode'],
+    rows: [[-0.05, [1, 2, 3, 4], [null, null, null, null], [400, 0, 110, 0], [0, 0, 0, 0], ['off', 'off', 'off', 'off']],
+      [0, [5, 6, 7, 8], [5, 6, 7, 12], [410, 1, 120, 0], [0.1, 0, 0, 0.5], ['position', 'position', 'position', 'position']]],
+    events: [{ t: -0.04, kind: 'note', value: { kind: 'done', code: 'powered' } }, { t: -30, kind: 'fault', value: { code: 'fault' } },
+      { t: 0, kind: 'run', value: { name: 'A', step: 2, active: true } }] };
+  assert.deepEqual(replayFrame(rec, 1), { t: 0, q: [5, 6, 7, 8], target: [5, 6, 7, 12], pose: [410, 1, 120, 0],
+    torque: [0.1, 0, 0, 0.5], mode: ['position', 'position', 'position', 'position'] });
+  assert.equal(replayFrame(rec, -5).t, -0.05);         // clamped at both ends
+  assert.equal(replayFrame(rec, 99).t, 0);
+  assert.deepEqual(ghostPose(null, replayFrame(rec, 0)), null);          // motors off: no ghost
+  assert.deepEqual(ghostPose(null, replayFrame(rec, 1)), [5, 6, 7, 12]);
+  assert.equal(recordingTitle(rec.name), '05.12 11:32:14 · move_timeout');
+  assert.equal(recordingTitle('odd'), 'odd');
+  assert.deepEqual(eventsNear(rec, 0), ['powered', 'step 3']);
+  assert.deepEqual(eventsNear(rec, -30), ['fault']);
 });

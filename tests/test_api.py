@@ -16,7 +16,8 @@ class Station(unittest.TestCase):
             with tempfile.TemporaryDirectory() as tmp:
                 path = os.path.join(tmp, "programs.json")
                 started = asyncio.get_running_loop().create_future()
-                task = asyncio.ensure_future(serve(settings(), True, "127.0.0.1", 0, path, started))
+                task = asyncio.ensure_future(serve(settings(), True, "127.0.0.1", 0, path, started,
+                                                   journal_dir=os.path.join(tmp, "journal")))
                 _, port = await started
 
                 async def cmd(**msg):
@@ -102,6 +103,24 @@ class Station(unittest.TestCase):
         self.assertEqual((board["serial"], board["verdict"], board["zones"]["1"]["status"], board["active"]),
                          ("SIM-0001", "pass", "ok", False))
         self.assertEqual(camera, (200, {"ok": True, "url": "", "qr": [], "online": True}))
+
+    def test_the_journal_records_saves_lists_and_loads(self):
+        async def body(port, cmd, idle, path):
+            await cmd(op="power")
+            await cmd(op="goto", x=500, y=-100, z=240)
+            await idle("arrived")
+            saved = await cmd(op="journal_save", label="after move")
+            name = saved[1]["name"]
+            return (saved[0], await cmd(op="journal_list"), await cmd(op="journal_load", name=name),
+                    await cmd(op="journal_load", name="../x"), os.listdir(os.path.join(os.path.dirname(path), "journal")))
+        status, listed, loaded, bad, files = self.station(body)
+        name = listed[1]["names"][0]
+        self.assertEqual((status, files), (200, [name + ".json"]))
+        rec = loaded[1]["recording"]
+        self.assertEqual((rec["reason"], rec["rows"][-1][0]), ("after move", 0.0))
+        self.assertAlmostEqual(rec["rows"][-1][3][0], 500, delta=0.5)
+        self.assertIn("arrived", [e["value"].get("code") for e in rec["events"]])
+        self.assertEqual((bad[0], bad[1]["error"]["code"]), (409, "no_recording"))
 
     def test_shutdown_parks_and_switches_off(self):
         async def body(port, cmd, idle, path):

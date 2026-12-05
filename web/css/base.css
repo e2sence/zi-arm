@@ -123,5 +123,10 @@ details summary { cursor: pointer; font-size: 13px; }
 .cube button:hover { border-color: var(--accent); color: var(--accent); }
 @media (min-width: 761px) { .app { grid-template-columns: minmax(0, 1fr) 392px; } }
 .panel > * { flex: none; }
+.replay-note {
+  position: absolute; left: 16px; top: 14px; padding: 6px 10px; border-radius: 6px;
+  background: var(--accent); color: var(--accent-ink); font-size: 13px; font-weight: 600;
+}
+.replay-note[hidden] { display: none; }
 /* the left column: the 3D view above, the program below */
 .work { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; }

@@ -21,7 +21,9 @@ recorded hardware run.
 5. **Collision numbers are from ideal CAD geometry.** At the field's near corner (280, -150)
    the clearance at a lens height of 120 mm is 2 mm, before any sag of printed links. To verify
    on the built arm.
-6. **No motion log.** Planned: record angles, torques and faults; replay on the page's model.
+6. **The journal records what the process sees, 20 times a second.** It does not record
+   controller-side data between samples (current, voltage, temperature, the controller's own
+   fault history). If a first-power-on fault needs those, the moteus tools remain the way.
 7. **The service has never been installed on a Pi.** `station/zi_arm.service`, `station/install.sh`
    and `deploy.sh` are checked by tests as far as a development machine allows (the installer's
    dry run, the unit's settings). Unknown until done: the vendor driver's installation on the

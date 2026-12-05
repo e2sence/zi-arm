@@ -124,3 +124,13 @@ installs the vendor driver, writes the systemd unit and restarts the service. Th
 scripts serve the first installation and every update. The unit relies on D12 (SIGTERM) and
 on exit status 2 meaning "cannot start as set up", which is not retried.
 Lost: a package or a container image (more machinery than one small Python program needs).
+
+## D18. The journal is a flight recorder, not a log of everything (2026-12-05)
+
+The last two minutes are kept in memory at 20 samples a second and written out only on a
+failure or on request; 50 recordings are kept. Why: the question after a failure is "what led
+up to it", and continuous logging on an SD card buys little more and wears the card.
+The recorder only reads the session's state, so nothing else depends on it; recordings go
+through the `Archive` port. A recording is replayed by the page with the same scene code that
+shows the live arm.
+Lost: recording every cycle to disk; a time-series database.

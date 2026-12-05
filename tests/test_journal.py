@@ -1,0 +1,145 @@
+"""The motion journal: what is recorded, when it is saved, how it is kept."""
+import asyncio
+import os
+import tempfile
+import unittest
+
+from tests.helpers import MemoryStore, run
+from zi_arm.adapters.journaldir import JournalDir
+from zi_arm.app import commands
+from zi_arm.app.journal import AFTER_S, COLUMNS, KEEP_S, PERIOD_S, Recorder
+from zi_arm.app.programs import Programs
+from zi_arm.app.session import Session
+from zi_arm.domain.errors import Refusal
+
+
+class MemoryArchive:
+    def __init__(self):
+        self.saved = {}
+
+    def save(self, name, document):
+        self.saved[name] = document
+
+    def names(self):
+        return sorted(self.saved, reverse=True)
+
+    def load(self, name):
+        return self.saved[name]
+
+
+class Clock:
+    def __init__(self):
+        self.now = 1000.0
+
+    def __call__(self):
+        return self.now
+
+
+def station(body):
+    async def with_arm(arm):
+        s = Session(arm, Programs(MemoryStore()), True)
+        clock, archive = Clock(), MemoryArchive()
+        s.recorder = Recorder(s, archive, clock)
+
+        def tick(seconds=PERIOD_S):
+            """Advance the recorder's clock sample by sample, without waiting."""
+            for _ in range(max(1, round(seconds / PERIOD_S))):
+                clock.now += PERIOD_S
+                s.recorder.sample()
+        return await body(s, archive, tick)
+    return run(with_arm)
+
+
+class Journal(unittest.TestCase):
+    def test_a_recording_holds_the_last_two_minutes_ending_at_zero(self):
+        async def body(s, archive, tick):
+            tick(KEEP_S + 30)
+            name = (await commands.execute(s, {"op": "journal_save", "label": "trial run"}))["name"]
+            return name, archive.saved[name]
+        name, rec = station(body)
+        self.assertTrue(name.endswith("-trial_run"), name)
+        self.assertEqual(rec["columns"], COLUMNS)
+        self.assertEqual(len(rec["rows"]), int(KEEP_S / PERIOD_S))
+        self.assertEqual(rec["rows"][-1][0], 0.0)
+        self.assertAlmostEqual(rec["rows"][0][0], -(KEEP_S - PERIOD_S), places=2)
+        t, q, target, pose, torque, mode = rec["rows"][-1]
+        self.assertEqual((len(q), target, len(pose), len(torque), mode), (4, [None] * 4, 4, 4, ["off"] * 4))
+        self.assertEqual((rec["reason"], rec["period"]), ("trial run", PERIOD_S))
+
+    def test_what_happened_is_in_the_events(self):
+        async def body(s, archive, tick):
+            tick()
+            await commands.execute(s, {"op": "power"})
+            tick()
+            await commands.execute(s, {"op": "goto", "x": 500, "y": 0, "z": 200})
+            while s.moving():
+                await asyncio.sleep(0.01)
+                tick()
+            tick()
+            return archive.saved[s.recorder.save("x")]
+        rec = station(body)
+        notes = [e["value"]["code"] for e in rec["events"] if e["kind"] == "note"]
+        self.assertEqual(notes, ["powered", "arrived"])
+        self.assertTrue(all(e["t"] <= 0 for e in rec["events"]))
+        self.assertNotEqual(rec["rows"][0][1], rec["rows"][-1][1])       # the motion is in the rows
+        self.assertEqual(rec["rows"][-1][5], ["position"] * 4)
+
+    def test_a_failed_motion_saves_a_recording_by_itself_a_moment_later(self):
+        async def body(s, archive, tick):
+            tick()
+            s.note = {"kind": "refused", "code": "move_timeout", "params": {"seconds": 30}}
+            tick()
+            early = list(archive.saved)
+            tick(AFTER_S + PERIOD_S)
+            first = list(archive.saved)
+            tick(5.0)                                   # the same failure is not saved twice
+            return early, first, list(archive.saved)
+        early, first, later = station(body)
+        self.assertEqual(early, [])
+        self.assertEqual(len(first), 1)
+        self.assertTrue(first[0].endswith("-move_timeout"))
+        self.assertEqual(later, first)
+
+    def test_an_ordinary_note_saves_nothing(self):
+        async def body(s, archive, tick):
+            s.say("done", "arrived")
+            tick(AFTER_S * 3)
+            return list(archive.saved)
+        self.assertEqual(station(body), [])
+
+    def test_commands(self):
+        async def body(s, archive, tick):
+            tick(1.0)
+            a = (await commands.execute(s, {"op": "journal_save"}))["name"]
+            listed = (await commands.execute(s, {"op": "journal_list"}))["names"]
+            loaded = (await commands.execute(s, {"op": "journal_load", "name": a}))["recording"]
+            with self.assertRaises(Refusal) as missing:
+                await commands.execute(s, {"op": "journal_load", "name": "nope"})
+            s.recorder = None
+            with self.assertRaises(Refusal) as off:
+                await commands.execute(s, {"op": "journal_list"})
+            return a, listed, loaded["name"], missing.exception.code, off.exception.code
+        a, listed, loaded, missing, off = station(body)
+        self.assertTrue(a.endswith("-manual"))
+        self.assertEqual((listed, loaded, missing, off), ([a], a, "no_recording", "bad_command"))
+
+
+class Folder(unittest.TestCase):
+    def test_newest_first_and_only_the_newest_are_kept(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = JournalDir(os.path.join(tmp, "journal"), keep=3)
+            self.assertEqual(d.names(), [])
+            for i in range(5):
+                d.save("20261205-10000%d-manual" % i, {"name": i})
+            self.assertEqual(d.names(), ["20261205-100004-manual", "20261205-100003-manual", "20261205-100002-manual"])
+            self.assertEqual(d.load("20261205-100004-manual"), {"name": 4})
+            self.assertEqual(len(os.listdir(d.folder)), 3)
+
+    def test_a_name_is_never_a_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = JournalDir(tmp)
+            for name in ("../secret", "a/b", "", "x.json", "nope"):
+                with self.assertRaises(KeyError):
+                    d.load(name)
+            with self.assertRaises(KeyError):
+                d.save("../evil", {})

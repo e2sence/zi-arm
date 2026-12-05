@@ -38,3 +38,16 @@ class Inspector(Protocol):
 
     async def abort(self) -> None:
         """Drop the board in work; nothing is saved."""
+
+
+class Archive(Protocol):
+    """Keeps named recordings between runs (the motion journal)."""
+
+    def save(self, name: str, document: dict) -> None:
+        """Store a recording under a name; old recordings may be discarded to make room."""
+
+    def names(self) -> list:
+        """Names of the stored recordings, newest first."""
+
+    def load(self, name: str) -> dict:
+        """A stored recording; KeyError when there is none by that name."""

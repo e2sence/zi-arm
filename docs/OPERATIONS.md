@@ -125,6 +125,19 @@ in sight at once.
 Coordinates, labels, zones and pauses are edited in the table. "Here" on a move row overwrites
 it with the lens's present place.
 
+## The motion journal
+
+The process always keeps the last two minutes of the arm's state. One second after a
+controller fault or a motion that ends in a refusal it saves them by itself, into the
+`journal` folder next to the settings (the newest 50 recordings are kept). "Save the last
+2 minutes" on the page does the same on request.
+
+A recording is replayed on the page's model: open "Motion journal", pick a recording, drag
+the slider or press play. The solid arm is where the arm was, the ghost where it was commanded;
+the events near the moment are named under the slider. The live arm is not affected, and
+STOP keeps working. A recording is a JSON file (docs/PROTOCOL.md) and can be copied off the
+station and replayed on a development machine by putting it into that machine's `journal` folder.
+
 ## When something goes wrong
 
 | What the page shows | Meaning | Do |

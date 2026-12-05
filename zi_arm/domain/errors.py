@@ -11,7 +11,7 @@ CODES = (
     # where the arm cannot stand
     "out_of_reach", "too_close", "height_out_of_range", "joint_limit", "head_in_link",
     # what was asked makes no sense
-    "bad_command", "bad_step", "no_program", "no_step", "program_exists", "empty_program",
+    "bad_command", "bad_step", "no_program", "no_step", "program_exists", "empty_program", "no_recording",
     # not now, or only a simulated arm can do it
     "busy", "sim_only",
     # the hardware did not comply

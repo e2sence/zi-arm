@@ -14,7 +14,8 @@
     <div class="stage" id="stage">
       <canvas id="view" aria-label="Трёхмерная модель руки в её текущем положении"></canvas>
       <div class="stage-note">Сплошная рука — где она сейчас. Полупрозрачная — куда ей приказано.</div>
-      <div class="dim" id="dim-x"></div>
+      <div class="replay-note" id="replay-note" hidden></div>
+    <div class="dim" id="dim-x"></div>
       <div class="dim" id="dim-y"></div>
       <div class="dim" id="dim-z"></div>
       <div class="cube-wrap" aria-label="Виды по осям">
@@ -126,6 +127,22 @@
           <div id="setup-rows"></div>
           <p><button type="button" id="setup-all">Принять эту позу за нули всех осей</button></p>
           <p class="note" id="setup-note"></p>
+        </details>
+      </section>
+      <section>
+        <details class="setup" id="journal">
+          <summary class="label">Журнал движения</summary>
+          <p class="note">Последние две минуты движения записываются всегда. Запись сохраняется сама при сбое
+            и по кнопке; её можно проиграть на модели.</p>
+          <p><button type="button" id="journal-save">Сохранить последние 2 минуты</button></p>
+          <div id="journal-list"></div>
+          <div id="replay" hidden>
+            <input type="range" id="replay-at" min="0" max="0" step="1" aria-label="Момент записи">
+            <p><button type="button" id="replay-play">▶</button>
+              <output id="replay-time"></output>
+              <button type="button" id="replay-exit">Вернуться к руке</button></p>
+            <p class="note" id="replay-events"></p>
+          </div>
         </details>
       </section>
       <section>

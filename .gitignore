@@ -3,6 +3,7 @@ __pycache__/
 arm.json
 programs.json
 inspect.json
+journal/
 *.tmp
 *.log
 .DS_Store

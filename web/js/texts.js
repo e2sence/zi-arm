@@ -15,6 +15,7 @@ const REFUSALS = {
   program_exists: (p) => `Программа «${p.name}» уже есть`,
   empty_program: (p) => `В программе «${p.name}» нет шагов`,
   no_step: (p) => `Шага ${p.step} нет`,
+  no_recording: (p) => `Записи «${p.name}» нет`,
   busy: () => 'Рука в движении: сначала остановите её',
   sim_only: () => 'Двигать руку со страницы можно только в симуляторе: ведите её рукой',
   no_answer: (p) => `Контроллеры не отвечают: ${p.joints.join(', ')}`,
@@ -97,4 +98,6 @@ export function subtitle(live, limp, sim) {
 }
 
 export const mm = (v) => (Math.abs(v) < 0.5 ? 0 : Math.round(v)) + ' мм';
+// Seconds before the end of a recording; never "-0,0".
+export const seconds = (t) => (Math.abs(t) < 0.05 ? 0 : t).toFixed(1).replace('.', ',') + ' с';
 export const degrees = (v) => v.toFixed(1).replace('.', ',') + '°';

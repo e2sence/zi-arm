@@ -24,6 +24,7 @@ class Session:
         self.inspection = inspection       # "live", "fake" or "off": told to the page
         self.board = None                  # the board last inspected, or in work (app/inspection.py)
         self.settings = settings           # Store of arm.json, or None when the settings are not to be written
+        self.recorder = None               # the motion journal (app/journal.py), set by the composition root
         self.note = None
         self.run = None                    # {"name", "step", "active"}: the program step in hand, or the last one done
         self.seq = 0                       # number of commands taken so far
@@ -85,6 +86,8 @@ class Session:
         task.add_done_callback(self._asides.discard)
 
     async def close(self):
+        if self.recorder:
+            await self.recorder.stop()
         await self.stop_motion()
         await asyncio.gather(*self._asides, return_exceptions=True)
         await self.arm.close()

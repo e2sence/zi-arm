@@ -45,6 +45,7 @@ A port is an interface a layer defines for something it needs from outside.
 | `Bus` | `core/ports.py` | `drivers/sim.py` (SimBus), `drivers/moteus.py` (MoteusBus) |
 | `Pushable` | `core/ports.py` | SimBus: a bus whose joints a hand can move |
 | `Store` | `app/ports.py` | `adapters/jsonfile.py` (JsonFile); the tests' MemoryStore |
+| `Archive` | `app/ports.py` | `adapters/journaldir.py` (JournalDir): recordings of the motion journal |
 | `Inspector` | `app/ports.py` | `adapters/zoneinspect.py` (ZoneInspect), `adapters/fakeinspect.py` (FakeInspect, simulated stations only) |
 
 The simulated arm is not a mode inside the program. It is another implementation of `Bus`,
@@ -86,6 +87,7 @@ packages. three.js is vendored as one file. The same 200-line rule applies, chec
 | `js/programs.js`, `js/steps.js` | the program dock under the 3D view: toolbar and the table of steps |
 | `js/camera.js` | pairing the phone that is the station's camera |
 | `js/setup.js` | joint set-up: zeros and directions |
+| `js/journal.js` | the motion journal: save, list, replay on the model |
 | `js/dom.js` | element helpers |
 
 The page computes no kinematics. It poses the model from the joint angles in the state, takes

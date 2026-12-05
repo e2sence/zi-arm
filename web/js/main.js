@@ -4,7 +4,8 @@ import { createArm } from './armview.js';
 import { createCamera } from './camera.js';
 import { $ } from './dom.js';
 import { createLink } from './link.js';
-import { ghostPose, sceneKey } from './logic.js';
+import { createJournal } from './journal.js';
+import { ghostPose, replayFrame, sceneKey } from './logic.js';
 import { createManual } from './manual.js';
 import { createOverlay } from './overlay.js';
 import { createPrograms } from './programs.js';
@@ -22,6 +23,7 @@ const S = {
   edit: null,        // joint angles being previewed, not yet commanded
   drag: null,        // {x, y, z} while an X, Y, Z slider is dragged
   refused: '',       // why the last command was refused, in words
+  replay: null,      // {recording, index} while a recording is shown instead of the live arm
 };
 
 function fail() {
@@ -53,6 +55,7 @@ async function start() {
   const status = createStatus(app, scene), manual = createManual(app), programs_ = createPrograms(app);
   createCamera(app);
   const setup = createSetup(app);
+  const journal = createJournal(app);
   ['v-ref', 'v-hw'].forEach((id) => $(id).addEventListener('change', () => app.render()));
 
   app.render = () => {
@@ -60,9 +63,11 @@ async function start() {
     manual.render();
     programs_.mark();
     setup.render();
-    const st = S.st;
+    journal.render();
+    // the scene shows the live arm, or a moment of a recording being replayed
+    const st = S.replay ? replayFrame(S.replay.recording, S.replay.index) : S.st;
     if (!st || !overlay) return;
-    const ghost = ghostPose(S.edit, st), shown = [$('v-ref').checked, $('v-hw').checked];
+    const ghost = ghostPose(S.replay ? null : S.edit, st), shown = [$('v-ref').checked, $('v-hw').checked];
     const key = sceneKey(st, ghost, shown);
     if (key === lastKey) return;                       // the state arrives 20 times a second; redraw only on change
     lastKey = key;

@@ -93,6 +93,28 @@ with `busy` while it is moving. Both reply `{"joints": [{"name", "id", "zero", "
 | `zero` | `at: [a1..a4]`, `null` = leave | declare that joint i stands at `at[i]` degrees now |
 | `flip` | `joint` (0-based) | reverse the direction in which the joint counts; its present angle stays |
 
+### The motion journal
+
+The process keeps the last two minutes of the arm's state in memory, twenty samples a second,
+and saves them as a recording by itself one second after a controller fault or a motion that
+ends in a refusal. The newest 50 recordings are kept.
+
+| op | fields | effect |
+|---|---|---|
+| `journal_save` | `[label]` | save what is in memory now; replies `{"name"}` |
+| `journal_list` | | replies `{"names": [...]}`, newest first |
+| `journal_load` | `name` | replies `{"recording": {...}}` |
+
+A recording:
+
+    {"name", "reason", "saved": "2026-12-05 11:40:02", "period": 0.05,
+     "columns": ["t", "q", "target", "pose", "torque", "mode"],
+     "rows": [[-119.95, [..4], [..4 or null], [x, y, z, yaw], [..4], ["position", ..]], ...],
+     "events": [{"t": -3.2, "kind": "note" | "fault" | "run", "value": {...}}]}
+
+`t` is seconds before the moment of saving; the last row is at 0. `reason` is the label, or
+the code of the failure that caused the saving. A name is the time of saving and the reason.
+
 ## GET /api/events
 
 Server-Sent Events. Two event types.
@@ -132,6 +154,7 @@ Refusals (`error.code`, `fault.code`, `note.code` with kind `refused`):
 | `program_exists` | `name` | |
 | `empty_program` | `name` | |
 | `no_step` | `step` (1-based) | |
+| `no_recording` | `name` | |
 | `busy` | | the arm is moving; stop it first |
 | `sim_only` | | only a simulated arm can do this |
 | `no_answer` | `joints` | controllers do not answer |

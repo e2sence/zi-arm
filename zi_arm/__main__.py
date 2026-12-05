@@ -1,5 +1,5 @@
 """python3 -m zi_arm [--sim] [--port 8080] [--host 0.0.0.0] [--config arm.json] [--programs programs.json]
-                     [--inspect inspect.json]
+                     [--inspect inspect.json] [--journal journal/]
 
 The composition root: the only place that knows which bus, which store and which server are in use."""
 import argparse
@@ -13,6 +13,8 @@ from . import config
 from .adapters.api import Api
 from .adapters.http import Server
 from .adapters.jsonfile import JsonFile
+from .adapters.journaldir import JournalDir
+from .app.journal import Recorder
 from .app.programs import Programs
 from .app.session import Session
 from .core.arm import Arm
@@ -41,12 +43,16 @@ def build_bus(cfg, sim):
     return MoteusBus(cfg["bus_map"], [j["id"] for j in cfg["joints"]])
 
 
-async def serve(cfg, sim, host, port, programs_path, started=None, inspection=None, settings_path=None):
+async def serve(cfg, sim, host, port, programs_path, started=None, inspection=None, settings_path=None,
+                journal_dir=None):
     """Run the station until cancelled. started: a future that receives (session, port)."""
     arm = Arm(cfg, build_bus(cfg, sim))
     await arm.start()
     settings = JsonFile(settings_path) if settings_path else None
     session = Session(arm, Programs(JsonFile(programs_path)), sim, *build_inspector(inspection, sim), settings=settings)
+    if journal_dir:
+        session.recorder = Recorder(session, JournalDir(journal_dir))
+        session.recorder.start()
     api = Api(session)
     server = Server(api.routes(), api.streams(), os.path.join(config.ROOT, "web"))
     try:
@@ -93,6 +99,7 @@ def main():
     p.add_argument("--config", default=None, help="settings file (default: arm.json next to the package)")
     p.add_argument("--programs", default=os.path.join(config.ROOT, "programs.json"))
     p.add_argument("--inspect", default=None, help="Zone Inspect settings (default: inspect.json next to the package)")
+    p.add_argument("--journal", default=os.path.join(config.ROOT, "journal"), help="folder for motion recordings")
     a = p.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(name)s: %(message)s")
     try:
@@ -100,7 +107,8 @@ def main():
         inspection = config.load_inspection(a.inspect)
         path = config.locate(a.config, a.sim)
         asyncio.run(until_stopped(serve(cfg, a.sim, a.host, a.port, a.programs, inspection=inspection,
-                                        settings_path=path if config.writable(path) else None)))
+                                        settings_path=path if config.writable(path) else None,
+                                        journal_dir=a.journal)))
     except (config.ConfigError, Refusal) as e:
         sys.exit(cannot_start(str(e)))
     except OSError as e:                               # the port is taken, the web folder is missing...

@@ -41,6 +41,10 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .actions button:disabled, .joint input:disabled { opacity: .45; cursor: default; }
 .actions { margin-top: 0; }
 .setup summary { cursor: pointer; margin: 0; }
+#journal-list button { display: block; width: 100%; text-align: left; margin: 3px 0; font-family: var(--font-mono); }
+#journal-list button[aria-current="true"] { border-color: var(--accent); color: var(--accent); }
+#replay input[type="range"] { width: 100%; accent-color: var(--accent); }
+#replay output { font: 400 13px var(--font-mono); margin: 0 8px; }
 .setup .srow { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto auto; gap: 6px; align-items: center; margin: 4px 0; font-size: 13px; }
 .setup .srow b { font: 500 14px var(--font-mono); }
 .setup .srow output { font: 400 13px var(--font-mono); font-variant-numeric: tabular-nums; }

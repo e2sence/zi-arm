@@ -43,6 +43,26 @@ export function nextZone(steps) {
 // Programs in the order of the list.
 export const programNames = (programs) => Object.keys(programs).sort((a, b) => a.localeCompare(b));
 
+// One moment of a recording (docs/PROTOCOL.md, the motion journal) in the shape of a state,
+// so the scene can show it as it shows the live arm.
+export function replayFrame(recording, index) {
+  const row = recording.rows[Math.max(0, Math.min(recording.rows.length - 1, index))];
+  const at = (column) => row[recording.columns.indexOf(column)];
+  return { t: at('t'), q: at('q'), target: at('target'), pose: at('pose'), torque: at('torque'), mode: at('mode') };
+}
+
+// "20261205-113214-move_timeout" -> "05.12 11:32:14 · move_timeout"
+export function recordingTitle(name) {
+  const m = /^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})-(.*)$/.exec(name);
+  return m ? `${m[3]}.${m[2]} ${m[4]}:${m[5]}:${m[6]} · ${m[7]}` : name;
+}
+
+// The events of a recording within a second of a moment, as codes.
+export function eventsNear(recording, t, window = 1.0) {
+  return recording.events.filter((e) => Math.abs(e.t - t) <= window)
+    .map((e) => (e.value && e.value.code) || (e.kind === 'run' ? `step ${e.value.step + 1}` : e.kind));
+}
+
 // What changes in the scene between two states; the scene is redrawn only when this changes.
 export function sceneKey(st, ghost, shown) {
   if (!st) return 'none';
