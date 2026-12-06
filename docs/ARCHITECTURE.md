@@ -89,6 +89,7 @@ packages. three.js is vendored as one file. The same 200-line rule applies, chec
 | `js/camera.js` | pairing the phone that is the station's camera |
 | `js/setup.js` | joint set-up: zeros and directions |
 | `js/journal.js` | the motion journal: save, list, replay on the model |
+| `js/controllers.js` | the tabs and the Controllers tab: what the drives report, read only |
 | `js/dom.js` | element helpers |
 
 The page computes no kinematics. It poses the model from the joint angles in the state, takes
