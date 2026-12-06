@@ -1,7 +1,7 @@
 // Run: node --test web/tests   (test.sh does it when Node is installed)
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { controllerRow, cycleMargin, eventsNear, ghostPose, isLimp, nextZone, programNames, recordingTitle, replayFrame, sceneKey, sliderPose,
+import { controllerRow, cycleMargin, eventsNear, ghostPose, isLimp, nextZone, programNames, recordingTitle, releaseOf, replayFrame, sceneKey, sliderPose,
   statusKey, wrap } from '../js/logic.js';
 import { latestOnly } from '../js/link.js';
 import * as texts from '../js/texts.js';
@@ -43,6 +43,14 @@ test('sliders follow the drag, then the command, then the arm', () => {
   assert.deepEqual(sliderPose(null, state({ target_pose: [500, 10, 200, 0] })), [500, 10, 200]);
   assert.deepEqual(sliderPose(null, state({ target_pose: null })), [408, 0, 110]);
   assert.equal(sliderPose(null, null), null);
+});
+
+test('releasing a slider commands the arm, or on a simulated arm led by hand pushes it there', () => {
+  const d = { x: 400, y: 10, z: 150 };
+  assert.deepEqual(releaseOf(false, true, 0, d), { send: { op: 'goto', x: 400, y: 10, z: 150, yaw: 0 } });
+  assert.deepEqual(releaseOf(true, true, 2, d), { send: { op: 'lift', z: 150 } });
+  assert.deepEqual(releaseOf(true, true, 1, d), { push: d });
+  assert.deepEqual(releaseOf(true, false, 0, d), {});
 });
 
 test('a new shot gets the serial number first, then the next zone', () => {

@@ -3,7 +3,7 @@
 // released, the arm is led by hand: on the simulated arm the sliders are the hand.
 import { $, el } from './dom.js';
 import { latestOnly } from './link.js';
-import { isLimp, sliderPose } from './logic.js';
+import { isLimp, releaseOf, sliderPose } from './logic.js';
 import * as texts from './texts.js';
 
 export function createManual(app) {
@@ -32,9 +32,10 @@ export function createManual(app) {
     });
     slider.addEventListener('change', () => {
       const d = { x: +cart[0].value, y: +cart[1].value, z: +cart[2].value };
-      generation += 1;
-      if (limp()) { if (axis === 2) app.send({ op: 'lift', z: d.z }); }
-      else app.send({ op: 'goto', ...d, yaw: 0 });
+      generation += 1;                                 // previews of this drag still on their way are dropped
+      const release = releaseOf(limp(), S.sim, axis, d);
+      if (release.send) app.send(release.send);
+      if (release.push) preview({ ...release.push, generation, push: true });
       S.drag = null; S.edit = null;
       app.render();
     });

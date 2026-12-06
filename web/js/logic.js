@@ -33,6 +33,15 @@ export function sliderPose(drag, st) {
   return (st.target_pose || st.pose).slice(0, 3);
 }
 
+// What releasing an X, Y, Z slider does. Motors on: go there. Led by hand: the height is the lift's
+// to reach; on a simulated arm X and Y are the hand, so the place of release is pushed once more,
+// because the last preview of the drag may still be on its way and is dropped at release.
+export function releaseOf(byHand, sim, axis, d) {
+  if (!byHand) return { send: { op: 'goto', x: d.x, y: d.y, z: d.z, yaw: 0 } };
+  if (axis === 2) return { send: { op: 'lift', z: d.z } };
+  return sim ? { push: d } : {};
+}
+
 // The zone a new "shot" step gets: the serial number first, then 1, 2, 3...
 export function nextZone(steps) {
   const zones = steps.filter((s) => s.type === 'shot').map((s) => s.zone);
