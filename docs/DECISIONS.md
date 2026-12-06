@@ -143,7 +143,7 @@ times out stops holding. So every position command carries `watchdog_s` (0.5 s b
 arm.json), and recordings are written in a worker thread. `cycle_ms` in the state shows the
 longest gap that actually occurred, so the margin can be seen instead of assumed.
 What the lift does on a timeout is the controller's `servo.timeout_mode` (docs/FIRST_RUN.md,
-stage 6), not this program's choice.
+stage 4), not this program's choice.
 Lost: keeping 0.1 s and trusting that nothing ever blocks.
 
 ## D20. A check that commands nothing (2026-12-06)
@@ -161,3 +161,19 @@ about the drives, and the answers should not need the vendor's console or a term
 Not in it, on purpose: writing controller settings (planned once the bus has run on hardware:
 expected values in arm.json, the tab shows differences and applies them), assigning ids and
 motor calibration (one-off jobs the vendor's tool does, and a mistake there is costly).
+
+## D22. Each controller's zero sits in the middle of its joint's travel (2026-12-06)
+
+Before the first motion, each joint is put at its reference position by hand and the controller
+is told to read 0 there (`d cfg-set-output 0`, docs/FIRST_RUN.md, stage 4); the controller's
+own limits are the joint's limits widened by 5 degrees. Why: a controller reports -0.5..0.5 turns
+at power-on, and a seam inside the travel would make the same place read differently from one
+power-on to the next, so the controller's limits could not describe the travel; and a new
+controller's limits (-0.01..0.01 turns) refuse any start elsewhere (fault 39). The program itself
+does not need this (D16: it reads angles modulo 360 and commands relative to the present
+position); the controller's own protection does.
+Lost: leaving the controller's limits unset (NaN) and trusting the program's: nothing would
+then stop a runaway caused by the program. The exact zero is still declared on the page (D16)
+and lands in arm.json as a small `zero`.
+Source: mjbots/moteus dfd74db, `fw/bldc_servo_structs.h` (default limits), `fw/bldc_servo_control.h`
+(start outside limit), `fw/board_debug.cc` (cfg-set-output). Not yet done on hardware.

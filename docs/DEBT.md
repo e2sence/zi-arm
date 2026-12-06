@@ -6,7 +6,7 @@ recorded hardware run.
 1. **The moteus bus has never run on hardware.** `drivers/moteus.py` has been checked line by
    line against the vendor's sources (mjbots/moteus dfd74db, mjbots/pi3hat dcd58f7): the
    classes, keyword arguments and register names it uses exist there. It has not been executed.
-   First run: docs/FIRST_RUN.md, stages 3 and 4. Unknown until then: real cycle timing on the
+   First run: docs/FIRST_RUN.md, stages 3 and 5. Unknown until then: real cycle timing on the
    Pi (`cycle_ms`), behaviour at the watchdog, the sign of `gravity_nm` on the lift.
 2. **The Zone Inspect link has never met the real service or a phone.** `adapters/zoneinspect.py`
    is tested against a stand-in written from the service's source (branch `trial-publish`,
@@ -38,5 +38,9 @@ recorded hardware run.
     model is being turned. If it comes near, run the command cycle at a higher priority or
     lighten the model.
 11. **Controller settings live only in the controllers.** Travel limits, current limit and
-    timeout mode are set by hand in the vendor's console (docs/FIRST_RUN.md, stage 6) and are
+    timeout mode are set by hand in the vendor's console (docs/FIRST_RUN.md, stage 4) and are
     not recorded in this repository. Planned: docs/DECISIONS.md, D21.
+12. **Whether the motors are calibrated is not recorded.** A controller that was never calibrated
+    for its motor faults on the first position command, and calibration needs a full turn, which
+    no assembled joint can make (docs/FIRST_RUN.md, stage 2). To find out before the first run:
+    `conf get motor.poles` on each controller.
