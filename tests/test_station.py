@@ -60,7 +60,7 @@ class Service(unittest.TestCase):
     def test_deploy_never_copies_the_stations_own_files(self):
         with open(os.path.join(ROOT, "deploy.sh"), encoding="utf-8") as f:
             text = f.read()
-        for name in ("arm.json", "programs.json", "inspect.json", "journal", ".venv", ".git"):
+        for name in ("arm.json", "programs.json", "inspect.json", "journal", "CLAUDE.local.md", ".venv", ".git"):
             self.assertTrue(re.search(r"--exclude %s\b" % re.escape(name), text), name)
         with open(os.path.join(ROOT, ".gitignore"), encoding="utf-8") as f:
             ignored = f.read().split()
