@@ -128,3 +128,22 @@ class SetUp(unittest.TestCase):
             return out
         self.assertEqual(station(body), ["bad_command", "bad_command", "joint_limit", "bad_command", "bad_command",
                                          "busy", "busy", True])
+
+
+class Controllers(unittest.TestCase):
+    """What the page's Controllers tab reads: wiring in hello, answers and raw positions in the state."""
+
+    def test_hello_tells_ids_and_ports_and_the_state_counts_answers(self):
+        async def body(arm):
+            s = Session(arm, Programs(MemoryStore()), True)
+            await asyncio.sleep(0.1)
+            hello, before = s.hello(), s.state()
+            await commands.execute(s, {"op": "recount"})
+            return hello, before, s.state()
+        hello, before, after = run(body)
+        self.assertEqual([(j["id"], j["port"]) for j in hello["joints"]], [(1, 1), (2, 1), (3, 2), (4, 2)])
+        self.assertEqual((hello["rate_hz"], hello["watchdog_ms"]), (200, 500))
+        self.assertGreater(before["asked"], 3)
+        self.assertTrue(all(j["heard"] == before["asked"] for j in before["joints"]))
+        self.assertAlmostEqual(before["joints"][0]["turns"], 60 / 360, places=3)
+        self.assertLess(after["asked"], before["asked"])

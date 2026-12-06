@@ -129,4 +129,4 @@ details summary { cursor: pointer; font-size: 13px; }
 }
 .replay-note[hidden] { display: none; }
 /* the left column: the 3D view above, the program below */
-.work { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
+.work { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; }

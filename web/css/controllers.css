@@ -1,0 +1,34 @@
+/* The tabs over the left column and the "Controllers" tab: a read-only table of what the drives report. */
+.tabs { display: flex; gap: 4px; padding: 8px 12px 0; border-bottom: 1px solid var(--line); background: var(--panel); }
+.tabs button {
+  font: 600 12px var(--font-body); letter-spacing: .04em; text-transform: uppercase; padding: 8px 14px;
+  border: 1px solid transparent; border-bottom: 0; border-radius: 6px 6px 0 0; background: transparent;
+  color: var(--muted); cursor: pointer; margin-bottom: -1px;
+}
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-pressed="true"] { color: var(--ink); border-color: var(--line); background: var(--bg); }
+.work > [hidden] { display: none; }
+.ctl { background: var(--panel); padding: 14px 16px; overflow: auto; min-height: 0; font-size: 13px; }
+.ctl h2 { font-size: 12px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 18px 0 8px; }
+.ctl h2:first-child { margin-top: 0; }
+.ctl table { width: 100%; border-collapse: collapse; }
+.ctl th {
+  text-align: left; font-size: 11px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--muted); padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap;
+}
+.ctl td { padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.ctl td.num, .ctl th.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.ctl th.num { font-family: var(--font-body); }
+.ctl tr.bad td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.ctl tr.bad td:first-child { box-shadow: inset 3px 0 0 var(--accent); font-weight: 600; }
+.ctl .facts { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.ctl .facts dt { color: var(--muted); }
+.ctl .facts dd { margin: 0; }
+.ctl .facts dd.bad { color: var(--accent); font-weight: 600; }
+.ctl button {
+  font: 500 12px var(--font-body); padding: 7px 10px; border-radius: 6px;
+  border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer;
+}
+.ctl button:hover { border-color: var(--accent); color: var(--accent); }
+.ctl button:disabled { opacity: .45; cursor: default; }
+.ctl .note { color: var(--muted); max-width: 70ch; }

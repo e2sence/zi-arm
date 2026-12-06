@@ -111,9 +111,10 @@ example values are already slow. One hand on the supply's switch.
    (docs/OPERATIONS.md) before going on.
 2. Raise Z by 20 mm with the slider. Then X and Y by small steps.
 3. "Tour of the field" at a height of 200 mm.
-4. Watch `cycle_ms` in the state (`curl -N http://<host>:8080/api/events`): the longest gap
-   between two command exchanges so far, in milliseconds. It must stay far below `watchdog_s`
-   (500).
+4. Watch "Cycle" on the page's "Controllers" tab: the longest gap between two command
+   exchanges so far. It must stay far below the watchdog (500 ms), with the page open on the
+   Pi's own screen and the model being turned: the browser shares the Pi's processor with the
+   command cycle. No answer may be lost either.
 
 Ready when the tour completes and the lens stands where the page says, within a few mm.
 Measure the near corner (280, -150) at low height by eye before trusting it: the computed

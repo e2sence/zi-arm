@@ -32,3 +32,11 @@ recorded hardware run.
    To measure on a real frame at a known height.
 9. **The page has been exercised only in headless Chromium.** Not yet seen on the Pi's own
    browser or in Safari; rendering speed on the Pi 4 is unmeasured.
+10. **The browser and the command cycle share the Pi.** In a test with a software-rendered
+    browser on the same machine the longest command gap reached 226 ms (20 ms when idle). The
+    watchdog is 500 ms. To measure on the station: "Cycle" on the Controllers tab while the
+    model is being turned. If it comes near, run the command cycle at a higher priority or
+    lighten the model.
+11. **Controller settings live only in the controllers.** Travel limits, current limit and
+    timeout mode are set by hand in the vendor's console (docs/FIRST_RUN.md, stage 6) and are
+    not recorded in this repository. Planned: docs/DECISIONS.md, D21.

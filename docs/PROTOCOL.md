@@ -8,8 +8,10 @@ is no authentication and no encryption.
 What does not change while the process runs.
 
     {"protocol": 1, "sim": true, "inspection": "live", "geometry": {...}, "field": {"x0": 280, "size": 300},
-     "joints": [{"name": "J1", "min": -170, "max": 170}, ...], "z": [110.4, 260.4]}
+     "joints": [{"name": "J1", "min": -170, "max": 170, "id": 1, "port": 1}, ...], "z": [110.4, 260.4],
+     "rate_hz": 50, "watchdog_ms": 500}
 
+`id` is the joint's controller and `port` the pi3hat port it is wired to (arm.json, `bus_map`).
 `z` is the range of lens heights. `inspection` is `live` (Zone Inspect is set up), `fake` (a
 simulated station with a stand-in that always passes) or `off`. A client must check `protocol`.
 
@@ -92,6 +94,7 @@ with `busy` while it is moving. Both reply `{"joints": [{"name", "id", "zero", "
 |---|---|---|
 | `zero` | `at: [a1..a4]`, `null` = leave | declare that joint i stands at `at[i]` degrees now |
 | `flip` | `joint` (0-based) | reverse the direction in which the joint counts; its present angle stays |
+| `recount` | | start the controllers' statistics afresh: `asked`, `heard`, `cycle_ms`; nothing moves |
 
 ### The motion journal
 
@@ -126,8 +129,8 @@ Server-Sent Events. Two event types.
     {"q": [..4], "target": [..4, null = motor off], "pose": [x, y, z, yaw],
      "target_pose": null | [x, y, z, yaw],
      "joints": [{"name", "mode": "off|position|fault|timeout", "fault": 0, "torque": 0.0,
-                 "voltage": 48.0, "temperature": 25}],
-     "cycle_ms": 21,
+                 "voltage": 48.0, "temperature": 25, "turns": 0.1667, "heard": 1200}],
+     "cycle_ms": 21, "asked": 1200,
      "busy": false, "powered": true, "fault": null | {"code", "params"},
      "note": null | {"kind": "done|info|refused", "code", "params"},
      "run": null | {"name", "step", "active"}, "seq": 12,
@@ -137,6 +140,9 @@ Server-Sent Events. Two event types.
 `seq` counts accepted commands. `run` is the program step in hand, or the last one done.
 `target_pose` is where the commanded angles put the lens; null while any motor is off.
 `voltage` is the supply at each controller, `temperature` its board's, in degrees C.
+`fault` is the controller's own code: 32 to 52 are faults, 96 and up only say what limits the
+output at the moment. `turns` is the controller's raw position. `asked` counts command
+exchanges and `heard` the answers of each controller since the start or the last `recount`.
 `cycle_ms` is the longest time between two command exchanges since the start; if it nears
 `watchdog_s` in arm.json the controllers will time out.
 `board` is the board in work or the last one inspected; a zone's `status` is `ok`, `warn`,

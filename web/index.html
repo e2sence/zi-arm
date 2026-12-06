@@ -7,15 +7,38 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/controls.css">
 <link rel="stylesheet" href="css/programs.css">
+<link rel="stylesheet" href="css/controllers.css">
 </head>
 <body>
 <div class="app">
   <div class="work">
+    <nav class="tabs" aria-label="Разделы">
+      <button type="button" id="tab-work" aria-pressed="true">Работа</button>
+      <button type="button" id="tab-ctl" aria-pressed="false">Контроллеры</button>
+    </nav>
+    <section class="ctl" id="ctl" hidden aria-label="Контроллеры">
+      <h2>Контроллеры moteus</h2>
+      <table>
+        <thead><tr><th>Ось</th><th class="num">id</th><th class="num">Порт pi3hat</th><th class="num">Ответы</th><th>Режим</th>
+          <th>Код контроллера</th><th class="num">Питание</th><th class="num">Плата</th><th class="num">Момент</th>
+          <th class="num">Обороты</th><th class="num">Угол</th></tr></thead>
+        <tbody id="ctl-rows"></tbody>
+      </table>
+      <h2>pi3hat и цикл команд</h2>
+      <dl class="facts">
+        <dt>Связь</dt><dd id="ctl-link"></dd>
+        <dt>Цикл</dt><dd id="ctl-cycle"></dd>
+      </dl>
+      <p><button type="button" id="ctl-recount" title="Обнулить счёт ответов и самую длинную паузу">Считать заново</button></p>
+      <p class="note">Здесь только чтение: ничего на этой закладке руку не двигает. «Ответы» — сколько раз контроллер
+        ответил из числа опросов; потерянные ответы означают кабель, терминатор шины или два одинаковых id.
+        Ошибка контроллера снимается сама, когда моторы выключены. Номера id задаются программой производителя.</p>
+    </section>
     <div class="stage" id="stage">
       <canvas id="view" aria-label="Трёхмерная модель руки в её текущем положении"></canvas>
       <div class="stage-note">Сплошная рука — где она сейчас. Полупрозрачная — куда ей приказано.</div>
       <div class="replay-note" id="replay-note" hidden></div>
-    <div class="dim" id="dim-x"></div>
+      <div class="dim" id="dim-x"></div>
       <div class="dim" id="dim-y"></div>
       <div class="dim" id="dim-z"></div>
       <div class="cube-wrap" aria-label="Виды по осям">

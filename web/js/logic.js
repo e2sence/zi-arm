@@ -41,6 +41,20 @@ export function nextZone(steps) {
 }
 
 // Programs in the order of the list.
+// One line of the controllers table. A lost answer, a fault, a timeout or no supply marks the row.
+// Controller codes 32..52 are faults; 96 and up only say what limits the output at the moment.
+export function controllerRow(j, asked) {
+  const lost = Math.max(0, asked - j.heard);
+  const faulty = j.mode === 'fault' || j.mode === 'timeout' || (j.fault > 0 && j.fault < 96);
+  return { ...j, lost, answers: lost ? `${j.heard} из ${asked}, потеряно ${lost}` : `${j.heard} из ${asked}`,
+    alarm: lost > 0 || faulty || j.voltage < 10 };
+}
+
+// How close the longest gap between command exchanges came to the controllers' watchdog.
+export function cycleMargin(cycleMs, watchdogMs) {
+  return cycleMs >= watchdogMs ? 'over' : cycleMs >= watchdogMs / 2 ? 'near' : 'ok';
+}
+
 export const programNames = (programs) => Object.keys(programs).sort((a, b) => a.localeCompare(b));
 
 // One moment of a recording (docs/PROTOCOL.md, the motion journal) in the shape of a state,

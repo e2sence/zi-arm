@@ -14,7 +14,10 @@ None of this has been done on hardware yet: docs/DEBT.md, items 1 and 7. For the
 power-on follow docs/FIRST_RUN.md, which goes stage by stage; this section is the reference.
 
 `sudo ./run.sh --check` asks every controller for its state and commands nothing: run it
-whenever the arm misbehaves.
+whenever the arm misbehaves. The page's "Controllers" tab shows the same live: for each
+controller its id and pi3hat port, answers out of exchanges, mode, the controller's own code
+in words, supply voltage, temperature, torque and raw position; and the longest gap between
+command exchanges against the watchdog. The tab only reads.
 
 First time, from the development machine:
 

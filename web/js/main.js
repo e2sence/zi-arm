@@ -2,6 +2,7 @@
 // S is the page's whole state; every module reads it and calls app.render() after changing it.
 import { createArm } from './armview.js';
 import { createCamera } from './camera.js';
+import { createControllers } from './controllers.js';
 import { $ } from './dom.js';
 import { createLink } from './link.js';
 import { createJournal } from './journal.js';
@@ -55,7 +56,7 @@ async function start() {
   const status = createStatus(app, scene), manual = createManual(app), programs_ = createPrograms(app);
   createCamera(app);
   const setup = createSetup(app);
-  const journal = createJournal(app);
+  const journal = createJournal(app), controllers = createControllers(app);
   ['v-ref', 'v-hw'].forEach((id) => $(id).addEventListener('change', () => app.render()));
 
   app.render = () => {
@@ -64,6 +65,7 @@ async function start() {
     programs_.mark();
     setup.render();
     journal.render();
+    controllers.render();
     // the scene shows the live arm, or a moment of a recording being replayed
     const st = S.replay ? replayFrame(S.replay.recording, S.replay.index) : S.st;
     if (!st || !overlay) return;
@@ -88,6 +90,7 @@ async function start() {
       S.sim = hello.sim;
       S.inspection = hello.inspection;
       manual.limits(hello);
+      controllers.limits(hello);
       overlay = createOverlay(scene, hello.field, ['dim-x', 'dim-y', 'dim-z'].map($));
       break;
     } catch (e) {

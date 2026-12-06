@@ -8,6 +8,7 @@ from .core.joints import Joints
 from .core.ports import MODE_FAULT, MODE_NAMES, MODE_TIMEOUT
 
 ROUNDS = 50
+LIMITING = 96          # codes from here up say what limits the output just now; they are not faults
 ADVICE = {
     "silent": "no answer: check the controller's power, the CAN cable and its end, its id (default 1) "
               "and bus_map in arm.json",
@@ -43,7 +44,7 @@ async def check(bus, cfg, out=print, period=0.02):
             s.voltage, s.temperature, s.position, joints.degrees(j, s.position)))
         if answers[cid] < ROUNDS:
             problems.append((j["name"], "flaky"))
-        if s.mode in (MODE_FAULT, MODE_TIMEOUT) or s.fault:
+        if s.mode in (MODE_FAULT, MODE_TIMEOUT) or 0 < s.fault < LIMITING:
             problems.append((j["name"], "fault"))
         if s.voltage < 10.0:
             problems.append((j["name"], "low"))

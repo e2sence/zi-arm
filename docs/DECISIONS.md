@@ -151,3 +151,13 @@ Lost: keeping 0.1 s and trusting that nothing ever blocks.
 `--check` sends only stop commands and prints each controller's answers, mode, fault, supply
 voltage, temperature and position. Why: on a newly wired arm the first question is whether the
 controllers answer, and it must be answerable before anything can move.
+
+## D21. A Controllers tab that only reads (2026-12-06)
+
+The page shows what each controller and the pi3hat link report: wiring, answers out of
+exchanges, mode, the controller's code in words, voltage, temperature, torque, raw position,
+and the longest command gap against the watchdog. Why: the first questions on a real arm are
+about the drives, and the answers should not need the vendor's console or a terminal.
+Not in it, on purpose: writing controller settings (planned once the bus has run on hardware:
+expected values in arm.json, the tab shows differences and applies them), assigning ids and
+motor calibration (one-off jobs the vendor's tool does, and a mistake there is costly).

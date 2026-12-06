@@ -24,9 +24,15 @@ class Cycle:
         self.state = {}                    # {id: AxisState}, the last answer of every controller
         self.count = 0
         self.fault = None                  # Refusal that stopped the arm, until the next command clears it
-        self.slowest = 0.0                 # the longest time between two exchanges so far, seconds
         self._silent = {i: 0 for i in joints.ids}
         self._task = None
+        self.recount()
+
+    def recount(self):
+        """Start the statistics afresh: exchanges made, answers of each controller, the longest gap."""
+        self.asked = 0
+        self.heard = {i: 0 for i in self.joints.ids}
+        self.slowest = 0.0
 
     async def start(self):
         await self._once(self.period)
@@ -68,9 +74,11 @@ class Cycle:
             if cid in answers:
                 self.state[cid] = answers[cid]
                 self._silent[cid] = 0
+                self.heard[cid] += 1
             else:
                 self._silent[cid] += 1
         self.count += 1
+        self.asked += 1
 
     def _watch(self):
         """Any controller in fault, timed out or silent stops the whole arm."""

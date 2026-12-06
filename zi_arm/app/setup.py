@@ -42,4 +42,9 @@ async def flip(session, msg):
     return {"joints": calibration, "saved": _keep(session, calibration)}
 
 
-COMMANDS = {"zero": zero, "flip": flip}
+def recount(session, msg):
+    """Start the controllers' statistics afresh (answers, the longest cycle); nothing moves."""
+    session.arm.cycle.recount()
+
+
+COMMANDS = {"recount": recount, "zero": zero, "flip": flip}
