@@ -34,7 +34,7 @@ Then set up the joints (below) and run the bus contract on the real controllers,
 free to move (the test turns the first joint by two degrees and back):
 
     sudo systemctl stop zi_arm
-    ZI_HARDWARE=1 sudo ./test.sh -k MoteusBus
+    sudo ZI_HARDWARE=1 ./test.sh -k MoteusBus
     sudo systemctl start zi_arm
 
 Every later `./deploy.sh pi@<host>` updates the code and restarts the service. The station's

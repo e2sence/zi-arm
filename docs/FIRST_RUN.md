@@ -119,7 +119,7 @@ numbers after the motor supply has been switched off and on.
 
 The bus contract on the real controllers: it turns the FIRST joint by two degrees and back.
 
-    ZI_HARDWARE=1 sudo ./test.sh -k MoteusBus
+    sudo ZI_HARDWARE=1 ./test.sh -k MoteusBus
 
 Ready when three tests pass. A failure here is in `zi_arm/drivers/moteus.py` or in the
 controller's tuning, not in the arm. Fault 39: the joint stands outside the limits of stage 4.

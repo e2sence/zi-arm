@@ -38,6 +38,15 @@ class Service(unittest.TestCase):
             self.assertEqual(subprocess.run(["sh", "-n", path]).returncode, 0, name)
             self.assertTrue(os.access(path, os.X_OK), name + " is not executable")
 
+    def test_the_hardware_run_uses_the_python_that_has_the_vendor_driver(self):
+        def python(**env):
+            clean = {k: v for k, v in os.environ.items() if k != "ZI_HARDWARE"}
+            done = subprocess.run(["sh", os.path.join(ROOT, "test.sh")], env=dict(clean, ZI_DRY="1", **env),
+                                  capture_output=True, text=True)
+            return done.stdout.strip()
+        self.assertEqual(python(), "would run: python3")
+        self.assertEqual(python(ZI_HARDWARE="1"), "would run: .venv/bin/python")
+
     def test_the_installer_dry_run_renders_the_unit_and_changes_nothing(self):
         done = subprocess.run(["sh", INSTALL], env=dict(os.environ, ZI_DRY="1"), capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stderr)
