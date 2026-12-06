@@ -62,8 +62,10 @@ class Arm:
             "pose": [round(v, 2) for v in self.pose()],
             "target_pose": self._target_pose(),
             "joints": [{"name": j["name"], "mode": MODE_NAMES.get(c.state[j["id"]].mode, str(c.state[j["id"]].mode)),
-                        "fault": c.state[j["id"]].fault, "torque": round(c.state[j["id"]].torque, 3)}
+                        "fault": c.state[j["id"]].fault, "torque": round(c.state[j["id"]].torque, 3),
+                        "voltage": round(c.state[j["id"]].voltage, 1), "temperature": round(c.state[j["id"]].temperature)}
                        for j in self.joints],
+            "cycle_ms": round(c.slowest * 1000),
             "busy": self.motion.busy, "powered": c.targets is not None,
             "fault": c.fault.as_dict() if c.fault else None,
         }

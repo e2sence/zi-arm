@@ -1,4 +1,5 @@
-"""python3 -m zi_arm [--sim] [--port 8080] [--host 0.0.0.0] [--config arm.json] [--programs programs.json]
+"""python3 -m zi_arm --check [--sim]        ask every controller for its state and exit
+python3 -m zi_arm [--sim] [--port 8080] [--host 0.0.0.0] [--config arm.json] [--programs programs.json]
                      [--inspect inspect.json] [--journal journal/]
 
 The composition root: the only place that knows which bus, which store and which server are in use."""
@@ -10,7 +11,7 @@ import os
 import signal
 import sys
 
-from . import config
+from . import config, preflight
 from .adapters.api import Api
 from .adapters.http import Server
 from .adapters.jsonfile import JsonFile
@@ -41,7 +42,7 @@ def build_bus(cfg, sim):
         from .drivers.sim import SimBus
         return SimBus(config.sim_start(cfg))
     from .drivers.moteus import MoteusBus
-    return MoteusBus(cfg["bus_map"], [j["id"] for j in cfg["joints"]])
+    return MoteusBus(cfg["bus_map"], [j["id"] for j in cfg["joints"]], cfg.get("watchdog_s", 0.5))
 
 
 async def serve(cfg, sim, host, port, programs_path, started=None, inspection=None, settings_path=None,
@@ -95,6 +96,7 @@ def cannot_start(why):
 def main():
     p = argparse.ArgumentParser(prog="zi_arm", description="Control process of the Zone Inspect station arm")
     p.add_argument("--sim", action="store_true", help="simulated arm, no hardware")
+    p.add_argument("--check", action="store_true", help="ask every controller for its state, command nothing, exit")
     p.add_argument("--host", default="0.0.0.0")
     p.add_argument("--port", type=int, default=8080)
     p.add_argument("--config", default=None, help="settings file (default: arm.json next to the package)")
@@ -105,6 +107,8 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(name)s: %(message)s")
     try:
         cfg = config.load(a.config, sim=a.sim)
+        if a.check:
+            sys.exit(0 if asyncio.run(preflight.check(build_bus(cfg, a.sim), cfg)) else 1)
         inspection = config.load_inspection(a.inspect)
         path = config.locate(a.config, a.sim)
         asyncio.run(until_stopped(serve(cfg, a.sim, a.host, a.port, a.programs, inspection=inspection,

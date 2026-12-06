@@ -91,7 +91,7 @@ export function createManual(app) {
         if (document.activeElement !== r.slider || !S.edit) r.slider.value = Math.round(shown);
         r.out.textContent = texts.degrees(st.q[i]);
         r.commanded.textContent = off ? 'мотор выключен' : 'задано ' + texts.degrees(st.target[i]);
-        r.mode.textContent = (texts.MODES[st.joints[i].mode] || st.joints[i].mode) + (st.joints[i].fault ? ' ' + st.joints[i].fault : '');
+        r.mode.textContent = texts.jointLine(st.joints[i]);
       });
     },
   };

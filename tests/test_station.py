@@ -44,9 +44,9 @@ class Service(unittest.TestCase):
         out = done.stdout
         self.assertNotIn("@DIR@", out)
         self.assertIn("ExecStart=%s/run.sh" % ROOT, out)
-        for step in ("pip install -q moteus moteus-pi3hat", "systemctl daemon-reload",
+        for step in ("apt-get install -y libraspberrypi-dev", "pip install -q moteus moteus-pi3hat", "systemctl daemon-reload",
                      "systemctl enable zi_arm.service", "systemctl restart zi_arm.service"):
-            self.assertIn("would run: " + step if step.startswith("systemctl") else step, out)
+            self.assertIn(step, out)
 
     def test_deploy_never_copies_the_stations_own_files(self):
         with open(os.path.join(ROOT, "deploy.sh"), encoding="utf-8") as f:

@@ -134,3 +134,20 @@ The recorder only reads the session's state, so nothing else depends on it; reco
 through the `Archive` port. A recording is replayed by the page with the same scene code that
 shows the live arm.
 Lost: recording every cycle to disk; a time-series database.
+
+## D19. A 0.5 s command watchdog, and no disk writes in the command cycle (2026-12-06)
+
+The controller's own default is to give up after 0.1 s without a command, five of our cycles.
+Writing a recording (hundreds of kilobytes of JSON) can take that long on a Pi, and a lift that
+times out stops holding. So every position command carries `watchdog_s` (0.5 s by default,
+arm.json), and recordings are written in a worker thread. `cycle_ms` in the state shows the
+longest gap that actually occurred, so the margin can be seen instead of assumed.
+What the lift does on a timeout is the controller's `servo.timeout_mode` (docs/FIRST_RUN.md,
+stage 6), not this program's choice.
+Lost: keeping 0.1 s and trusting that nothing ever blocks.
+
+## D20. A check that commands nothing (2026-12-06)
+
+`--check` sends only stop commands and prints each controller's answers, mode, fault, supply
+voltage, temperature and position. Why: on a newly wired arm the first question is whether the
+controllers answer, and it must be answerable before anything can move.

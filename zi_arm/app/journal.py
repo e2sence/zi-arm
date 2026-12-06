@@ -7,8 +7,8 @@ model, away from the arm.
 
 A recording:
     {"name", "reason", "saved": "2026-12-05 11:40:02", "period": 0.05,
-     "columns": ["t", "q", "target", "pose", "torque", "mode"],
-     "rows": [[-119.95, [..4], [..4 or null], [x, y, z, yaw], [..4], ["position", ..]], ...],
+     "columns": ["t", "q", "target", "pose", "torque", "mode", "voltage", "temperature"],
+     "rows": [[-119.95, [..4], [..4 or null], [x, y, z, yaw], [..4], ["position", ..], [..4], [..4]], ...],
      "events": [{"t": -3.2, "kind": "note" | "fault" | "run", ...}]}
 t is seconds before the moment of saving, so the last row is at 0.
 """
@@ -22,7 +22,7 @@ from ..domain.errors import Refusal
 PERIOD_S = 0.05
 KEEP_S = 120.0
 AFTER_S = 1.0                                          # how long to keep recording after a failure before saving
-COLUMNS = ["t", "q", "target", "pose", "torque", "mode"]
+COLUMNS = ["t", "q", "target", "pose", "torque", "mode", "voltage", "temperature"]
 
 
 class Recorder:
@@ -52,8 +52,8 @@ class Recorder:
     def sample(self):
         """Take one sample and note what changed since the last one."""
         now, s = self.clock(), self.session.state()
-        self.rows.append((now, s["q"], s["target"], s["pose"], [j["torque"] for j in s["joints"]],
-                          [j["mode"] for j in s["joints"]]))
+        self.rows.append((now, s["q"], s["target"], s["pose"]) + tuple(
+            [j[key] for j in s["joints"]] for key in COLUMNS[4:]))
         for kind in ("note", "fault", "run"):
             if s[kind] != self._seen[kind]:
                 self._seen[kind] = s[kind]
@@ -62,7 +62,7 @@ class Recorder:
                     self._failed(now, kind, s[kind])
         if self._save_at and now >= self._save_at[0]:
             reason, self._save_at = self._save_at[1], None
-            self.save(reason)
+            self.save(reason)                          # written in a worker thread; nobody waits for it
 
     def _failed(self, now, kind, value):
         """A fault, or a motion that ended in a refusal, saves a recording shortly afterwards."""
@@ -71,17 +71,18 @@ class Recorder:
             self._save_at = (now + AFTER_S, value["code"])
 
     def save(self, reason):
-        """Write what is in memory as a recording; its name."""
+        """Write what is in memory as a recording: (its name, a future done when it is on disk).
+        The writing runs in a worker thread, so the command cycle does not wait for the disk."""
         now = self.rows[-1][0] if self.rows else self.clock()     # the last sample is the recording's zero
         stamp = time.strftime("%Y%m%d-%H%M%S")
         name = "%s-%s" % (stamp, "".join(c if c.isalnum() or c in "_-" else "_" for c in reason)[:40])
-        self.archive.save(name, {
+        document = {
             "name": name, "reason": reason, "saved": time.strftime("%Y-%m-%d %H:%M:%S"), "period": PERIOD_S,
             "columns": COLUMNS,
-            "rows": [[round(t - now, 3), q, target, pose, torque, mode] for t, q, target, pose, torque, mode in self.rows],
+            "rows": [[round(row[0] - now, 3)] + list(row[1:]) for row in self.rows],
             "events": [dict({"t": round(t - now, 3), "kind": kind}, value=value) for t, kind, value in self.events],
-        })
-        return name
+        }
+        return name, asyncio.get_running_loop().run_in_executor(None, self.archive.save, name, document)
 
 
 def _recorder(session):
@@ -90,9 +91,11 @@ def _recorder(session):
     return session.recorder
 
 
-def journal_save(session, msg):
+async def journal_save(session, msg):
     label = str(msg.get("label", "")).strip() or "manual"
-    return {"name": _recorder(session).save(label)}
+    name, written = _recorder(session).save(label)
+    await written
+    return {"name": name}
 
 
 def journal_list(session, msg):

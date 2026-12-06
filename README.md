@@ -27,6 +27,7 @@ vendor driver as well.
 |---|---|
 | docs/ARCHITECTURE.md | layers, ports, the rules every change must keep |
 | docs/PROTOCOL.md | the HTTP interface: commands, events, refusal codes |
+| docs/FIRST_RUN.md | the first power-on of a built arm, stage by stage |
 | docs/OPERATIONS.md | settings, running on the Pi, deployment, teaching a program |
 | docs/DECISIONS.md | why things are the way they are, with the options that lost |
 | docs/DEBT.md | what is known to be missing or unproven |

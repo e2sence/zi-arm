@@ -108,8 +108,8 @@ ends in a refusal. The newest 50 recordings are kept.
 A recording:
 
     {"name", "reason", "saved": "2026-12-05 11:40:02", "period": 0.05,
-     "columns": ["t", "q", "target", "pose", "torque", "mode"],
-     "rows": [[-119.95, [..4], [..4 or null], [x, y, z, yaw], [..4], ["position", ..]], ...],
+     "columns": ["t", "q", "target", "pose", "torque", "mode", "voltage", "temperature"],
+     "rows": [[-119.95, [..4], [..4 or null], [x, y, z, yaw], [..4], ["position", ..], [..4], [..4]], ...],
      "events": [{"t": -3.2, "kind": "note" | "fault" | "run", "value": {...}}]}
 
 `t` is seconds before the moment of saving; the last row is at 0. `reason` is the label, or
@@ -125,7 +125,9 @@ Server-Sent Events. Two event types.
 
     {"q": [..4], "target": [..4, null = motor off], "pose": [x, y, z, yaw],
      "target_pose": null | [x, y, z, yaw],
-     "joints": [{"name", "mode": "off|position|fault|timeout", "fault": 0, "torque": 0.0}],
+     "joints": [{"name", "mode": "off|position|fault|timeout", "fault": 0, "torque": 0.0,
+                 "voltage": 48.0, "temperature": 25}],
+     "cycle_ms": 21,
      "busy": false, "powered": true, "fault": null | {"code", "params"},
      "note": null | {"kind": "done|info|refused", "code", "params"},
      "run": null | {"name", "step", "active"}, "seq": 12,
@@ -134,6 +136,9 @@ Server-Sent Events. Two event types.
 
 `seq` counts accepted commands. `run` is the program step in hand, or the last one done.
 `target_pose` is where the commanded angles put the lens; null while any motor is off.
+`voltage` is the supply at each controller, `temperature` its board's, in degrees C.
+`cycle_ms` is the longest time between two command exchanges since the start; if it nears
+`watchdog_s` in arm.json the controllers will time out.
 `board` is the board in work or the last one inspected; a zone's `status` is `ok`, `warn`,
 `defect` or `not_matched`.
 

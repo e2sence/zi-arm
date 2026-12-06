@@ -10,6 +10,10 @@ run() { if [ -n "$ZI_DRY" ]; then echo "would run: $*"; else "$@"; fi; }
 
 [ -f "$DIR/arm.json" ] || echo "note: $DIR/arm.json is missing; copy arm.example.json to arm.json and set it up, or the service will not start"
 
+# the vendor driver needs the Pi's own headers (its documentation asks for this package);
+# on an OS release that no longer has it under this name the driver's ready-built wheel may still work
+run apt-get install -y libraspberrypi-dev || echo "note: could not install libraspberrypi-dev; if the driver fails to import, see docs/FIRST_RUN.md"
+
 # the vendor driver, in a private environment (the same check run.sh makes)
 if [ ! -x "$DIR/.venv/bin/python" ]; then
   run python3 -m venv "$DIR/.venv"

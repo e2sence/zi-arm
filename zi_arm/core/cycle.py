@@ -24,6 +24,7 @@ class Cycle:
         self.state = {}                    # {id: AxisState}, the last answer of every controller
         self.count = 0
         self.fault = None                  # Refusal that stopped the arm, until the next command clears it
+        self.slowest = 0.0                 # the longest time between two exchanges so far, seconds
         self._silent = {i: 0 for i in joints.ids}
         self._task = None
 
@@ -88,6 +89,7 @@ class Cycle:
         last = time.monotonic()
         while True:
             t0 = time.monotonic()
+            self.slowest = max(self.slowest, t0 - last)
             await self._once(min(0.1, max(1e-3, t0 - last)))
             last = t0
             self._watch()

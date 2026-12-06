@@ -10,7 +10,11 @@ Nothing to install: Python 3.8+ is enough. With no `arm.json`, the simulated arm
 
 ## Station (Raspberry Pi 4 + pi3hat)
 
-None of this has been done on hardware yet: docs/DEBT.md, items 1 and 7.
+None of this has been done on hardware yet: docs/DEBT.md, items 1 and 7. For the very first
+power-on follow docs/FIRST_RUN.md, which goes stage by stage; this section is the reference.
+
+`sudo ./run.sh --check` asks every controller for its state and commands nothing: run it
+whenever the arm misbehaves.
 
 First time, from the development machine:
 
@@ -78,6 +82,7 @@ the same steps and sends nothing.
 |---|---|
 | `bus_map` | pi3hat bus number -> controller ids on it |
 | `rate_hz` | command cycle rate |
+| `watchdog_s` | sent with every command: a controller that hears nothing for this long leaves position mode by itself (default 0.5) |
 | `tolerance_deg` | how close counts as arrived |
 | `settle_s`, `rest_dps` | the arm is at rest after being slower than `rest_dps` deg/s for `settle_s` |
 | `geometry` | `L1`, `L2` link lengths; `lift_bar` bar length; `lens_ahead` lens ahead of the bar end; `lens_height` lens height with the bars level; `elbow` -1 or 1 |

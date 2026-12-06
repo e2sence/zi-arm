@@ -62,8 +62,9 @@ class Journal(unittest.TestCase):
         self.assertEqual(len(rec["rows"]), int(KEEP_S / PERIOD_S))
         self.assertEqual(rec["rows"][-1][0], 0.0)
         self.assertAlmostEqual(rec["rows"][0][0], -(KEEP_S - PERIOD_S), places=2)
-        t, q, target, pose, torque, mode = rec["rows"][-1]
+        t, q, target, pose, torque, mode, voltage, temperature = rec["rows"][-1]
         self.assertEqual((len(q), target, len(pose), len(torque), mode), (4, [None] * 4, 4, 4, ["off"] * 4))
+        self.assertEqual((voltage, temperature), ([48.0] * 4, [25] * 4))
         self.assertEqual((rec["reason"], rec["period"]), ("trial run", PERIOD_S))
 
     def test_what_happened_is_in_the_events(self):
@@ -76,7 +77,9 @@ class Journal(unittest.TestCase):
                 await asyncio.sleep(0.01)
                 tick()
             tick()
-            return archive.saved[s.recorder.save("x")]
+            name, written = s.recorder.save("x")
+            await written
+            return archive.saved[name]
         rec = station(body)
         notes = [e["value"]["code"] for e in rec["events"] if e["kind"] == "note"]
         self.assertEqual(notes, ["powered", "arrived"])
@@ -91,6 +94,7 @@ class Journal(unittest.TestCase):
             tick()
             early = list(archive.saved)
             tick(AFTER_S + PERIOD_S)
+            await asyncio.sleep(0.05)                   # the writing runs in a worker thread
             first = list(archive.saved)
             tick(5.0)                                   # the same failure is not saved twice
             return early, first, list(archive.saved)

@@ -72,6 +72,11 @@ const STATUS = {
 export const ZONES = { ok: 'норма', warn: 'внимание', defect: 'ДЕФЕКТ', not_matched: 'кадр не совпал' };
 export const VERDICTS = { pass: 'ГОДЕН', fail: 'БРАК' };
 export const MODES = { off: 'выкл', position: 'держит', fault: 'ОШИБКА', timeout: 'ТАЙМАУТ' };
+// What a controller reports, in one line: mode, fault code if any, supply voltage, board temperature.
+export function jointLine(j) {
+  const mode = (MODES[j.mode] || j.mode) + (j.fault ? ' ' + j.fault : '');
+  return `${mode} · ${j.voltage.toFixed(1).replace('.', ',')} В · ${j.temperature}°`;
+}
 export const JOINTS = ['Плечо, MAD 1005', 'Локоть, MAD 1005', 'Поворот головки, 8308', 'Подъём, 8308'];
 export const STEPS = { move: 'Ехать в точку', shot: 'Кадр зоны', wait: 'Пауза', park: 'Опустить подъём' };
 

@@ -1,6 +1,7 @@
 {
   "bus_map": { "1": [1, 2], "2": [3, 4] },
   "rate_hz": 50,
+  "watchdog_s": 0.5,
   "settle_s": 0.3,
   "rest_dps": 0.5,
   "tolerance_deg": 0.5,

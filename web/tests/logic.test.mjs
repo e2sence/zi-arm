@@ -83,6 +83,8 @@ test('texts: refusals, notes and statuses read as sentences', () => {
   assert.match(texts.note({ kind: 'refused', code: 'head_in_link', params: { min_lift: -25 } }), /^Отказ: /);
   assert.equal(texts.note({ kind: 'done', code: 'program_done', params: { name: 'A' } }), 'Программа «A» выполнена');
   assert.match(texts.status('fault', state({ fault: { code: 'fault', params: { joint: 'J1', fault: 33 } } })), /J1.*33/);
+  assert.equal(texts.jointLine({ mode: 'position', fault: 0, voltage: 47.94, temperature: 31 }), 'держит · 47,9 В · 31°');
+  assert.equal(texts.jointLine({ mode: 'fault', fault: 33, voltage: 20, temperature: 31 }), 'ОШИБКА 33 · 20,0 В · 31°');
   assert.equal(texts.mm(0.4), '0 мм');
   assert.equal(texts.degrees(-12.34), '-12,3°');
   assert.equal(texts.seconds(-0.01), '0,0 с');

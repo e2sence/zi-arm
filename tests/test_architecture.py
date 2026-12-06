@@ -20,7 +20,8 @@ ALLOWED = {
     "app": ("zi_arm.domain", "zi_arm.core", "zi_arm.app"),
     "adapters": ("zi_arm.domain", "zi_arm.app", "zi_arm.adapters"),
 }
-ROOT_MODULES = {"config": (), "__main__": ("zi_arm",), "__init__": ()}     # the composition root may import anything
+# the composition root (__main__ and the preflight check it offers) may import anything
+ROOT_MODULES = {"config": (), "__main__": ("zi_arm",), "preflight": ("zi_arm",), "__init__": ()}
 VENDOR = {os.path.join("zi_arm", "drivers", "moteus.py"): {"moteus", "moteus_pi3hat"}}
 
 

@@ -3,11 +3,11 @@
 What is known to be missing or unproven. An item leaves this list only with a test or a
 recorded hardware run.
 
-1. **The moteus bus has never run on hardware.** `drivers/moteus.py` is written against the
-   vendor library's documented interface and has only been read, not executed. First run:
-   `ZI_HARDWARE=1 sudo ./test.sh -k MoteusBus` on the Pi with one joint free to move. Unknown
-   until then: register names in query results, watchdog behaviour between cycles, the sign of
-   `gravity_nm` on the lift.
+1. **The moteus bus has never run on hardware.** `drivers/moteus.py` has been checked line by
+   line against the vendor's sources (mjbots/moteus dfd74db, mjbots/pi3hat dcd58f7): the
+   classes, keyword arguments and register names it uses exist there. It has not been executed.
+   First run: docs/FIRST_RUN.md, stages 3 and 4. Unknown until then: real cycle timing on the
+   Pi (`cycle_ms`), behaviour at the watchdog, the sign of `gravity_nm` on the lift.
 2. **The Zone Inspect link has never met the real service or a phone.** `adapters/zoneinspect.py`
    is tested against a stand-in written from the service's source (branch `trial-publish`,
    commit `ec69b23`), not against the service. Unknown until a real run: timing of a frame

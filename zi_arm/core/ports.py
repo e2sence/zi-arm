@@ -24,6 +24,8 @@ class AxisState(NamedTuple):
     mode: int              # MODE_*
     fault: int             # controller fault code, 0 when none
     done: bool             # the commanded trajectory is complete
+    voltage: float = 0.0   # supply voltage at the controller, V
+    temperature: float = 0.0   # of the controller's board, degrees C
 
 
 class Bus(Protocol):
