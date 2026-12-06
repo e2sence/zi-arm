@@ -3,9 +3,12 @@
 What is known to be missing or unproven. An item leaves this list only with a test or a
 recorded hardware run.
 
-1. **The moteus bus has never run on hardware.** `drivers/moteus.py` has been checked line by
-   line against the vendor's sources (mjbots/moteus dfd74db, mjbots/pi3hat dcd58f7): the
-   classes, keyword arguments and register names it uses exist there. It has not been executed.
+1. **The moteus bus has not yet moved a joint.** `drivers/moteus.py` has been checked against
+   the vendor's sources (mjbots/moteus dfd74db, mjbots/pi3hat dcd58f7) for names, and on
+   2026-12-07 for what a call does when a controller is silent (D24: the names were right, the
+   behaviour was not what the driver assumed). On the station (Raspberry Pi OS trixie, Python
+   3.13, moteus 1.1.3, moteus-pi3hat 1.1.0) the driver imports and the vendor's tool finds the
+   controllers; the package `libraspberrypi-dev` no longer exists there and was not needed.
    First run: docs/FIRST_RUN.md, stages 3 and 5. Unknown until then: real cycle timing on the
    Pi (`cycle_ms`), behaviour at the watchdog, the sign of `gravity_nm` on the lift.
 2. **The Zone Inspect link has never met the real service or a phone.** `adapters/zoneinspect.py`

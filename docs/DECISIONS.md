@@ -187,3 +187,16 @@ stood still with no word of why. Now the number is raised whenever a page of one
 not work with a process of the other, and the page, on meeting another number, says so and
 shows nothing live. Lost: making the page tolerate missing fields; that hides a stale process,
 which on a station is a failed update.
+
+## D24. Each controller is asked on its own and given 5 ms to answer (2026-12-07)
+
+The vendor's transport (`Pi3HatRouter.cycle`, moteus-pi3hat 1.1.0) returns only when every
+controller it has asked has answered, and a cancelled call returns nothing at all. Found on the
+first power-on: `--check` with two controllers of four on the bus never ended. In motion the same
+thing would stop the whole command cycle on one lost answer, and every controller would then
+time out. So `drivers/moteus.py` makes one call per controller under `REPLY_S`; a silent
+controller costs 5 ms of the period and is seen as silent by the cycle, as the design assumed.
+Lost: one call for all under one time limit (a single silent controller would hide the answers
+of the others); building the vendor's lower-level requests by hand (its internals, not its
+interface). Cost: up to four exchanges with the pi3hat per period instead of one; to be measured
+as "Cycle" on the Controllers tab.

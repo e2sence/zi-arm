@@ -1,10 +1,19 @@
 """moteus controllers on a pi3hat (Raspberry Pi).
 
-NOT YET RUN ON HARDWARE (docs/DEBT.md, item 1). Written against the vendor library as of
-mjbots/moteus dfd74db and mjbots/pi3hat dcd58f7 (December 2026). Needs the vendor packages
-moteus and moteus-pi3hat; they are imported here and nowhere else.
+Written against the vendor library as of mjbots/moteus dfd74db and mjbots/pi3hat dcd58f7
+(December 2026; on the station moteus 1.1.3, moteus-pi3hat 1.1.0). Needs the vendor packages
+moteus and moteus-pi3hat; they are imported here and nowhere else. What has and has not been
+seen on hardware: docs/DEBT.md, item 1.
+
+The vendor's transport waits for the answer of every controller it has asked, for ever. So
+each controller is asked on its own and given REPLY_S to answer: a controller that is silent
+costs that long and nothing else (docs/DECISIONS.md, D24).
 """
+import asyncio
+
 from ..core.ports import AxisState, MODE_POSITION, MODE_STOPPED
+
+REPLY_S = 0.005                                        # an answer normally comes within a millisecond
 
 
 class MoteusBus:
@@ -31,29 +40,34 @@ class MoteusBus:
         qr.trajectory_complete = moteus.INT8
         self._ctrl = {i: moteus.Controller(id=i, query_resolution=qr, transport=self._transport) for i in ids}
 
-    async def exchange(self, commands, dt):
+    def _frame(self, cid, c):
+        if c is None:
+            return self._ctrl[cid].make_stop(query=True)
+        return self._ctrl[cid].make_position(
+            position=c.position, velocity=0.0, velocity_limit=c.velocity, accel_limit=c.accel,
+            maximum_torque=c.torque, feedforward_torque=c.feedforward,
+            watchdog_timeout=self._watchdog, query=True)
+
+    def _state(self, values):
         reg = self._moteus.Register
-        frames = []
-        for cid, c in commands.items():
-            if c is None:
-                frames.append(self._ctrl[cid].make_stop(query=True))
-            else:
-                frames.append(self._ctrl[cid].make_position(
-                    position=c.position, velocity=0.0, velocity_limit=c.velocity, accel_limit=c.accel,
-                    maximum_torque=c.torque, feedforward_torque=c.feedforward,
-                    watchdog_timeout=self._watchdog, query=True))
+        mode = int(values.get(reg.MODE, MODE_STOPPED))
+        # the flag keeps its old value until the controller is actually in position mode
+        # (the vendor library guards against the same thing): trust it only there
+        done = mode == MODE_POSITION and bool(values.get(reg.TRAJECTORY_COMPLETE, 0))
+        return AxisState(values.get(reg.POSITION), values.get(reg.VELOCITY) or 0.0, values.get(reg.TORQUE) or 0.0,
+                         mode, int(values.get(reg.FAULT, 0)), done,
+                         values.get(reg.VOLTAGE) or 0.0, values.get(reg.TEMPERATURE) or 0.0)
+
+    async def exchange(self, commands, dt):
         out = {}
-        for r in await self._transport.cycle(frames):
-            v = r.values
-            if v.get(reg.POSITION) is None:
-                continue
-            mode = int(v.get(reg.MODE, MODE_STOPPED))
-            # the flag keeps its old value until the controller is actually in position mode
-            # (the vendor library guards against the same thing): trust it only there
-            done = mode == MODE_POSITION and bool(v.get(reg.TRAJECTORY_COMPLETE, 0))
-            out[r.id] = AxisState(v.get(reg.POSITION), v.get(reg.VELOCITY) or 0.0, v.get(reg.TORQUE) or 0.0,
-                                  mode, int(v.get(reg.FAULT, 0)), done,
-                                  v.get(reg.VOLTAGE) or 0.0, v.get(reg.TEMPERATURE) or 0.0)
+        for cid, c in commands.items():
+            try:
+                replies = await asyncio.wait_for(self._transport.cycle([self._frame(cid, c)]), REPLY_S)
+            except asyncio.TimeoutError:
+                continue                               # silent: the command went out, no state came back
+            for r in replies:
+                if r.id == cid and r.values.get(self._moteus.Register.POSITION) is not None:
+                    out[cid] = self._state(r.values)
         return out
 
     async def close(self):
