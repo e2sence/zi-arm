@@ -32,6 +32,7 @@ Dependencies point downward only.
 
 `zi_arm/__main__.py` is the composition root. It is the only module that knows which bus,
 which store and which server are in use, and the only one allowed to import every layer.
+`zi_arm/preflight.py` (the `--check` mode) belongs to it and has the same freedom.
 `zi_arm/config.py` reads and checks the settings file and imports no layer.
 
 `domain` does no I/O and reads no clock, so its tests need nothing but the functions.

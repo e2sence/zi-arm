@@ -1,0 +1,80 @@
+# Working on zi-arm
+
+For an AI assistant or a new maintainer picking this project up. Read README.md first, then
+docs/ARCHITECTURE.md (the rules), docs/DECISIONS.md (why) and docs/DEBT.md (what is unproven).
+
+## Rules of the project
+
+Set by the owner (referred to as "dyy" in documents) on 2026-12-05. They are not negotiable.
+
+1. Work in git. `main` always passes `./test.sh`.
+2. Keep the project's records in the repository: a decision goes into docs/DECISIONS.md, a
+   shortcut or an unproven part into docs/DEBT.md, in the same commit as the code.
+3. No module is longer than 200 lines (Python, JavaScript, CSS, HTML). Checked by tests.
+4. The layered architecture is followed strictly. Checked by tests.
+5. No workarounds.
+6. No third-party libraries unless unavoidable; each one justified in writing. Checked by tests.
+7. At any stage the project can be handed to an outside maintainer: nothing lives only in
+   someone's head or chat.
+8. Tests, and more tests. Code without a test is not done.
+
+Conventions:
+
+- Code, comments and documents are in English. Russian appears only in what the operator
+  reads: `web/index.html` and `web/js/texts.js`.
+- The repository is public. No keys, no personal e-mail addresses, no host passwords.
+  The Zone Inspect station key lives only in `inspect.json` on the station (git-ignored).
+- `arm.json`, `programs.json`, `inspect.json` and `journal/` belong to the machine they are
+  on. They are git-ignored and `deploy.sh` never overwrites them.
+
+## How a change is made
+
+1. A branch off `main`.
+2. Code and its tests together. For the page: pure logic goes into `web/js/logic.js` or
+   `texts.js` and is tested in `web/tests/`; then look at the page in a real browser.
+3. `./test.sh` on every Python at hand (the suite is kept clean on 3.11, 3.13 and 3.15, with
+   ResourceWarning as an error) and `node --test web/tests/*.test.mjs`.
+   Commit only after they pass: chain with `&&`, never `;`.
+4. Update docs/PROTOCOL.md for any change of the HTTP interface (a test checks that every
+   command and code is mentioned), docs/OPERATIONS.md for anything an operator or installer
+   does differently.
+5. Fast-forward `main`, push.
+
+Things learned the hard way:
+
+- The command cycle must never wait: no file or network work in the event loop (D19).
+- A refused command changes nothing (D8). Refusals are codes; words are the page's (D7).
+- Kinematics exists once, on the server (D4).
+- The vendor's API is checked against its source, not remembered: mjbots/moteus and
+  mjbots/pi3hat. Controller fault codes 32..52 are faults; 96 and up are limits in effect.
+
+## The station
+
+Raspberry Pi 4 with a pi3hat, four moteus controllers (ids 1..4), booted from a USB SSD.
+`./deploy.sh <user>@<host>` tests, copies and installs. On the Pi the code is in `~/zi_arm`;
+hardware access needs root (`sudo ./run.sh ...`); the service is `zi_arm`
+(`journalctl -u zi_arm`). `sudo ./run.sh --check` asks the controllers and moves nothing.
+
+Around a powered arm: never start motion on the real arm without the owner at the supply
+switch and his explicit go-ahead for that run. Reading (`--check`, the Controllers tab,
+journals, logs) is always fine.
+
+## State on 2026-12-06
+
+Everything is written and tested on the simulated arm; nothing has run on hardware yet.
+The arm is assembled and not yet powered. The Pi is being set up from a fresh SSD.
+
+Next, in order:
+
+1. First power-on, stage by stage: docs/FIRST_RUN.md. Expect to fix things in
+   `zi_arm/drivers/moteus.py`, the sign of `gravity_nm` on the lift, and the installer.
+2. On the station, watch the longest command gap with the browser open (docs/DEBT.md, 10).
+3. Once the bus has run: controller settings kept in arm.json and applied from the
+   Controllers tab (docs/DECISIONS.md, D21; docs/DEBT.md, 11).
+4. First board inspected through Zone Inspect with the phone (docs/DEBT.md, 2).
+
+Waiting for the owner's decision — additions to programs, none started: a board offset
+(shift a whole program), speed in percent per program, a draft/working status, a retry when a
+frame is bad, a "wait for the operator" step.
+
+Housekeeping: the branch `restructure` (local and on GitHub) is merged and can be deleted.

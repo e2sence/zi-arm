@@ -4,6 +4,7 @@ arm.json
 programs.json
 inspect.json
 journal/
+CLAUDE.local.md
 *.tmp
 *.log
 .DS_Store
