@@ -1,6 +1,8 @@
 """The station's commands, called as the API calls them, on a simulated arm."""
 import asyncio
+import gc
 import unittest
+import warnings
 
 from tests.helpers import MemoryStore, run
 from zi_arm.app import commands
@@ -126,6 +128,20 @@ class Commands(unittest.TestCase):
             self.assertEqual(sorted(s.programs.data), ["copy", "empty"])
             self.assertEqual(len(s.programs.steps("copy")), 5)
         station(body)
+
+    def test_a_motion_stopped_before_it_starts_leaves_nothing_behind(self):
+        async def body(s, do):
+            await do(op="power")
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter("always")
+                await commands.execute(s, {"op": "joints", "q": [0, -120, 60, 30]})
+                await commands.execute(s, {"op": "stop"})          # at once: the motion task has not run yet
+                await commands.execute(s, {"op": "goto", "x": 500, "y": 0, "z": 200})
+                await commands.execute(s, {"op": "goto", "x": 450, "y": 0, "z": 200})
+                await s.stop_motion()
+                gc.collect()
+            return [str(w.message) for w in caught]
+        self.assertEqual(station(body), [])             # no "coroutine ... was never awaited"
 
     def test_a_failed_motion_leaves_a_refusal_note(self):
         async def body(s, do):

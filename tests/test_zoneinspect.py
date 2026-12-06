@@ -1,8 +1,10 @@
 """The Zone Inspect adapter against a stand-in for the service, over real HTTP."""
 import asyncio
+import gc
 import json
 import threading
 import unittest
+import warnings
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 from zi_arm.adapters.zoneinspect import ZoneInspect
@@ -52,7 +54,12 @@ class Adapter(unittest.TestCase):
         service = Service(script)
         self.addCleanup(service.close)
         client = ZoneInspect(service.url + "/", "apk_test", "robot-1", pause=0.01, **options)
-        return asyncio.run(body(client)), service.seen
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            result = asyncio.run(body(client))
+            gc.collect()
+        self.assertEqual([str(w.message) for w in caught if issubclass(w.category, ResourceWarning)], [])
+        return result, service.seen
 
     def test_one_board(self):
         script = {("POST", "/api/v1/station/session"): [SESSION], ("POST", "/api/v1/station/camera"): [CAMERA],

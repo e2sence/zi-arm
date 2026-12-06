@@ -5,7 +5,7 @@ station. A four-axis arm carries a phone over a board; this process moves the ar
 per-recipe programs of where to stand and when to shoot, and serves the operator's page.
 
 One process, no build step. On a development machine it runs a simulated arm and needs only
-Python 3.8+. On the station (Raspberry Pi 4, pi3hat, four moteus controllers) it needs the
+Python 3.8+ (the tests are run on 3.11, 3.13 and 3.15). On the station (Raspberry Pi 4, pi3hat, four moteus controllers) it needs the
 vendor driver as well.
 
     ./run.sh --sim        # then open http://localhost:8080/

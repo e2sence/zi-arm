@@ -4,6 +4,7 @@
 The composition root: the only place that knows which bus, which store and which server are in use."""
 import argparse
 import asyncio
+import errno
 import logging
 import os
 import signal
@@ -111,7 +112,10 @@ def main():
                                         journal_dir=a.journal)))
     except (config.ConfigError, Refusal) as e:
         sys.exit(cannot_start(str(e)))
-    except OSError as e:                               # the port is taken, the web folder is missing...
+    except OSError as e:
+        if e.errno == errno.EADDRINUSE:
+            sys.exit(cannot_start("port %d is taken, most likely by a zi_arm that is still running. "
+                                  "Stop that one, or start this one with --port <another>" % a.port))
         sys.exit(cannot_start(str(e)))
     except KeyboardInterrupt:
         pass

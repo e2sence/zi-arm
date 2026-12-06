@@ -35,10 +35,11 @@ class ZoneInspect:
             with urllib.request.urlopen(request, timeout=self.timeout) as reply:
                 return json.loads(reply.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
-            try:
-                said = json.loads(e.read().decode("utf-8"))
-            except ValueError:
-                said = {}
+            with e:                                     # the error carries the open reply: read it and close it
+                try:
+                    said = json.loads(e.read().decode("utf-8"))
+                except ValueError:
+                    said = {}
             if e.code >= 500:
                 raise OSError("HTTP %d" % e.code)
             raise Refusal("inspection_refused", reason=said.get("error", "http_%d" % e.code),

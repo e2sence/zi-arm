@@ -29,6 +29,7 @@ class Session:
         self.run = None                    # {"name", "step", "active"}: the program step in hand, or the last one done
         self.seq = 0                       # number of commands taken so far
         self._motion = None
+        self._work = None                  # the coroutine the motion task runs
         self._asides = set()
 
     def hello(self):
@@ -57,13 +58,20 @@ class Session:
         if self.moving():
             self._motion.cancel()
             await asyncio.gather(self._motion, return_exceptions=True)
-        self._motion = None
+        if self._work is not None:
+            self._work.close()                          # a motion cancelled before its first step never started
+        self._motion = self._work = None
 
     async def begin(self, work, done=None):
         """Replace the motion in progress with this one, running in the background.
         done: the note code to leave when it ends well."""
-        await self.stop_motion()
+        try:
+            await self.stop_motion()
+        except BaseException:
+            work.close()
+            raise
         self.note = None
+        self._work = work
         self._motion = asyncio.ensure_future(self._guard(work, done))
 
     async def _guard(self, work, done):

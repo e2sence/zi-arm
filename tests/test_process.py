@@ -52,7 +52,8 @@ class Process(unittest.TestCase):
                 err = second.stderr.read()
                 self.assertEqual(second.wait(timeout=10), 2)        # "cannot start": the service does not retry it
                 second.stderr.close()
-                self.assertIn("cannot start", err)
+                self.assertIn("cannot start: port", err)
+                self.assertIn("--port", err)
                 self.assertNotIn("Traceback", err)
             finally:
                 first.send_signal(signal.SIGTERM)
