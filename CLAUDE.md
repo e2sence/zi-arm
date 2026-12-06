@@ -71,6 +71,13 @@ Next, in order:
 2. On the station, watch the longest command gap with the browser open (docs/DEBT.md, 10).
 3. Once the bus has run: controller settings kept in arm.json and applied from the
    Controllers tab (docs/DECISIONS.md, D21; docs/DEBT.md, 11).
+   Asked for by the owner on 2026-12-06 and put off until after the first run: motor
+   calibration and what the vendor's tview is used for, reachable from the page. The form is
+   not decided. Known constraints: tview is a Qt window (it opens on the Pi's own screen, not
+   in a browser, and needs the `moteus-gui` package); the pi3hat cannot be shared, so the
+   process must park, switch off and give up the bus while a vendor tool runs; calibration
+   needs a full turn of the motor, which no assembled joint can make. Proposed instead of
+   tview: reading and writing controller settings through the process's own bus.
 4. First board inspected through Zone Inspect with the phone (docs/DEBT.md, 2).
 
 Waiting for the owner's decision — additions to programs, none started: a board offset
