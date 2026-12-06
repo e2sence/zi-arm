@@ -38,7 +38,7 @@ class Station(unittest.TestCase):
         async def body(port, cmd, idle, path):
             return json.loads((await http(port, "GET", "/api/hello"))[2])
         hello = self.station(body)
-        self.assertEqual((hello["protocol"], hello["sim"], len(hello["joints"])), (1, True, 4))
+        self.assertEqual((hello["protocol"], hello["sim"], len(hello["joints"])), (2, True, 4))
         self.assertEqual(hello["z"], [110.4, 260.4])
 
     def test_page_is_served(self):

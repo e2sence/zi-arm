@@ -1,4 +1,4 @@
-# Protocol, version 1
+# Protocol, version 2
 
 HTTP on the station's port (8080 by default). JSON bodies, UTF-8. Local network only: there
 is no authentication and no encryption.
@@ -7,13 +7,19 @@ is no authentication and no encryption.
 
 What does not change while the process runs.
 
-    {"protocol": 1, "sim": true, "inspection": "live", "geometry": {...}, "field": {"x0": 280, "size": 300},
+    {"protocol": 2, "sim": true, "inspection": "live", "geometry": {...}, "field": {"x0": 280, "size": 300},
      "joints": [{"name": "J1", "min": -170, "max": 170, "id": 1, "port": 1}, ...], "z": [110.4, 260.4],
      "rate_hz": 50, "watchdog_ms": 500}
 
 `id` is the joint's controller and `port` the pi3hat port it is wired to (arm.json, `bus_map`).
 `z` is the range of lens heights. `inspection` is `live` (Zone Inspect is set up), `fake` (a
-simulated station with a stand-in that always passes) or `off`. A client must check `protocol`.
+simulated station with a stand-in that always passes) or `off`. A client must check `protocol`
+and refuse to work with a version it was not written for.
+
+Version 2 (2026-12-06): `hello` gained `id`, `port`, `rate_hz`, `watchdog_ms`; a state gained
+`voltage`, `temperature`, `turns`, `heard` for each joint, `cycle_ms` and `asked`; the `recount`
+command. The number changes whenever a client written for the old version would not work with
+the new process, or the other way round.
 
 ## POST /api/command
 

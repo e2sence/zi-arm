@@ -17,9 +17,9 @@ export function createStatus(app, scene) {
   return {
     render() {
       const S = app.S, st = S.st, live = S.live;
-      const key = statusKey(live, st);
+      const key = statusKey(live, st, S.mismatch);
       stateEl.firstChild.nodeValue = texts.status(key, st);
-      stateEl.classList.toggle('err', key === 'no_link' || key === 'fault');
+      stateEl.classList.toggle('err', key === 'no_link' || key === 'other_version' || key === 'fault');
       // a refusal of the last command stays until the next command; otherwise the process's own note
       noteEl.textContent = S.refused || (st ? texts.note(st.note) : '');
       connEl.textContent = !live ? 'нет связи' : S.sim ? 'симулятор' : 'робот';

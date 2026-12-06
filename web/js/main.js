@@ -25,6 +25,7 @@ const S = {
   drag: null,        // {x, y, z} while an X, Y, Z slider is dragged
   refused: '',       // why the last command was refused, in words
   replay: null,      // {recording, index} while a recording is shown instead of the live arm
+  mismatch: false,   // the process answers, but speaks another version of the protocol
 };
 
 function fail() {
@@ -87,6 +88,7 @@ async function start() {
   for (;;) {
     try {
       const hello = await app.link.hello();
+      S.mismatch = false;
       S.sim = hello.sim;
       S.inspection = hello.inspection;
       manual.limits(hello);
@@ -94,6 +96,7 @@ async function start() {
       overlay = createOverlay(scene, hello.field, ['dim-x', 'dim-y', 'dim-z'].map($));
       break;
     } catch (e) {
+      S.mismatch = e.protocol !== undefined;
       app.render();
       await new Promise((r) => setTimeout(r, 1000));
     }

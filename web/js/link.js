@@ -1,11 +1,12 @@
-// The link to the control process: docs/PROTOCOL.md, version 1.
-export const PROTOCOL = 1;
+// The link to the control process: docs/PROTOCOL.md, version 2.
+export const PROTOCOL = 2;
 
 export function createLink({ onState, onPrograms, onUp, onDown }) {
   async function hello() {
     const r = await fetch('/api/hello');
     const h = await r.json();
-    if (h.protocol !== PROTOCOL) throw new Error('protocol ' + h.protocol);
+    // a process of another version: say so, and never draw its states (their shape is not this page's)
+    if (h.protocol !== PROTOCOL) throw Object.assign(new Error('protocol ' + h.protocol), { protocol: h.protocol });
     return h;
   }
 

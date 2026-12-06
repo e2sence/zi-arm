@@ -18,6 +18,7 @@ test('wrap keeps angles in -180..180', () => {
 test('statusKey names what the arm is doing', () => {
   assert.equal(statusKey(false, state()), 'no_link');
   assert.equal(statusKey(true, null), 'no_link');
+  assert.equal(statusKey(false, null, true), 'other_version');
   assert.equal(statusKey(true, state()), 'holding');
   assert.equal(statusKey(true, state({ busy: true })), 'moving');
   assert.equal(statusKey(true, state({ busy: true, run: { name: 'A', step: 1, active: true } })), 'program');

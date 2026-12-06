@@ -60,6 +60,7 @@ const NOTES = {
 
 const STATUS = {
   no_link: () => 'Нет связи с процессом управления',
+  other_version: () => 'Процесс управления другой версии, чем эта страница: перезапустите процесс и обновите страницу',
   fault: (st) => 'Ошибка: ' + refusal(st.fault),
   program: (st) => `Программа «${st.run.name}», шаг ${st.run.step + 1}`,
   moving: () => 'Едет',

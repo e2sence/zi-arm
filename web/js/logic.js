@@ -6,7 +6,8 @@ export const wrap = (deg) => ((deg + 180) % 360 + 360) % 360 - 180;
 export const isLimp = (target) => target.some((v) => v === null);
 
 // The one word for what the arm is doing; texts.js has the sentence for each.
-export function statusKey(live, st) {
+export function statusKey(live, st, mismatch = false) {
+  if (mismatch) return 'other_version';
   if (!live || !st) return 'no_link';
   if (st.fault) return 'fault';
   if (st.busy) return st.run && st.run.active ? 'program' : 'moving';

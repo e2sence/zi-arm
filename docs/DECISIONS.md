@@ -177,3 +177,13 @@ then stop a runaway caused by the program. The exact zero is still declared on t
 and lands in arm.json as a small `zero`.
 Source: mjbots/moteus dfd74db, `fw/bldc_servo_structs.h` (default limits), `fw/bldc_servo_control.h`
 (start outside limit), `fw/board_debug.cc` (cfg-set-output). Not yet done on hardware.
+
+## D23. The protocol number changes with every incompatible change (2026-12-06)
+
+Version 2. The Controllers tab (D21) added fields to `hello` and to the state that the page
+needs, and left the number at 1. A process started before that change kept serving the newer
+page from disk, the page failed on the first state while drawing the panel and the 3D model
+stood still with no word of why. Now the number is raised whenever a page of one version would
+not work with a process of the other, and the page, on meeting another number, says so and
+shows nothing live. Lost: making the page tolerate missing fields; that hides a stale process,
+which on a station is a failed update.
