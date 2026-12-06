@@ -7,6 +7,7 @@ import unittest
 
 from tests.helpers import settings
 from zi_arm import config
+from zi_arm.core.motion import ARRIVE_CYCLES
 from zi_arm.core.ports import AxisState, Command, MODE_POSITION, MODE_STOPPED, Pushable
 from zi_arm.drivers.sim import SimBus
 
@@ -39,18 +40,21 @@ class BusContract:
         async def body(bus):
             start = (await bus.exchange({i: None for i in self.ids}, 0.02))[first].position
             goal = start + 2.0 / 360.0
-            for _ in range(400):
+            # "done" in the first answers after a new target still speaks of the old one: a real
+            # controller needs a few exchanges to take the command up (core/motion.py waits the same)
+            for k in range(400):
                 cmds = {i: None for i in self.ids}
                 cmds[first] = Command(goal, 0.05, 0.2, 0.5)
                 state = (await bus.exchange(cmds, 0.02))[first]
                 await asyncio.sleep(0.02 if os.environ.get("ZI_HARDWARE") else 0)
-                if state.done:
+                if k >= ARRIVE_CYCLES and state.done:
                     break
             back = Command(start, 0.05, 0.2, 0.5)
-            for _ in range(400):
+            for k in range(400):
                 cmds = {i: None for i in self.ids}
                 cmds[first] = back
-                if (await bus.exchange(cmds, 0.02))[first].done:
+                home = (await bus.exchange(cmds, 0.02))[first]
+                if k >= ARRIVE_CYCLES and home.done:
                     break
                 await asyncio.sleep(0.02 if os.environ.get("ZI_HARDWARE") else 0)
             return goal, state
