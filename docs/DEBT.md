@@ -66,8 +66,10 @@ recorded hardware run.
 14. **The process was at times late by tens of milliseconds on the station.** Seen with the
     page open: the longest command gap 44 ms on 2026-12-06 and 91 ms on 2026-12-07 (period
     20 ms), with answers counted lost (D24). Two causes found and removed on the simulated arm:
-    saving and loading a recording of the motion journal (D33). Not yet seen on the station:
-    whether the gap stays near the period through a saved recording and a replayed one. Known to
+    saving and loading a recording of the motion journal (D33). On the station on 2026-12-08, motors
+    off, the Pi's browser open: a 486 KB recording read five times and recordings of 163 and
+    260 KB saved, the longest gap unchanged through each (25 and 28 ms). Not yet seen: the same
+    during moves, where a refusal saves a full recording. Known to
     remain: arm.json and programs.json are written and synced inside the event loop when a
     setting or a program changes; the control process takes a third to a half of one processor
     core at 50 Hz with four controllers, most of it in the vendor's transport, which is asked

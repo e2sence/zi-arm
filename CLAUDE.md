@@ -112,9 +112,9 @@ tab shows where each controller lets its joint go, in the joint's degrees (D31).
 The owner works in the Pi's own browser, which loads the Pi heavily; the page now draws the
 newest state once per frame (D32). Whether its fields still answer late is to be heard from him.
 DEBT 14 (the process late by tens of milliseconds): saving and loading a recording of the motion
-journal held the command cycle; both changed (D33, protocol 4), measured on the simulated arm
-only. On `main`, not yet on the station: deploy, then watch "Cycle" through a saved and a
-replayed recording. Right after the D32 deploy the station showed a longest gap of 28 ms and
+journal held the command cycle; both changed (D33, protocol 4). Deployed on 2026-12-08: at rest,
+reading and saving recordings left the longest gap where it was (25..28 ms); to be watched during
+the owner's moves. Before that deploy the old version had reached 90 ms again. Right after the D32 deploy the station showed a longest gap of 28 ms and
 2 answers lost in 26 000 over nine minutes of moves (before: 91 ms, about 36 in 60 000).
 
 Next, in order:
