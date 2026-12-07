@@ -62,6 +62,7 @@ class Service(unittest.TestCase):
             text = f.read()
         for name in ("arm.json", "programs.json", "inspect.json", "journal", "CLAUDE.local.md", ".venv", ".git"):
             self.assertTrue(re.search(r"--exclude %s\b" % re.escape(name), text), name)
+        self.assertIn("--exclude '*.log'", text)                    # the vendor tool's calibration reports
         with open(os.path.join(ROOT, ".gitignore"), encoding="utf-8") as f:
             ignored = f.read().split()
         for name in ("arm.json", "programs.json", "inspect.json"):
