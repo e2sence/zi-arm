@@ -81,6 +81,21 @@ raised (kd 3, 1 and 0.5; the owner then made J1 and J2 alike by hand), J1 and J2
 purpose: the integral term (ilimit is 0 in all three, so a joint stops up to 0.6 degrees short
 and a move can end without "arrived"). J2 and J3 are bare rotors: retune with their links.
 
+Evening, after the owner's runs within -90..90 degrees (journals of 16:58..17:00 on the station):
+
+- J4 (id 4) is connected and answers, on port JC5 with the other three (arm.json still says port 2
+  and `absent`). It is calibrated (40 poles, Kv 101) and nothing else: no zero, no travel limits,
+  max current 120 A, default velocity and acceleration limits 25. It must not be powered as it is.
+- J1 was declared zero from the page at what had been 88 degrees (`zero` in arm.json is now
+  -0.2446 turn). The controller's limits stayed about the controller's own zero, so J1 is stopped
+  by its controller at +7 degrees of the page and refuses to switch on beyond that (fault 39, four
+  times). Nothing in the process ties the page's range to the controller's limits: not decided how.
+- J2 ran into something at about +58..61 degrees with J3 at +8 (0.8 N*m for 2.5 s, J3 pushed 6
+  degrees); with J3 at -68 it reaches +90. The page does not know of this interference.
+- J3 stops 0.6..1.4 degrees short (kp 20, no integral): its moves end without "arrived".
+- `deploy.sh` removes from the station's folder every file the repository does not have: the copy
+  `arm.json.before-j3` was lost that way.
+
 Next, in order:
 
 1. The rest of docs/FIRST_RUN.md when J3 and J4 are installed: ids, calibration before the
