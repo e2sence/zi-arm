@@ -86,6 +86,9 @@ Evening, after the owner's runs within -90..90 degrees (journals of 16:58..17:00
 - J4 (id 4) is connected and answers, on port JC5 with the other three (arm.json still says port 2
   and `absent`). It is calibrated (40 poles, Kv 101) and nothing else: no zero, no travel limits,
   max current 120 A, default velocity and acceleration limits 25. It must not be powered as it is.
+  Later, at the owner's word: J4 is in the station's arm.json on port 5 without `absent` (copy of
+  the file before that: `~/arm.json.before-j4` on the station); the process reads it, motors off.
+  The owner sets zero, limits and current from the page. Until then the page shows it at 101 degrees.
 - J1 was declared zero from the page at what had been 88 degrees (`zero` in arm.json is now
   -0.2446 turn). The controller's limits stayed about the controller's own zero, so J1 is stopped
   by its controller at +7 degrees of the page and refuses to switch on beyond that (fault 39, four
