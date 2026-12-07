@@ -4,11 +4,12 @@
     POST /api/command    one command as JSON; the reply is {"ok": true, ...} or
                          {"ok": false, "error": {"code", "params"}}
     GET  /api/events     event stream: "programs" when they change, "state" as it changes
+    POST /api/recording  {"name"}: a recording of the motion journal, as it was written
 """
 import asyncio
 import json
 
-from ..app import commands
+from ..app import commands, journal
 from ..domain.errors import Refusal
 
 STATE_PERIOD_S = 0.05                                  # the state is offered 20 times a second
@@ -21,7 +22,8 @@ class Api:
         self._programs_version = 0
 
     def routes(self):
-        return {("GET", "/api/hello"): self.hello, ("POST", "/api/command"): self.command}
+        return {("GET", "/api/hello"): self.hello, ("POST", "/api/command"): self.command,
+                ("POST", "/api/recording"): self.recording}
 
     def streams(self):
         return {"/api/events": self.events}
@@ -41,6 +43,16 @@ class Api:
         if msg.get("op") in commands.CHANGES_PROGRAMS:
             self._programs_version += 1
         return 200, dict(result, ok=True)
+
+    async def recording(self, body):
+        """The reply is the recording itself, already JSON: bytes go out as they are."""
+        try:
+            msg = json.loads(body.decode("utf-8"))
+            return 200, await journal.recording(self.session, msg if isinstance(msg, dict) else {})
+        except ValueError:
+            return 400, {"ok": False, "error": Refusal("bad_command", field="json").as_dict()}
+        except Refusal as r:
+            return (400 if r.code == "bad_command" else 409), {"ok": False, "error": r.as_dict()}
 
     async def events(self, send):
         sent_programs, sent_state, quiet = None, None, 0.0

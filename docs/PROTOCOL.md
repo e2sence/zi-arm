@@ -1,4 +1,4 @@
-# Protocol, version 3
+# Protocol, version 4
 
 HTTP on the station's port (8080 by default). JSON bodies, UTF-8. Local network only: there
 is no authentication and no encryption.
@@ -7,7 +7,7 @@ is no authentication and no encryption.
 
 What does not change while the process runs.
 
-    {"protocol": 3, "sim": true, "inspection": "live", "geometry": {...}, "field": {"x0": 280, "size": 300},
+    {"protocol": 4, "sim": true, "inspection": "live", "geometry": {...}, "field": {"x0": 280, "size": 300},
      "joints": [{"name": "J1", "min": -170, "max": 170, "id": 1, "port": 1}, ...], "z": [110.4, 260.4],
      "rate_hz": 50, "watchdog_ms": 500}
 
@@ -25,6 +25,9 @@ the new process, or the other way round.
 
 Version 3 (2026-12-07): the page reads each joint's pace at start (`pace_read`); the commands
 `pace_read` and `pace_set` and the controller settings commands (`conf_*`) are new.
+
+Version 4 (2026-12-07): a recording of the motion journal is asked for with
+`POST /api/recording`; the command `journal_load` is gone (docs/DECISIONS.md, D33).
 
 ## POST /api/command
 
@@ -149,7 +152,6 @@ ends in a refusal. The newest 50 recordings are kept.
 |---|---|---|
 | `journal_save` | `[label]` | save what is in memory now; replies `{"name"}` |
 | `journal_list` | | replies `{"names": [...]}`, newest first |
-| `journal_load` | `name` | replies `{"recording": {...}}` |
 
 A recording:
 
@@ -160,6 +162,13 @@ A recording:
 
 `t` is seconds before the moment of saving; the last row is at 0. `reason` is the label, or
 the code of the failure that caused the saving. A name is the time of saving and the reason.
+
+## POST /api/recording
+
+The body is `{"name": ...}`, a name from `journal_list`. The reply is the recording itself, as
+it was written (the document above, with no `ok` beside it): the process passes the file on
+and does not read into it. A name that is not there is refused with status 409 and
+`{"ok": false, "error": {"code": "no_recording", ...}}`; a body without a name with 400.
 
 ## GET /api/events
 

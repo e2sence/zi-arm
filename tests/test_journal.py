@@ -1,13 +1,17 @@
 """The motion journal: what is recorded, when it is saved, how it is kept."""
 import asyncio
+import json
 import os
 import tempfile
+import threading
 import unittest
+from unittest import mock
 
 from tests.helpers import MemoryStore, run
 from zi_arm.adapters.journaldir import JournalDir
 from zi_arm.app import commands
-from zi_arm.app.journal import AFTER_S, COLUMNS, KEEP_S, PERIOD_S, Recorder
+from zi_arm.adapters.journaldir import PIECE
+from zi_arm.app.journal import AFTER_S, COLUMNS, KEEP_S, PERIOD_S, Recorder, recording
 from zi_arm.app.programs import Programs
 from zi_arm.app.session import Session
 from zi_arm.domain.errors import Refusal
@@ -16,15 +20,19 @@ from zi_arm.domain.errors import Refusal
 class MemoryArchive:
     def __init__(self):
         self.saved = {}
+        self.threads = set()                           # every thread that did the archive's work
 
     def save(self, name, document):
+        self.threads.add(threading.current_thread())
         self.saved[name] = document
 
     def names(self):
+        self.threads.add(threading.current_thread())
         return sorted(self.saved, reverse=True)
 
-    def load(self, name):
-        return self.saved[name]
+    def read(self, name):
+        self.threads.add(threading.current_thread())
+        return json.dumps(self.saved[name]).encode("utf-8")
 
 
 class Clock:
@@ -116,12 +124,13 @@ class Journal(unittest.TestCase):
             tick(1.0)
             a = (await commands.execute(s, {"op": "journal_save"}))["name"]
             listed = (await commands.execute(s, {"op": "journal_list"}))["names"]
-            loaded = (await commands.execute(s, {"op": "journal_load", "name": a}))["recording"]
+            loaded = json.loads(await recording(s, {"name": a}))
             with self.assertRaises(Refusal) as missing:
-                await commands.execute(s, {"op": "journal_load", "name": "nope"})
+                await recording(s, {"name": "nope"})
             s.recorder = None
             with self.assertRaises(Refusal) as off:
                 await commands.execute(s, {"op": "journal_list"})
+            self.assertNotIn(threading.current_thread(), archive.threads)      # the loop never did file work (D33)
             return a, listed, loaded["name"], missing.exception.code, off.exception.code
         a, listed, loaded, missing, off = station(body)
         self.assertTrue(a.endswith("-manual"))
@@ -136,7 +145,7 @@ class Folder(unittest.TestCase):
             for i in range(5):
                 d.save("20261205-10000%d-manual" % i, {"name": i})
             self.assertEqual(d.names(), ["20261205-100004-manual", "20261205-100003-manual", "20261205-100002-manual"])
-            self.assertEqual(d.load("20261205-100004-manual"), {"name": 4})
+            self.assertEqual(d.read("20261205-100004-manual"), b'{"name":4}')
             self.assertEqual(len(os.listdir(d.folder)), 3)
 
     def test_a_name_is_never_a_path(self):
@@ -144,6 +153,21 @@ class Folder(unittest.TestCase):
             d = JournalDir(tmp)
             for name in ("../secret", "a/b", "", "x.json", "nope"):
                 with self.assertRaises(KeyError):
-                    d.load(name)
+                    d.read(name)
             with self.assertRaises(KeyError):
                 d.save("../evil", {})
+
+    def test_a_recording_written_in_pieces_is_the_same_document(self):
+        rows = [[round(i * 0.05, 3), [1.5, None, -3, 4], ["position", "off"]] for i in range(PIECE * 2 + 7)]
+        for document in ({"name": "длинная", "rows": rows, "events": [], "columns": ["t"], "period": 0.05},
+                         {"rows": rows[:PIECE]}, {"rows": rows[:1], "events": [{"t": -1, "value": {"code": "x"}}]}, {}):
+            with tempfile.TemporaryDirectory() as tmp:
+                d = JournalDir(tmp)
+                d.save("a", document)
+                self.assertEqual(json.loads(d.read("a").decode("utf-8")), document)
+                self.assertEqual(os.listdir(tmp), ["a.json"])                # nothing half-written is left
+
+    def test_writing_pauses_after_every_piece_so_that_other_threads_run(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch("zi_arm.adapters.journaldir.time.sleep") as pause:
+            JournalDir(tmp).save("a", {"rows": list(range(PIECE * 3 + 1)), "events": [1], "name": "a"})
+        self.assertEqual(pause.call_count, 4 + 1)

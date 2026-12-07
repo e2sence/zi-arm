@@ -22,6 +22,11 @@ REASONS = {200: "OK", 400: "Bad Request", 404: "Not Found", 405: "Method Not All
            409: "Conflict", 413: "Payload Too Large", 500: "Internal Server Error"}
 
 
+def _read(path):
+    with open(path, "rb") as f:
+        return f.read()
+
+
 class Server:
     def __init__(self, routes, streams, static_dir):
         self.routes = routes
@@ -99,7 +104,8 @@ class Server:
         await writer.drain()
 
     async def _json(self, writer, status, data):
-        await self._send(writer, status, "application/json", json.dumps(data).encode("utf-8"))
+        ready = data if isinstance(data, bytes) else json.dumps(data).encode("utf-8")       # bytes: JSON already
+        await self._send(writer, status, "application/json", ready)
 
     async def _file(self, writer, path):
         name = "index.html" if path == "/" else path.lstrip("/")
@@ -107,8 +113,7 @@ class Server:
         inside = os.path.commonpath([full, self.static_dir]) == self.static_dir
         if not inside or not os.path.isfile(full):
             return await self._json(writer, 404, {"ok": False})
-        with open(full, "rb") as f:
-            body = f.read()
+        body = await asyncio.get_running_loop().run_in_executor(None, _read, full)      # the loop never waits for a disk
         await self._send(writer, 200, TYPES.get(os.path.splitext(full)[1], "application/octet-stream"), body)
 
     async def _stream(self, writer, handler):

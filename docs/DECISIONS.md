@@ -316,3 +316,27 @@ view are drawn with the next frame of the display from the newest one, and the 3
 redrawn when an angle changes by a tenth of a degree. A slow display now shows the newest state
 late by one frame. Lost: nothing on a fast display. Not measured on the station: whether this
 is all of the delay (docs/DEBT.md, 10); the load of the control process itself is item 14.
+
+## D33. Nothing the journal does holds the command cycle (2026-12-07)
+
+The process was at times late by tens of milliseconds on the station (44 ms on the first day,
+91 ms on 2026-12-07; period 20 ms), and answers of controllers were then counted lost. Two
+things the journal did were found to cause it, measured on the simulated arm with the longest
+command gap reset before each (20 ms period, a development machine several times faster than
+the Pi): saving a recording 34 ms, loading one 34 ms, idle 22 ms.
+
+- Saving ran in a worker thread (D19), but the text was made by the slow form of the JSON
+  encoder, which holds the interpreter for the whole recording, a fifth of a second on that
+  machine for a recording of the Pi's size; the cycle got the interpreter only in turns.
+  Now the worker makes the text a hundred rows at a time with the fast encoder and sleeps a
+  millisecond after each piece.
+- Loading read and parsed the file inside the event loop and wrote it out again as the reply:
+  half a megabyte each way. Now the process does not read into a recording at all: the file's
+  bytes are read in a worker thread and passed on (`POST /api/recording`; protocol 4). Listing
+  the recordings and reading the page's own files go through a worker thread as well.
+
+After the change both measure 22 ms, the same as idle. Not yet measured on the station
+(docs/DEBT.md, 14). Still in the loop, and small: saving arm.json and programs.json, a few
+kilobytes written and synced when a setting or a program changes (DEBT, 14).
+Lost: the command `journal_load`; a recording can no longer be checked by the process before
+it is sent, so a damaged file is the page's to refuse.

@@ -44,10 +44,11 @@ class Archive(Protocol):
     """Keeps named recordings between runs (the motion journal)."""
 
     def save(self, name: str, document: dict) -> None:
-        """Store a recording under a name; old recordings may be discarded to make room."""
+        """Store a recording under a name; old recordings may be discarded to make room.
+        Like the other two, called from a worker thread, never from the command cycle's loop."""
 
     def names(self) -> list:
         """Names of the stored recordings, newest first."""
 
-    def load(self, name: str) -> dict:
-        """A stored recording; KeyError when there is none by that name."""
+    def read(self, name: str) -> bytes:
+        """A stored recording as JSON text, as it was written; KeyError when there is none by that name."""

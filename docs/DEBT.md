@@ -63,10 +63,15 @@ recorded hardware run.
 13. **The split bus goes away with the last absent joint.** On 2026-12-07 it ran J1 and J2 next
     to stand-ins for J3 and J4 on the station. What it cannot show: anything about the real
     lift and head turn.
-14. **The process is at times late by tens of milliseconds on the station.** Seen on 2026-12-07
-    with two controllers and the page open: the longest command gap 44 ms (period 20 ms), cause
-    not found. Harmless against a 500 ms watchdog, but it is why answers were counted lost (D24),
-    and it is unexplained. To find: what the event loop is doing in those moments.
+14. **The process was at times late by tens of milliseconds on the station.** Seen with the
+    page open: the longest command gap 44 ms on 2026-12-06 and 91 ms on 2026-12-07 (period
+    20 ms), with answers counted lost (D24). Two causes found and removed on the simulated arm:
+    saving and loading a recording of the motion journal (D33). Not yet seen on the station:
+    whether the gap stays near the period through a saved recording and a replayed one. Known to
+    remain: arm.json and programs.json are written and synced inside the event loop when a
+    setting or a program changes; the control process takes a third to a half of one processor
+    core at 50 Hz with four controllers, most of it in the vendor's transport, which is asked
+    four times a cycle (D24); and the Pi's own browser competes for the processor (item 10).
 15. **A timed-out move that leaves the lift holding (D30) has run on the simulated arm only.**
     To see on the station: a lift move that cannot arrive must end with the lift standing where
     it was and the other three joints free.

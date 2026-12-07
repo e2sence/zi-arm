@@ -21,7 +21,7 @@ export function createJournal(app) {
   }
 
   async function open(name) {
-    const r = await app.send({ op: 'journal_load', name });
+    const r = await app.send(name, app.link.recording);
     if (!r.ok) return;
     S.replay = { recording: r.recording, index: r.recording.rows.length - 1 };
     slider.max = r.recording.rows.length - 1;

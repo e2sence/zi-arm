@@ -82,7 +82,7 @@ class Recorder:
             "rows": [[round(row[0] - now, 3)] + list(row[1:]) for row in self.rows],
             "events": [dict({"t": round(t - now, 3), "kind": kind}, value=value) for t, kind, value in self.events],
         }
-        return name, asyncio.get_running_loop().run_in_executor(None, self.archive.save, name, document)
+        return name, _aside(self.archive.save, name, document)
 
 
 def _recorder(session):
@@ -98,16 +98,23 @@ async def journal_save(session, msg):
     return {"name": name}
 
 
-def journal_list(session, msg):
-    return {"names": _recorder(session).archive.names()}
+def _aside(work, *args):
+    """File work is done in a worker thread: the command cycle never waits for a disk (D19, D33)."""
+    return asyncio.get_running_loop().run_in_executor(None, work, *args)
 
 
-def journal_load(session, msg):
+async def journal_list(session, msg):
+    return {"names": await _aside(_recorder(session).archive.names)}
+
+
+async def recording(session, msg):
+    """{"name"}: a stored recording as JSON text. The process does not parse it: reading and
+    re-writing half a megabyte of JSON would hold the command cycle for tens of milliseconds (D33)."""
     name = fields.text(msg, "name")
     try:
-        return {"recording": _recorder(session).archive.load(name)}
+        return await _aside(_recorder(session).archive.read, name)
     except KeyError:
         raise Refusal("no_recording", name=name)
 
 
-COMMANDS = {"journal_save": journal_save, "journal_list": journal_list, "journal_load": journal_load}
+COMMANDS = {"journal_save": journal_save, "journal_list": journal_list}

@@ -1,5 +1,5 @@
-// The link to the control process: docs/PROTOCOL.md, version 3.
-export const PROTOCOL = 3;
+// The link to the control process: docs/PROTOCOL.md, version 4.
+export const PROTOCOL = 4;
 
 export function createLink({ onState, onPrograms, onUp, onDown }) {
   async function hello() {
@@ -20,6 +20,17 @@ export function createLink({ onState, onPrograms, onUp, onDown }) {
     }
   }
 
+  // A recording of the motion journal: the reply is the recording itself, or a refusal.
+  async function recording(name) {
+    try {
+      const r = await fetch('/api/recording', { method: 'POST', body: JSON.stringify({ name }) });
+      const reply = await r.json();
+      return r.ok ? { ok: true, recording: reply } : reply;
+    } catch (e) {
+      return { ok: false, error: { code: 'link_down', params: {} } };
+    }
+  }
+
   // The event stream. The browser reconnects it by itself after a break.
   function listen() {
     const es = new EventSource('/api/events');
@@ -30,7 +41,7 @@ export function createLink({ onState, onPrograms, onUp, onDown }) {
     return es;
   }
 
-  return { hello, command, listen };
+  return { hello, command, recording, listen };
 }
 
 // Calls of an async function where only the latest answer matters (previews while dragging):

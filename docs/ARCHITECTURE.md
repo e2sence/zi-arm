@@ -81,7 +81,7 @@ packages. three.js is vendored as one file. The same 200-line rule applies, chec
 | Module | Holds |
 |---|---|
 | `js/main.js` | the page's state `S` and the wiring |
-| `js/link.js` | the protocol: hello, commands, the event stream |
+| `js/link.js` | the protocol: hello, commands, a recording, the event stream |
 | `js/logic.js` | everything derived from the state; pure, tested with Node |
 | `js/texts.js` | every word shown: the code-to-text tables |
 | `js/scene.js`, `js/armview.js`, `js/overlay.js` | the 3D view, the arm and its ghost, field and camera cone |

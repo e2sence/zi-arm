@@ -38,7 +38,7 @@ class Station(unittest.TestCase):
         async def body(port, cmd, idle, path):
             return json.loads((await http(port, "GET", "/api/hello"))[2])
         hello = self.station(body)
-        self.assertEqual((hello["protocol"], hello["sim"], len(hello["joints"])), (3, True, 4))
+        self.assertEqual((hello["protocol"], hello["sim"], len(hello["joints"])), (4, True, 4))
         self.assertEqual(hello["z"], [110.4, 260.4])
 
     def test_page_is_served(self):
@@ -111,12 +111,17 @@ class Station(unittest.TestCase):
             await idle("arrived")
             saved = await cmd(op="journal_save", label="after move")
             name = saved[1]["name"]
-            return (saved[0], await cmd(op="journal_list"), await cmd(op="journal_load", name=name),
-                    await cmd(op="journal_load", name="../x"), os.listdir(os.path.join(os.path.dirname(path), "journal")))
+            async def recording(msg):
+                status, _, data = await http(port, "POST", "/api/recording", msg)
+                return status, json.loads(data)
+            self.assertEqual((await recording([1]))[0], 400)
+            self.assertEqual((await recording({}))[1]["error"]["code"], "bad_command")
+            return (saved[0], await cmd(op="journal_list"), await recording({"name": name}),
+                    await recording({"name": "../x"}), os.listdir(os.path.join(os.path.dirname(path), "journal")))
         status, listed, loaded, bad, files = self.station(body)
         name = listed[1]["names"][0]
         self.assertEqual((status, files), (200, [name + ".json"]))
-        rec = loaded[1]["recording"]
+        rec = loaded[1]                                  # the recording itself, as it is in the file
         self.assertEqual((rec["reason"], rec["rows"][-1][0]), ("after move", 0.0))
         self.assertAlmostEqual(rec["rows"][-1][3][0], 500, delta=0.5)
         self.assertIn("arrived", [e["value"].get("code") for e in rec["events"]])

@@ -39,7 +39,7 @@ class Commands(unittest.TestCase):
 
     def test_hand_control(self):
         async def body(s, do):
-            self.assertEqual(s.hello()["protocol"], 3)
+            self.assertEqual(s.hello()["protocol"], 4)
             await do(op="power")
             self.assertEqual(s.note["code"], "powered")
             await do(op="goto", x=500, y=-100, z=240)

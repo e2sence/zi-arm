@@ -52,8 +52,8 @@ async function start() {
     onDown: () => { S.live = false; S.st = null; app.render(); },
   });
   // A command from the panel: a refusal is shown in words until the next command.
-  app.send = async (msg) => {
-    const reply = await app.link.command(msg);
+  app.send = async (msg, ask = app.link.command) => {
+    const reply = await ask(msg);
     S.refused = reply.ok ? '' : texts.refusal(reply.error);
     app.render();
     return reply;
