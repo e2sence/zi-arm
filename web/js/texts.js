@@ -91,6 +91,7 @@ const FAULTS = {
   103: 'упёрся в предел хода', 104: 'торможение потоком', 105: 'ослабление поля', 106: 'ограничен температурой ключей',
 };
 export const fault = (code) => (code ? `${code} · ${FAULTS[code] || 'неизвестный код'}` : 'нет');
+export const ABSENT = 'не установлен';
 export const volts = (v) => v.toFixed(1).replace('.', ',') + ' В';
 export const torque = (t) => t.toFixed(2).replace('.', ',') + ' Н·м';
 export function cycleLine(st, hello) {

@@ -15,6 +15,7 @@ class Arm:
         self.geometry = cfg["geometry"]
         self.field = cfg.get("field")
         self.wiring = {i: int(port) for port, ids in cfg.get("bus_map", {}).items() for i in ids}   # id -> pi3hat port
+        self.absent = {j["id"] for j in cfg["joints"] if j.get("absent")}      # joints not installed yet, stood in for
         self.watchdog = cfg.get("watchdog_s", 0.5)
         self.joints = Joints(cfg["joints"])
         self.envelope = Envelope(cfg.get("travel"), cfg.get("tolerance_deg", 0.5))

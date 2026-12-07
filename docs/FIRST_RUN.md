@@ -68,6 +68,10 @@ Ready when: every controller has its own id and a non-zero `motor.poles`.
 
 ## 3. Do the controllers answer?
 
+If the arm is powered up before all four joints are installed, mark the missing ones in
+arm.json with `"absent": true` first (docs/OPERATIONS.md): they are not asked, and from stage 6
+on the process stands in for them.
+
 Motor supply on, arm free, hands off:
 
     sudo ./run.sh --check

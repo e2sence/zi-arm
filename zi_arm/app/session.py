@@ -37,7 +37,8 @@ class Session:
         a = self.arm
         return {"protocol": PROTOCOL, "sim": self.sim, "inspection": self.inspection,
                 "geometry": a.geometry, "field": a.field,
-                "joints": [{"name": j["name"], "min": lo, "max": hi, "id": j["id"], "port": a.wiring.get(j["id"])}
+                "joints": [{"name": j["name"], "min": lo, "max": hi, "id": j["id"], "port": a.wiring.get(j["id"]),
+                            "absent": j["id"] in a.absent}
                            for j, (lo, hi) in zip(a.joints, a.joints.limits)],
                 "rate_hz": round(1 / a.cycle.period), "watchdog_ms": round(a.watchdog * 1000),
                 "z": [round(v, 1) for v in a.z_range()]}

@@ -98,8 +98,8 @@ class SimBusContract(BusContract, unittest.TestCase):
 class MoteusBusContract(BusContract, unittest.TestCase):
     def setUp(self):
         self.cfg = config.load()
-        self.ids = [j["id"] for j in self.cfg["joints"]]
+        self.bus_map, self.ids = config.wiring(self.cfg)        # the controllers that are installed
 
     def make_bus(self):
         from zi_arm.drivers.moteus import MoteusBus
-        return MoteusBus(self.cfg["bus_map"], self.ids)
+        return MoteusBus(self.bus_map, self.ids)

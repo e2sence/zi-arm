@@ -22,10 +22,12 @@ async def check(bus, cfg, out=print, period=0.02):
     """Print one line per joint. Returns True when every controller answered every time,
     none is in fault and all have power."""
     joints = Joints(cfg["joints"])
-    answers = {i: 0 for i in joints.ids}
+    absent = [j["id"] for j in joints if j.get("absent")]             # not installed yet: not asked, not judged
+    asked = [i for i in joints.ids if i not in absent]
+    answers = {i: 0 for i in asked}
     last = {}
     for _ in range(ROUNDS):
-        got = await bus.exchange({i: None for i in joints.ids}, period)     # None = stop: nothing moves
+        got = await bus.exchange({i: None for i in asked}, period)         # None = stop: nothing moves
         for cid, state in got.items():
             if cid in answers:
                 answers[cid] += 1
@@ -35,6 +37,9 @@ async def check(bus, cfg, out=print, period=0.02):
     problems = []
     for j in joints:
         cid, s = j["id"], last.get(j["id"])
+        if cid in absent:
+            out("%-5s %3d  %s" % (j["name"], cid, "not installed (\"absent\" in the settings)"))
+            continue
         if s is None:
             out("%-5s %3d  %-8s" % (j["name"], cid, "0/%d" % ROUNDS))
             problems.append((j["name"], "silent"))
@@ -51,6 +56,7 @@ async def check(bus, cfg, out=print, period=0.02):
     for name, kind in problems:
         out("%s: %s" % (name, ADVICE[kind]))
     if not problems:
-        out("all %d controllers answer; nothing was commanded" % len(joints))
+        out("all %d controllers answer; nothing was commanded" % len(asked)
+            + ("; %d not installed" % len(absent) if absent else ""))
     await bus.close()
     return not problems

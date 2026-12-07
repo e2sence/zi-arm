@@ -42,7 +42,14 @@ def build_bus(cfg, sim):
         from .drivers.sim import SimBus
         return SimBus(config.sim_start(cfg))
     from .drivers.moteus import MoteusBus
-    return MoteusBus(cfg["bus_map"], [j["id"] for j in cfg["joints"]], cfg.get("watchdog_s", 0.5))
+    bus = MoteusBus(*config.wiring(cfg), cfg.get("watchdog_s", 0.5))
+    missing = config.absent(cfg)
+    if not missing:
+        return bus
+    from .drivers.sim import SimBus
+    from .drivers.split import SplitBus
+    start = config.sim_start(cfg)
+    return SplitBus(bus, SimBus({i: start[i] for i in missing}), missing)
 
 
 async def serve(cfg, sim, host, port, programs_path, started=None, inspection=None, settings_path=None,

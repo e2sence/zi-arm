@@ -47,3 +47,5 @@ recorded hardware run.
     for its motor faults on the first position command, and calibration needs a full turn, which
     no assembled joint can make (docs/FIRST_RUN.md, stage 2). To find out before the first run:
     `conf get motor.poles` on each controller.
+13. **The split bus has not moved a real joint next to a stand-in.** Tested with two simulated
+    buses; on the station seen so far only through `--check`.

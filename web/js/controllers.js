@@ -33,7 +33,7 @@ export function createControllers(app) {
         CELLS.forEach((key) => { cells[key] = tr.appendChild(el('td', key === 'name' || key === 'mode' || key === 'fault' ? '' : 'num')); });
         cells.name.textContent = j.name + ' · ' + texts.JOINTS[i];
         cells.id.textContent = j.id;
-        cells.port.textContent = j.port === null ? '—' : 'JC' + j.port;
+        cells.port.textContent = j.absent ? texts.ABSENT : j.port === null ? '—' : 'JC' + j.port;
         body.appendChild(tr);
         rows.push({ tr, cells });
       });
@@ -42,7 +42,8 @@ export function createControllers(app) {
       if ($('ctl').hidden || !hello) return;
       const st = app.S.live ? app.S.st : null;
       rows.forEach((r, i) => {
-        const row = st ? controllerRow(st.joints[i], st.asked) : null, c = r.cells;
+        // a joint that is not installed has no controller to report: its row stays empty
+        const row = st && !hello.joints[i].absent ? controllerRow(st.joints[i], st.asked) : null, c = r.cells;
         r.tr.classList.toggle('bad', !!row && row.alarm);
         c.answers.textContent = row ? row.answers : '—';
         c.mode.textContent = row ? (texts.MODES[row.mode] || row.mode) : '—';

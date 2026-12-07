@@ -91,7 +91,7 @@ the same steps and sends nothing.
 | `geometry` | `L1`, `L2` link lengths; `lift_bar` bar length; `lens_ahead` lens ahead of the bar end; `lens_height` lens height with the bars level; `elbow` -1 or 1 |
 | `field` | the working square: `x0` near edge, `size` |
 | `travel` | self-collision rule: `joint` lift index, `turn` head-turn index, `above` lift angle safe for any head turn, `clear` head turns safe at any lift |
-| `joints[]` | `name`, `id`; `sign` 1/-1 and `zero` (turns) map the controller to the joint; `min`, `max` degrees; `velocity`, `accel` turns/s, turns/s^2; `torque` N*m limit; `hold` the joint carries weight; `park` its rest angle; `gravity_nm` holding torque with the bars level; `sim_start` where the simulated joint wakes up |
+| `joints[]` | `name`, `id`; `sign` 1/-1 and `zero` (turns) map the controller to the joint; `min`, `max` degrees; `velocity`, `accel` turns/s, turns/s^2; `torque` N*m limit; `hold` the joint carries weight; `park` its rest angle; `gravity_nm` holding torque with the bars level; `sim_start` where the simulated joint wakes up; `absent` true while the joint is not installed: the process stands in for it at `sim_start` (D25) |
 
 The numbers in `travel` come from a collision study of the CAD assembly (docs/DECISIONS.md, D5).
 If the phone sled, the head bracket or link 2 change shape, the study must be repeated.

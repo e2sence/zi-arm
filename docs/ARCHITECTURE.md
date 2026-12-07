@@ -43,7 +43,7 @@ A port is an interface a layer defines for something it needs from outside.
 
 | Port | Defined in | Implementations |
 |---|---|---|
-| `Bus` | `core/ports.py` | `drivers/sim.py` (SimBus), `drivers/moteus.py` (MoteusBus) |
+| `Bus` | `core/ports.py` | `drivers/sim.py` (SimBus), `drivers/moteus.py` (MoteusBus), `drivers/split.py` (SplitBus: installed controllers plus stand-ins for joints not installed) |
 | `Pushable` | `core/ports.py` | SimBus: a bus whose joints a hand can move |
 | `Store` | `app/ports.py` | `adapters/jsonfile.py` (JsonFile); the tests' MemoryStore |
 | `Archive` | `app/ports.py` | `adapters/journaldir.py` (JournalDir): recordings of the motion journal |

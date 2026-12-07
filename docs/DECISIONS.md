@@ -200,3 +200,17 @@ Lost: one call for all under one time limit (a single silent controller would hi
 of the others); building the vendor's lower-level requests by hand (its internals, not its
 interface). Cost: up to four exchanges with the pi3hat per period instead of one; to be measured
 as "Cycle" on the Controllers tab.
+
+## D25. An arm that is not complete runs with stand-ins for the joints not installed (2026-12-07)
+
+A joint with `"absent": true` in arm.json has no controller yet. The composition root gives the
+real bus only the installed controllers and puts simulated joints in place of the others
+(`drivers/split.py`); everything above the bus still has four joints. Why: the arm is powered
+up joint by joint, and the page, the Controllers tab, joint set-up and hand control are needed
+from the first two motors on, not only when all four answer. `--check` and the bus contract on
+hardware ask and judge only what is installed; the page shows which joints are not.
+Lost: a station that starts with fewer than four joints (kinematics, the envelope and programs
+are written for four, and would need a second form); treating a silent controller as absent
+(a broken cable would then pass for an unfinished arm: absence is declared, never guessed).
+A stand-in moves as commanded and cannot be led by hand; where the lens is said to be is true
+only for the installed joints. Programs taught this way are not valid for the complete arm.

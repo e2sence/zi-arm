@@ -52,6 +52,8 @@ def check(cfg, path="settings"):
         for key in ("name", "id", "min", "max"):
             if key not in j:
                 raise ConfigError("%s: a joint lacks \"%s\"" % (path, key))
+        if not isinstance(j.get("absent", False), bool):
+            raise ConfigError("%s: %s absent must be true or false" % (path, j["name"]))
         if j.get("sign", 1) not in (1, -1):
             raise ConfigError("%s: %s sign must be 1 or -1" % (path, j["name"]))
         if not j["min"] < j["max"]:
@@ -60,6 +62,18 @@ def check(cfg, path="settings"):
         # joint's range must stay inside half a turn each way for the reading to be unambiguous
         if j["min"] <= -180 or j["max"] >= 180:
             raise ConfigError("%s: %s limits must lie inside -180..180" % (path, j["name"]))
+
+
+def absent(cfg):
+    """Controller ids of the joints that are not installed yet ("absent": true): the process stands in for them."""
+    return [j["id"] for j in cfg["joints"] if j.get("absent")]
+
+
+def wiring(cfg):
+    """(bus_map, ids) of the controllers that are installed: what the real bus is given."""
+    missing = absent(cfg)
+    ids = [j["id"] for j in cfg["joints"] if j["id"] not in missing]
+    return {port: [i for i in on if i in ids] for port, on in cfg.get("bus_map", {}).items()}, ids
 
 
 def sim_start(cfg):

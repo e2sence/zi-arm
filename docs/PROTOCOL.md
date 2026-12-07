@@ -12,6 +12,8 @@ What does not change while the process runs.
      "rate_hz": 50, "watchdog_ms": 500}
 
 `id` is the joint's controller and `port` the pi3hat port it is wired to (arm.json, `bus_map`).
+A joint may carry `"absent": true`: it is not installed yet and the process stands in for it; what
+the state says of it (mode, voltage, answers) is the stand-in's.
 `z` is the range of lens heights. `inspection` is `live` (Zone Inspect is set up), `fake` (a
 simulated station with a stand-in that always passes) or `off`. A client must check `protocol`
 and refuse to work with a version it was not written for.
