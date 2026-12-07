@@ -214,3 +214,9 @@ are written for four, and would need a second form); treating a silent controlle
 (a broken cable would then pass for an unfinished arm: absence is declared, never guessed).
 A stand-in moves as commanded and cannot be led by hand; where the lens is said to be is true
 only for the installed joints. Programs taught this way are not valid for the complete arm.
+
+Amended the same day (D24): the wait is 15 ms, not 5. Measured on the station: an answer takes
+1 ms (median) and up to 4.5 ms, but with the page in use the process was at times late by more
+than 5 ms itself, and 3 answers in 100 were then counted lost though they had arrived. A really
+silent controller now costs 15 ms of the period; two of them stretch the period to about 35 ms,
+still far inside the 500 ms watchdog, and the cycle stops the arm after 25 such periods anyway.

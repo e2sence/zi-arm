@@ -13,7 +13,10 @@ import asyncio
 
 from ..core.ports import AxisState, MODE_POSITION, MODE_STOPPED
 
-REPLY_S = 0.005                                        # an answer normally comes within a millisecond
+# An answer comes within 1 ms as a rule and within 4.5 ms at worst (measured on the station, 3000
+# exchanges). The wait is also spent whenever the process itself is late to look, so it is several
+# times that: with 5 ms, 3 answers in 100 were counted lost while the page was in use.
+REPLY_S = 0.015
 
 
 class MoteusBus:

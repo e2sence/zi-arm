@@ -49,3 +49,7 @@ recorded hardware run.
     `conf get motor.poles` on each controller.
 13. **The split bus has not moved a real joint next to a stand-in.** Tested with two simulated
     buses; on the station seen so far only through `--check`.
+14. **The process is at times late by tens of milliseconds on the station.** Seen on 2026-12-07
+    with two controllers and the page open: the longest command gap 44 ms (period 20 ms), cause
+    not found. Harmless against a 500 ms watchdog, but it is why answers were counted lost (D24),
+    and it is unexplained. To find: what the event loop is doing in those moments.
