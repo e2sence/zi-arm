@@ -3,7 +3,10 @@
 What is known to be missing or unproven. An item leaves this list only with a test or a
 recorded hardware run.
 
-1. **The moteus bus has not yet moved a joint.** `drivers/moteus.py` has been checked against
+1. **The moteus bus has run two joints of four, and not yet its contract test.** On 2026-12-07
+   J1 and J2 held and moved from the page through it; 43 000 exchanges with 0.07 % of answers
+   late (D24). The contract test on hardware has not passed yet; the lift and the watchdog
+   have not been tried. Earlier: `drivers/moteus.py` has been checked against
    the vendor's sources (mjbots/moteus dfd74db, mjbots/pi3hat dcd58f7) for names, and on
    2026-12-07 for what a call does when a controller is silent (D24: the names were right, the
    behaviour was not what the driver assumed). On the station (Raspberry Pi OS trixie, Python
@@ -16,7 +19,8 @@ recorded hardware run.
    commit `ec69b23`), not against the service. Unknown until a real run: timing of a frame
    taken through the phone, behaviour on a weak network, and whether the QR code drawn by
    `web/js/camera.js` scans (the page has only been shown an empty one).
-3. **Joint set-up has never been done on hardware.** The commands and the page exist and are
+3. **Joint set-up has been done on two joints only** (2026-12-07, J1 and J2: zeros and one
+   reversed direction each, from the page). Before that: The commands and the page exist and are
    tested on the simulated arm; the procedure in docs/OPERATIONS.md is written from the
    mechanics, not from doing it.
 4. **The lift is not held without power.** By design the mechanical stop carries it; not yet
@@ -27,7 +31,9 @@ recorded hardware run.
 6. **The journal records what the process sees, 20 times a second.** It does not record
    controller-side data between samples (current, voltage, temperature, the controller's own
    fault history). If a first-power-on fault needs those, the moteus tools remain the way.
-7. **The service has never been installed on a Pi.** `station/zi_arm.service`, `station/install.sh`
+7. **The service is installed and runs on the Pi** (2026-12-07; `deploy.sh`, the installer and the
+   vendor driver work there). Still unknown: opening the page in the Pi's browser at login.
+   Before that: `station/zi_arm.service`, `station/install.sh`
    and `deploy.sh` are checked by tests as far as a development machine allows (the installer's
    dry run, the unit's settings). Unknown until done: the vendor driver's installation on the
    Pi's Python, and opening the page in the Pi's browser at login (not set up at all).

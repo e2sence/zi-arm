@@ -59,15 +59,25 @@ Around a powered arm: never start motion on the real arm without the owner at th
 switch and his explicit go-ahead for that run. Reading (`--check`, the Controllers tab,
 journals, logs) is always fine.
 
-## State on 2026-12-06
+## State on 2026-12-07
 
-Everything is written and tested on the simulated arm; nothing has run on hardware yet.
-The arm is assembled and not yet powered. The Pi is being set up from a fresh SSD.
+First power-on done with two joints of four. On the station (Raspberry Pi OS trixie, Python
+3.13): J1 and J2 (ids 1, 2, both on pi3hat port JC5) are calibrated, zeroed, hold and move
+from the page, within -45..45 degrees; J3 and J4 are not installed and are marked `absent`
+in the station's arm.json, so the process stands in for them (D25). The service runs.
+Found and fixed on the day: D24 (a silent controller stopped the exchange), D26 (rest judged
+by position), the order of docs/FIRST_RUN.md, the hardware test's Python.
+The station also has the vendor's tview in `~/moteus-gui` (not part of this project) and a
+sheet of commands on its desktop. Gains and limits in the controllers were set by hand and by
+one-off scripts; they are recorded nowhere but in the controllers (docs/DEBT.md, 11).
 
 Next, in order:
 
-1. First power-on, stage by stage: docs/FIRST_RUN.md. Expect to fix things in
-   `zi_arm/drivers/moteus.py`, the sign of `gravity_nm` on the lift, and the installer.
+1. The rest of docs/FIRST_RUN.md when J3 and J4 are installed: ids, calibration before the
+   joints are coupled, zero and limits, the sign of `gravity_nm` on the lift; then remove
+   `absent`, set the full limits in arm.json and in the controllers, retune J2 with its link.
+   Not yet done with two joints either: the bus contract on hardware
+   (`sudo ZI_HARDWARE=1 ./test.sh -k MoteusBus`, service stopped).
 2. On the station, watch the longest command gap with the browser open (docs/DEBT.md, 10).
 3. Once the bus has run: controller settings kept in arm.json and applied from the
    Controllers tab (docs/DECISIONS.md, D21; docs/DEBT.md, 11).
