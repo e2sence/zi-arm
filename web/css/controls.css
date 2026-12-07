@@ -1,6 +1,6 @@
 .joints { display: flex; flex-direction: column; gap: 2px; }
 .joint {
-  display: grid; grid-template-columns: 34px minmax(0, 1fr) 62px; align-items: center;
+  display: grid; grid-template-columns: 46px minmax(0, 1fr) 62px; align-items: center;
   column-gap: 8px; row-gap: 1px;
   padding: 6px 8px; border-radius: 6px; border: 1px solid transparent;
 }
@@ -10,7 +10,10 @@
 .joint.sel .id { color: var(--accent); }
 .joint .nm { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 .joint output { font: 400 14px var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
-.joint input[type="range"] { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--accent); }
+.joint input[type="range"] { grid-column: 2 / -1; width: 100%; margin: 0; accent-color: var(--accent); }
+.joint input[type="number"] { grid-column: 1; width: 100%; min-width: 0; padding: 2px 3px; border: 1px solid var(--line); border-radius: 4px;
+  background: transparent; color: var(--ink); font: 400 12px var(--font-mono); text-align: right; -moz-appearance: textfield; appearance: textfield; }
+.joint input[type="number"]::-webkit-inner-spin-button { display: none; }
 .joint input[type="range"]:disabled { opacity: .45; }
 .check { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 4px 8px; }
 .check[hidden] { display: none; }

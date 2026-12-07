@@ -1,7 +1,7 @@
 // Run: node --test web/tests   (test.sh does it when Node is installed)
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { controllerRow, cycleMargin, eventsNear, ghostPose, isLimp, nextZone, programNames, recordingTitle, releaseOf, replayFrame, sceneKey, sliderPose,
+import { controllerRow, cycleMargin, eventsNear, ghostPose, isLimp, nextZone, programNames, recordingTitle, releaseOf, replayFrame, sceneKey, sliderPose, typed,
   statusKey, wrap } from '../js/logic.js';
 import { latestOnly } from '../js/link.js';
 import * as texts from '../js/texts.js';
@@ -43,6 +43,15 @@ test('sliders follow the drag, then the command, then the arm', () => {
   assert.deepEqual(sliderPose(null, state({ target_pose: [500, 10, 200, 0] })), [500, 10, 200]);
   assert.deepEqual(sliderPose(null, state({ target_pose: null })), [408, 0, 110]);
   assert.equal(sliderPose(null, null), null);
+});
+
+test('a typed value is a whole number inside the slider range, or nothing', () => {
+  assert.equal(typed('12', -17, 17), 12);
+  assert.equal(typed('12,6', '-17', '17'), 13);
+  assert.equal(typed('90', -17, 17), 17);
+  assert.equal(typed('-90', -17, 17), -17);
+  assert.equal(typed('', -17, 17), null);
+  assert.equal(typed('abc', -17, 17), null);
 });
 
 test('releasing a slider commands the arm, or on a simulated arm led by hand pushes it there', () => {

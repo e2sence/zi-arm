@@ -1,17 +1,30 @@
 // The "Manual" tab: the lens over the table (X, Y, Z) and the raw joint angles.
 // With the motors on, a slider previews while dragged and commands on release. With the motors
 // released, the arm is led by hand: on the simulated arm the sliders are the hand.
-import { $, el } from './dom.js';
+import { $, el, numberInput } from './dom.js';
 import { latestOnly } from './link.js';
-import { isLimp, releaseOf, sliderPose } from './logic.js';
+import { isLimp, releaseOf, sliderPose, typed } from './logic.js';
 import * as texts from './texts.js';
 
 export function createManual(app) {
   const S = app.S;
   const cart = ['cx', 'cy', 'cz'].map($), cartOut = ['cx-out', 'cy-out', 'cz-out'].map($);
-  const rows = [];
+  const rows = [], numbers = [];
   let generation = 0;                                  // previews asked before the last release are ignored
   const limp = () => !!S.st && isLimp(S.st.target);
+
+  // A number field beside a slider: a typed value acts as dragging the slider there and releasing it.
+  function numberFor(slider, label) {
+    const field = numberInput('', label, () => {
+      const v = typed(field.value, slider.min, slider.max);
+      if (v === null || slider.disabled) return;
+      slider.value = v;
+      slider.dispatchEvent(new Event('input'));
+      slider.dispatchEvent(new Event('change'));
+    });
+    numbers.push({ field, slider });
+    return field;
+  }
 
   const preview = latestOnly(
     (arg) => app.link.command({ op: 'plan', x: arg.x, y: arg.y, z: arg.z }).then((r) => ({ r, arg })),
@@ -24,6 +37,7 @@ export function createManual(app) {
     });
 
   cart.forEach((slider, axis) => {
+    slider.before(numberFor(slider, 'XYZ'[axis] + ', мм'));
     slider.addEventListener('input', () => {
       S.drag = { x: +cart[0].value, y: +cart[1].value, z: +cart[2].value };
       const byHand = limp();
@@ -63,7 +77,7 @@ export function createManual(app) {
       S.edit = null;
       app.render();
     });
-    row.append(el('span', 'id', 'J' + (i + 1)), label, out, slider, line);
+    row.append(el('span', 'id', 'J' + (i + 1)), label, out, numberFor(slider, 'J' + (i + 1) + ', градусы'), slider, line);
     $('joints').appendChild(row);
     rows.push({ slider, out, commanded, mode });
   });
@@ -93,6 +107,10 @@ export function createManual(app) {
         r.out.textContent = texts.degrees(st.q[i]);
         r.commanded.textContent = off ? 'мотор выключен' : 'задано ' + texts.degrees(st.target[i]);
         r.mode.textContent = texts.jointLine(st.joints[i]);
+      });
+      numbers.forEach(({ field, slider }) => {
+        field.disabled = slider.disabled; field.min = slider.min; field.max = slider.max;
+        if (document.activeElement !== field) field.value = slider.disabled ? '' : slider.value;
       });
     },
   };

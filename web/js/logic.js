@@ -33,6 +33,13 @@ export function sliderPose(drag, st) {
   return (st.target_pose || st.pose).slice(0, 3);
 }
 
+// A value typed next to a slider: a whole number inside the slider's range, or null when it is not a number.
+export function typed(text, min, max) {
+  const v = Number(String(text).replace(',', '.'));
+  if (String(text).trim() === '' || !Number.isFinite(v)) return null;
+  return Math.max(Number(min), Math.min(Number(max), Math.round(v)));
+}
+
 // What releasing an X, Y, Z slider does. Motors on: go there. Led by hand: the height is the lift's
 // to reach; on a simulated arm X and Y are the hand, so the place of release is pushed once more,
 // because the last preview of the drag may still be on its way and is dropped at release.
