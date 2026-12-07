@@ -3,14 +3,22 @@ so joints that start together arrive together only if each is given the right li
 import math
 
 
-def travel_time(distance, velocity, accel):
-    """Seconds to cover a distance from rest to rest under a speed and an acceleration limit."""
+def shape(distance, velocity, accel):
+    """The speed-against-time picture of a move from rest to rest under a speed and an acceleration
+    limit: {"time": all of it, "ramp": speeding up (slowing down takes as long), "peak": the highest
+    speed}. A trapezoid, or a triangle when the distance is too short to reach the speed limit."""
     d = abs(distance)
     if d <= 0:
-        return 0.0
+        return {"time": 0.0, "ramp": 0.0, "peak": 0.0}
     if d < velocity * velocity / accel:                # never reaches full speed
-        return 2.0 * math.sqrt(d / accel)
-    return d / velocity + velocity / accel
+        ramp = math.sqrt(d / accel)
+        return {"time": 2.0 * ramp, "ramp": ramp, "peak": accel * ramp}
+    return {"time": d / velocity + velocity / accel, "ramp": velocity / accel, "peak": velocity}
+
+
+def travel_time(distance, velocity, accel):
+    """Seconds to cover a distance from rest to rest under a speed and an acceleration limit."""
+    return shape(distance, velocity, accel)["time"]
 
 
 def paced(distances, limits):

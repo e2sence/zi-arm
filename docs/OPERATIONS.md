@@ -134,6 +134,16 @@ and the page's "Controllers" tab shows both side by side, a difference marked:
 Tuning a joint: release the motors, type the gain, write, switch the motors on, try. A
 controller's zero (`motor_position.output.offset`), its id and motor calibration are not kept
 here: they belong to the unit and are set with the vendor's tool (docs/FIRST_RUN.md).
+
+## Speed and acceleration of the joints
+
+On the same tab, "Speed and acceleration of the joints": each joint's own limits in degrees/s and
+degrees/s^2 (arm.json keeps them as `velocity` and `accel`, in turns). A typed number is saved at
+once and used from the next move; while the arm moves the fields are locked. Beside each joint is
+the picture of a move of the length set in the table's head (45 degrees to begin with), speed
+against time: flat sides mean a gentle start and stop, and a triangle means the move is too short
+to reach the speed limit, so only the acceleration matters for it. An arm that swings when it
+stops wants less acceleration first, then more damping (`kd`) in the controller.
 A replaced controller gets its settings back with one "Write to the controller" after its id,
 calibration and zero are done.
 

@@ -1,5 +1,5 @@
-// The link to the control process: docs/PROTOCOL.md, version 2.
-export const PROTOCOL = 2;
+// The link to the control process: docs/PROTOCOL.md, version 3.
+export const PROTOCOL = 3;
 
 export function createLink({ onState, onPrograms, onUp, onDown }) {
   async function hello() {

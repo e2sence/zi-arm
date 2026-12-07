@@ -1,4 +1,4 @@
-# Protocol, version 2
+# Protocol, version 3
 
 HTTP on the station's port (8080 by default). JSON bodies, UTF-8. Local network only: there
 is no authentication and no encryption.
@@ -7,7 +7,7 @@ is no authentication and no encryption.
 
 What does not change while the process runs.
 
-    {"protocol": 2, "sim": true, "inspection": "live", "geometry": {...}, "field": {"x0": 280, "size": 300},
+    {"protocol": 3, "sim": true, "inspection": "live", "geometry": {...}, "field": {"x0": 280, "size": 300},
      "joints": [{"name": "J1", "min": -170, "max": 170, "id": 1, "port": 1}, ...], "z": [110.4, 260.4],
      "rate_hz": 50, "watchdog_ms": 500}
 
@@ -22,6 +22,9 @@ Version 2 (2026-12-06): `hello` gained `id`, `port`, `rate_hz`, `watchdog_ms`; a
 `voltage`, `temperature`, `turns`, `heard` for each joint, `cycle_ms` and `asked`; the `recount`
 command. The number changes whenever a client written for the old version would not work with
 the new process, or the other way round.
+
+Version 3 (2026-12-07): the page reads each joint's pace at start (`pace_read`); the commands
+`pace_read` and `pace_set` and the controller settings commands (`conf_*`) are new.
 
 ## POST /api/command
 
@@ -118,6 +121,20 @@ controller entry is `{"name": "J1", "absent": false, "settings": [{"name", "want
 | `conf_want` | `joint` (0-based), `name`, `value` | change one wanted value in arm.json; replies `{"saved", "controller"}` |
 | `conf_apply` | `joint` | write the wanted values into the controller, to be kept there; refused with `motor_on` while that joint's motor is on; replies `{"controller"}` |
 | `conf_take` | `joint` | take what the controller holds as the wanted values; replies `{"saved", "controller"}` |
+
+### Speed and acceleration of the joints
+
+Each joint has its own speed limit and acceleration limit (arm.json: `velocity`, `accel`, kept
+there in turns). Here they are in the joint's degrees/s and degrees/s^2. A reply is
+`{"travel", "pace": [{"name", "velocity", "accel", "time", "ramp", "peak"}]}`: for a move of
+`travel` degrees by that joint alone, from rest to rest, `time` is how long it takes, `ramp` how
+long it speeds up (it slows down as long) and `peak` the highest speed, below `velocity` when the
+move is too short to reach it. Joints that move together are held back to arrive together.
+
+| op | fields | effect |
+|---|---|---|
+| `pace_read` | `[travel]` (degrees, 1..340, default 45) | replies the table; nothing changes |
+| `pace_set` | `joint` (0-based), `velocity` (1..360), `accel` (1..3600), `[travel]` | the joint's limits from the next move on, saved in arm.json; refused with `busy` while the arm moves; replies the table and `saved` |
 
 ### The motion journal
 

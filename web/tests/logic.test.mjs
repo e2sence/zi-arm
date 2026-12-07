@@ -1,7 +1,7 @@
 // Run: node --test web/tests   (test.sh does it when Node is installed)
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { controllerRow, cycleMargin, eventsNear, ghostPose, isLimp, nextZone, programNames, recordingTitle, releaseOf, replayFrame, sceneKey, settingState, sliderPose, typed,
+import { profilePoints, controllerRow, cycleMargin, eventsNear, ghostPose, isLimp, nextZone, programNames, recordingTitle, releaseOf, replayFrame, sceneKey, settingState, sliderPose, typed,
   statusKey, wrap } from '../js/logic.js';
 import { latestOnly } from '../js/link.js';
 import * as texts from '../js/texts.js';
@@ -152,4 +152,15 @@ test('a recording is replayed frame by frame in the shape of a state', () => {
   assert.equal(recordingTitle('odd'), 'odd');
   assert.deepEqual(eventsNear(rec, 0), ['powered', 'step 3']);
   assert.deepEqual(eventsNear(rec, -30), ['fault']);
+});
+
+test('profilePoints draws a trapezoid, or a triangle for a short move, inside its box', () => {
+  assert.equal(profilePoints({ ramp: 0.5, peak: 60, time: 2 }, 2, 60, 200, 50), '0,50 50,0 150,0 200,50');
+  assert.equal(profilePoints({ ramp: 0.25, peak: 30, time: 0.5 }, 2, 60, 200, 50), '0,50 25,25 25,25 50,50');
+});
+
+test('paceLine says in words what the picture shows', () => {
+  assert.match(texts.paceLine({ ramp: 0.6, peak: 54, time: 1.433 }), /разгон 0,60 с · ровно 0,23 с на 54 °\/с · торможение 0,60 с/);
+  assert.match(texts.paceLine({ ramp: 0.25, peak: 30, time: 0.5 }), /до своей скорости ось не доходит/);
+  assert.equal(texts.paceTime(1.433), '1,43 с');
 });

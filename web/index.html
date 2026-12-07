@@ -38,6 +38,13 @@
       <table class="conf"><thead id="conf-head"></thead><tbody id="conf-rows"></tbody><tfoot id="conf-actions"></tfoot></table>
       <p class="note">В поле — значение из arm.json, рядом — то, что сейчас в контроллере; расхождение подсвечено. Число, введённое
         в поле, сохраняется в arm.json; в контроллер оно попадает кнопкой «Записать в контроллер», при выключенном моторе этой оси.</p>
+      <h2>Скорость и ускорение осей</h2>
+      <table class="pace"><thead><tr><th>Ось</th><th class="num">Скорость, град/с</th><th class="num">Ускорение, град/с²</th>
+        <th>Скорость по времени на ходе <input type="number" id="pace-travel" value="45" min="1" max="340" aria-label="Ход для графика, градусы">°</th>
+        <th class="num">Время хода</th></tr></thead><tbody id="pace-rows"></tbody></table>
+      <template id="pace-shape"><svg viewBox="0 0 320 57" width="320" height="57" role="img"><polyline/></svg></template>
+      <p class="note">Свои пределы каждой оси: они сохраняются в arm.json и действуют со следующего хода. График — ход одной оси на
+        заданный угол: чем меньше ускорение, тем положе края. Когда едут несколько осей, быстрые придерживаются, чтобы прийти вместе.</p>
     </section>
     <div class="stage" id="stage">
       <canvas id="view" aria-label="Трёхмерная модель руки в её текущем положении"></canvas>

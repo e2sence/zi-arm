@@ -92,6 +92,7 @@ packages. three.js is vendored as one file. The same 200-line rule applies, chec
 | `js/journal.js` | the motion journal: save, list, replay on the model |
 | `js/controllers.js` | the tabs and the Controllers tab: what the drives report |
 | `js/tuning.js` | on the same tab: the controllers' own settings against arm.json |
+| `js/pace.js` | on the same tab: each joint's speed and acceleration, with the picture of a move |
 | `js/dom.js` | element helpers |
 
 The page computes no kinematics. It poses the model from the joint angles in the state, takes

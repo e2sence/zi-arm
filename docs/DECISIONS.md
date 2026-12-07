@@ -260,3 +260,20 @@ Measured on the station with the command cycle running at 50 Hz on the same cont
 seven readings in a row the same, no answer of the cycle lost. The cost: a reading takes
 0.2 s longer per controller. Lost: matching answers to questions by reading the whole
 configuration (`conf enumerate`): hundreds of lines for nine values.
+
+## D29. Speed and acceleration are changed from the page; the process draws the sums (2026-12-07)
+
+On the first runs with three joints the arm swung at the end of a move, and the cure was partly
+in the controllers (damping) and partly in how hard a move starts and stops. `velocity` and
+`accel` of a joint could be changed only by editing arm.json and restarting. Now the
+Controllers tab shows them in degrees and takes typed values (`pace_set`): saved in arm.json,
+in force from the next move, refused while the arm moves. Beside them is the picture of a move
+of a chosen length by that joint alone, speed against time: a trapezoid, or a triangle when the
+move is too short to reach the speed limit. The page does not compute it: the reply carries
+`time`, `ramp` and `peak` from `domain/profile.py`, the same function that paces joints moving
+together, so the picture cannot drift from what the arm does (as with kinematics, D4).
+Bounds: 1..360 degrees/s and 1..3600 degrees/s^2; outside them the command is refused.
+What the picture is not: a measurement. The controller follows this profile only as well as
+its gains let it; what the joint really did is in the motion journal.
+Lost: a speed in percent for a whole program (still waiting for the owner's decision);
+S-shaped ramps (the controller offers a speed and an acceleration limit, no jerk limit).

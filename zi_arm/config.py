@@ -57,6 +57,9 @@ def check(cfg, path="settings"):
             raise ConfigError("%s: %s controller must be settings by name, each a number" % (path, j["name"]))
         if not isinstance(j.get("absent", False), bool):
             raise ConfigError("%s: %s absent must be true or false" % (path, j["name"]))
+        for key in ("velocity", "accel"):
+            if not (isinstance(j.get(key, 1.0), (int, float)) and not isinstance(j.get(key, 1.0), bool) and j.get(key, 1.0) > 0):
+                raise ConfigError("%s: %s %s must be a number above zero" % (path, j["name"], key))
         if j.get("sign", 1) not in (1, -1):
             raise ConfigError("%s: %s sign must be 1 or -1" % (path, j["name"]))
         if not j["min"] < j["max"]:

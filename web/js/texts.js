@@ -106,6 +106,12 @@ export const SETTINGS = {
 export const SETTING_STATES = { same: 'в контроллере то же, что в arm.json', differs: 'в контроллере другое значение',
   unset: 'в arm.json значение не задано' };
 export const setting = (v) => (v === null ? 'не задано' : String(+v.toPrecision(6)).replace('.', ','));
+export const PACE = { velocity: 'скорость, градусов в секунду', accel: 'ускорение, градусов в секунду за секунду' };
+const comma = (v, digits) => v.toFixed(digits).replace('.', ',');
+export const paceTime = (t) => comma(t, 2) + ' с';
+export const paceLine = (p) => (p.time - 2 * p.ramp > 0.0005
+  ? `разгон ${comma(p.ramp, 2)} с · ровно ${comma(p.time - 2 * p.ramp, 2)} с на ${comma(p.peak, 0)} °/с · торможение ${comma(p.ramp, 2)} с`
+  : `разгон ${comma(p.ramp, 2)} с до ${comma(p.peak, 0)} °/с и сразу торможение: до своей скорости ось не доходит`);
 export const volts = (v) => v.toFixed(1).replace('.', ',') + ' В';
 export const torque = (t) => t.toFixed(2).replace('.', ',') + ' Н·м';
 export function cycleLine(st, hello) {

@@ -102,6 +102,13 @@ export function eventsNear(recording, t, window = 1.0) {
     .map((e) => (e.value && e.value.code) || (e.kind === 'run' ? `step ${e.value.step + 1}` : e.kind));
 }
 
+// The speed-against-time picture of a move (pace_read: ramp, peak, time) as the points of an SVG
+// polyline in a box w by h, whose full width is tMax seconds and full height vMax degrees/s.
+export function profilePoints(p, tMax, vMax, w, h) {
+  const at = (t, v) => +(t / tMax * w).toFixed(1) + ',' + +(h - v / vMax * h).toFixed(1);
+  return [at(0, 0), at(p.ramp, p.peak), at(p.time - p.ramp, p.peak), at(p.time, 0)].join(' ');
+}
+
 // What changes in the scene between two states; the scene is redrawn only when this changes.
 export function sceneKey(st, ghost, shown) {
   if (!st) return 'none';

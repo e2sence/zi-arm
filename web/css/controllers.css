@@ -39,4 +39,11 @@
 .ctl .conf td.differs { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .ctl .conf td.differs .have { color: var(--accent); font-weight: 600; }
 .ctl .conf tfoot td { border-bottom: 0; }
+.ctl .pace input { width: 72px; padding: 3px 5px; border: 1px solid var(--line); border-radius: 4px; background: transparent;
+  color: var(--ink); font: 400 13px var(--font-mono); text-align: right; }
+.ctl .pace th input { width: 56px; margin: 0 2px 0 6px; }
+.ctl .pace td.shape { color: var(--muted); font-size: 12px; }
+.ctl .pace svg { display: block; margin-bottom: 4px; border-bottom: 1px solid var(--line); overflow: visible; }
+.ctl .pace polyline { fill: color-mix(in srgb, var(--accent) 14%, transparent); stroke: var(--accent); stroke-width: 1.5;
+  stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .ctl .conf tfoot button { margin-left: 6px; }
