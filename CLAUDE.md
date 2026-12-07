@@ -74,7 +74,12 @@ one-off scripts; they are recorded nowhere but in the controllers (docs/DEBT.md,
 Later the same day: J3 (id 3) installed, calibrated and zeroed, on port JC5 with J1 and J2,
 within -45..45 degrees, its gains still the factory ones (kp 4: soft); only J4 is `absent`.
 The settings of all three controllers are in the station's arm.json, taken from the controllers
-(D27); reading them on the station found D28. J3 has not been powered or moved yet.
+(D27); reading them on the station found D28. All three move from the page, within -90..90
+degrees (controllers: 95). After the first runs the arm swung at the end of a move: damping was
+raised (kd 3, 1 and 0.5; the owner then made J1 and J2 alike by hand), J1 and J2 accelerate at
+0.12 and 0.15 turns/s^2, and speed and acceleration are changed from the page (D29). Not done on
+purpose: the integral term (ilimit is 0 in all three, so a joint stops up to 0.6 degrees short
+and a move can end without "arrived"). J2 and J3 are bare rotors: retune with their links.
 
 Next, in order:
 
