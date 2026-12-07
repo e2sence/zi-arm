@@ -220,3 +220,13 @@ Amended the same day (D24): the wait is 15 ms, not 5. Measured on the station: a
 than 5 ms itself, and 3 answers in 100 were then counted lost though they had arrived. A really
 silent controller now costs 15 ms of the period; two of them stretch the period to about 35 ms,
 still far inside the 500 ms watchdog, and the cycle stops the arm after 25 such periods anyway.
+
+## D26. Rest is judged by position, not by the velocity a controller reports (2026-12-07)
+
+After a move the arm waits until no joint has moved by more than `rest_dps` x `settle_s`
+(0.15 degrees) within the last `settle_s`. It used to require the reported velocity of every
+joint to stay under `rest_dps` for `settle_s`. On the station that velocity wanders: on a joint
+standing with its motor off, 0.24 deg/s in the middle and up to 1.3 deg/s, one sample in five
+over 0.5, while the position stays within 0.011 degrees (600 samples per joint). Eight moves in
+a row ended in `not_at_rest` on a still arm. Lost: raising `rest_dps` above the noise (3 deg/s
+is 20 mm/s at the lens: no longer rest for a photograph).

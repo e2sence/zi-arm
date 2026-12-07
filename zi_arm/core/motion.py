@@ -15,7 +15,7 @@ class Motion:
         self.envelope = envelope
         self.tol = settings.get("tolerance_deg", 0.5)
         self.settle_s = settings.get("settle_s", 0.3)
-        self.rest_turns = settings.get("rest_dps", 0.5) / 360.0
+        self.rest_turns = settings.get("rest_dps", 0.5) / 360.0        # see rest()
         self.busy = False
 
     def angles(self):
@@ -68,14 +68,26 @@ class Motion:
                 raise Refusal("move_timeout", seconds=timeout)
 
     async def rest(self, timeout=3.0):
-        """Wait until every joint has been slower than rest_dps for settle_s."""
+        """Wait until no joint has moved by more than rest_dps * settle_s within the last settle_s.
+
+        Judged by position, not by the velocity a controller reports: on the station that velocity
+        wanders up to 1.3 deg/s on a joint standing with its motor off, while its position stays
+        within 0.011 degrees (docs/DECISIONS.md, D26)."""
         c = self.cycle
-        t0 = still = time.monotonic()
-        while time.monotonic() - still < self.settle_s:
+        allowed = self.rest_turns * self.settle_s
+        seen = []                                      # (time, positions) of the last settle_s
+        t0 = time.monotonic()
+        while True:
             await asyncio.sleep(c.period)
             if c.fault:
                 raise c.fault
-            if any(abs(c.state[i].velocity) > self.rest_turns for i in self.joints.ids):
-                still = time.monotonic()
-            if time.monotonic() - t0 > timeout + self.settle_s:
+            now = time.monotonic()
+            seen.append((now, [c.state[i].position for i in self.joints.ids]))
+            while len(seen) > 1 and now - seen[1][0] >= self.settle_s:
+                seen.pop(0)                            # keep one sample at or before the start of the window
+            if now - seen[0][0] >= self.settle_s:
+                spread = max(max(col) - min(col) for col in zip(*(p for _, p in seen)))
+                if spread <= allowed:
+                    return
+            if now - t0 > timeout + self.settle_s:
                 raise Refusal("not_at_rest", seconds=timeout)

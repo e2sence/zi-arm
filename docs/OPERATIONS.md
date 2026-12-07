@@ -87,7 +87,7 @@ the same steps and sends nothing.
 | `rate_hz` | command cycle rate |
 | `watchdog_s` | sent with every command: a controller that hears nothing for this long leaves position mode by itself (default 0.5) |
 | `tolerance_deg` | how close counts as arrived |
-| `settle_s`, `rest_dps` | the arm is at rest after being slower than `rest_dps` deg/s for `settle_s` |
+| `settle_s`, `rest_dps` | the arm is at rest when no joint has moved by more than `rest_dps` deg/s times `settle_s` within the last `settle_s` (0.15 degrees in 0.3 s by default); judged by position |
 | `geometry` | `L1`, `L2` link lengths; `lift_bar` bar length; `lens_ahead` lens ahead of the bar end; `lens_height` lens height with the bars level; `elbow` -1 or 1 |
 | `field` | the working square: `x0` near edge, `size` |
 | `travel` | self-collision rule: `joint` lift index, `turn` head-turn index, `above` lift angle safe for any head turn, `clear` head turns safe at any lift |
