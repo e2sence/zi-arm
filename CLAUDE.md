@@ -76,8 +76,8 @@ Next, in order:
 1. The rest of docs/FIRST_RUN.md when J3 and J4 are installed: ids, calibration before the
    joints are coupled, zero and limits, the sign of `gravity_nm` on the lift; then remove
    `absent`, set the full limits in arm.json and in the controllers, retune J2 with its link.
-   Not yet done with two joints either: the bus contract on hardware
-   (`sudo ZI_HARDWARE=1 ./test.sh -k MoteusBus`, service stopped).
+   The bus contract passed on the station with the two joints
+   (`sudo ZI_HARDWARE=1 ./test.sh -k MoteusBus`, service stopped); run it again with four.
 2. On the station, watch the longest command gap with the browser open (docs/DEBT.md, 10).
 3. Once the bus has run: controller settings kept in arm.json and applied from the
    Controllers tab (docs/DECISIONS.md, D21; docs/DEBT.md, 11).

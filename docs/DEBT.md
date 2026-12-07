@@ -3,10 +3,11 @@
 What is known to be missing or unproven. An item leaves this list only with a test or a
 recorded hardware run.
 
-1. **The moteus bus has run two joints of four, and not yet its contract test.** On 2026-12-07
-   J1 and J2 held and moved from the page through it; 43 000 exchanges with 0.07 % of answers
-   late (D24). The contract test on hardware has not passed yet; the lift and the watchdog
-   have not been tried. Earlier: `drivers/moteus.py` has been checked against
+1. **The moteus bus has run two joints of four.** On 2026-12-07 J1 and J2 held and moved from
+   the page through it (42 moves in a row arrived, within 0.12 degrees; 65 700 exchanges with one
+   answer late, D24), and the bus contract passed on the station twice
+   (`sudo ZI_HARDWARE=1 ./test.sh -k MoteusBus`, three tests, J1 turned). Not tried: the lift,
+   the watchdog, four controllers at once. Earlier: `drivers/moteus.py` has been checked against
    the vendor's sources (mjbots/moteus dfd74db, mjbots/pi3hat dcd58f7) for names, and on
    2026-12-07 for what a call does when a controller is silent (D24: the names were right, the
    behaviour was not what the driver assumed). On the station (Raspberry Pi OS trixie, Python
@@ -53,8 +54,9 @@ recorded hardware run.
     for its motor faults on the first position command, and calibration needs a full turn, which
     no assembled joint can make (docs/FIRST_RUN.md, stage 2). To find out before the first run:
     `conf get motor.poles` on each controller.
-13. **The split bus has not moved a real joint next to a stand-in.** Tested with two simulated
-    buses; on the station seen so far only through `--check`.
+13. **The split bus goes away with the last absent joint.** On 2026-12-07 it ran J1 and J2 next
+    to stand-ins for J3 and J4 on the station. What it cannot show: anything about the real
+    lift and head turn.
 14. **The process is at times late by tens of milliseconds on the station.** Seen on 2026-12-07
     with two controllers and the page open: the longest command gap 44 ms (period 20 ms), cause
     not found. Harmless against a 500 ms watchdog, but it is why answers were counted lost (D24),
