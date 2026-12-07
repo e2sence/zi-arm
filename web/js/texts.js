@@ -18,6 +18,8 @@ const REFUSALS = {
   no_recording: (p) => `Записи «${p.name}» нет`,
   busy: () => 'Рука в движении: сначала остановите её',
   sim_only: () => 'Двигать руку со страницы можно только в симуляторе: ведите её рукой',
+  motor_on: (p) => `Мотор ${p.joint} включён: настройки контроллера записываются только при выключенном моторе`,
+  no_controller: (p) => `У оси ${p.joint} нет контроллера: она не установлена`,
   no_answer: (p) => `Контроллеры не отвечают: ${p.joints.join(', ')}`,
   fault: (p) => `Ошибка контроллера ${p.joint}, код ${p.fault}`,
   watchdog: (p) => `Контроллер ${p.joint} отключился по таймауту`,
@@ -92,6 +94,17 @@ const FAULTS = {
 };
 export const fault = (code) => (code ? `${code} · ${FAULTS[code] || 'неизвестный код'}` : 'нет');
 export const ABSENT = 'не установлен';
+// The controllers' own settings, by their names in the controller (app/tuning.py, SETTINGS).
+export const SETTINGS = {
+  'servo.pid_position.kp': 'Жёсткость kp, Н·м на оборот', 'servo.pid_position.ki': 'Интегральная часть ki',
+  'servo.pid_position.kd': 'Демпфирование kd', 'servo.pid_position.ilimit': 'Предел интегральной части, Н·м',
+  'servo.max_current_A': 'Предел тока, А', 'servopos.position_min': 'Предел хода, от, обороты',
+  'servopos.position_max': 'Предел хода, до, обороты', 'servo.position_derate': 'Спад момента за пределом хода, обороты',
+  'servo.timeout_mode': 'При потере команд: 12 стоять, 10 держать, 0 отпустить',
+};
+export const SETTING_STATES = { same: 'в контроллере то же, что в arm.json', differs: 'в контроллере другое значение',
+  unset: 'в arm.json значение не задано' };
+export const setting = (v) => (v === null ? 'не задано' : String(+v.toPrecision(6)).replace('.', ','));
 export const volts = (v) => v.toFixed(1).replace('.', ',') + ' В';
 export const torque = (t) => t.toFixed(2).replace('.', ',') + ' Н·м';
 export function cycleLine(st, hello) {

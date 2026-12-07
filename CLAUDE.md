@@ -79,8 +79,8 @@ Next, in order:
    The bus contract passed on the station with the two joints
    (`sudo ZI_HARDWARE=1 ./test.sh -k MoteusBus`, service stopped); run it again with four.
 2. On the station, watch the longest command gap with the browser open (docs/DEBT.md, 10).
-3. Once the bus has run: controller settings kept in arm.json and applied from the
-   Controllers tab (docs/DECISIONS.md, D21; docs/DEBT.md, 11).
+3. Done 2026-12-07 (D27): controller settings are kept in arm.json and read, written and
+   taken on the Controllers tab. Not done from the page, on purpose: ids, calibration, zero.
    Asked for by the owner on 2026-12-06 and put off until after the first run: motor
    calibration and what the vendor's tview is used for, reachable from the page. The form is
    not decided. Known constraints: tview is a Qt window (it opens on the Pi's own screen, not

@@ -18,6 +18,15 @@ class SplitBus:
             out.update(await self._stand_in.exchange(absent, dt))
         return out
 
+    def _of(self, cid):
+        return self._stand_in if cid in self._ids else self._installed
+
+    async def read_settings(self, cid, names):
+        return await self._of(cid).read_settings(cid, names)
+
+    async def write_settings(self, cid, values):
+        await self._of(cid).write_settings(cid, values)
+
     async def close(self):
         await self._stand_in.close()
         await self._installed.close()

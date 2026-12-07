@@ -1,4 +1,4 @@
-// The "Controllers" tab: what every moteus controller and the pi3hat link report, read only.
+// The "Controllers" tab: what every moteus controller and the pi3hat link report (their settings: tuning.js).
 // The same facts as `python3 -m zi_arm --check`, live. Nothing here moves the arm.
 import { $, el } from './dom.js';
 import { controllerRow, cycleMargin } from './logic.js';

@@ -1,7 +1,7 @@
 // Run: node --test web/tests   (test.sh does it when Node is installed)
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { controllerRow, cycleMargin, eventsNear, ghostPose, isLimp, nextZone, programNames, recordingTitle, releaseOf, replayFrame, sceneKey, sliderPose, typed,
+import { controllerRow, cycleMargin, eventsNear, ghostPose, isLimp, nextZone, programNames, recordingTitle, releaseOf, replayFrame, sceneKey, settingState, sliderPose, typed,
   statusKey, wrap } from '../js/logic.js';
 import { latestOnly } from '../js/link.js';
 import * as texts from '../js/texts.js';
@@ -43,6 +43,15 @@ test('sliders follow the drag, then the command, then the arm', () => {
   assert.deepEqual(sliderPose(null, state({ target_pose: [500, 10, 200, 0] })), [500, 10, 200]);
   assert.deepEqual(sliderPose(null, state({ target_pose: null })), [408, 0, 110]);
   assert.equal(sliderPose(null, null), null);
+});
+
+test('a controller setting is the same, different, or not set in arm.json', () => {
+  assert.equal(settingState(250, 250), 'same');
+  assert.equal(settingState(0.139, 0.13900000154972076), 'same');      // what a 32-bit number makes of 0.139
+  assert.equal(settingState(250, 75), 'differs');
+  assert.equal(settingState(0, 0.02), 'differs');
+  assert.equal(settingState(-0.139, null), 'differs');                  // unset in the controller
+  assert.equal(settingState(null, 4), 'unset');
 });
 
 test('a typed value is a whole number inside the slider range, or nothing', () => {

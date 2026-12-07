@@ -45,6 +45,7 @@ A port is an interface a layer defines for something it needs from outside.
 |---|---|---|
 | `Bus` | `core/ports.py` | `drivers/sim.py` (SimBus), `drivers/moteus.py` (MoteusBus), `drivers/split.py` (SplitBus: installed controllers plus stand-ins for joints not installed) |
 | `Pushable` | `core/ports.py` | SimBus: a bus whose joints a hand can move |
+| `Tunable` | `core/ports.py` | every bus: the controllers' own settings, read and written by name |
 | `Store` | `app/ports.py` | `adapters/jsonfile.py` (JsonFile); the tests' MemoryStore |
 | `Archive` | `app/ports.py` | `adapters/journaldir.py` (JournalDir): recordings of the motion journal |
 | `Inspector` | `app/ports.py` | `adapters/zoneinspect.py` (ZoneInspect), `adapters/fakeinspect.py` (FakeInspect, simulated stations only) |
@@ -89,7 +90,8 @@ packages. three.js is vendored as one file. The same 200-line rule applies, chec
 | `js/camera.js` | pairing the phone that is the station's camera |
 | `js/setup.js` | joint set-up: zeros and directions |
 | `js/journal.js` | the motion journal: save, list, replay on the model |
-| `js/controllers.js` | the tabs and the Controllers tab: what the drives report, read only |
+| `js/controllers.js` | the tabs and the Controllers tab: what the drives report |
+| `js/tuning.js` | on the same tab: the controllers' own settings against arm.json |
 | `js/dom.js` | element helpers |
 
 The page computes no kinematics. It poses the model from the joint angles in the state, takes

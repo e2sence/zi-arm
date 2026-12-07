@@ -40,6 +40,14 @@ export function typed(text, min, max) {
   return Math.max(Number(min), Math.min(Number(max), Math.round(v)));
 }
 
+// A controller setting: what arm.json wants against what the controller holds.
+// 'unset': arm.json says nothing; 'same' within what a controller's 32-bit number can keep; 'differs'.
+export function settingState(want, have) {
+  if (want === null || want === undefined) return 'unset';
+  if (have === null || have === undefined) return 'differs';
+  return Math.abs(want - have) <= 1e-4 * Math.max(1, Math.abs(want), Math.abs(have)) ? 'same' : 'differs';
+}
+
 // What releasing an X, Y, Z slider does. Motors on: go there. Led by hand: the height is the lift's
 // to reach; on a simulated arm X and Y are the hand, so the place of release is pushed once more,
 // because the last preview of the drag may still be on its way and is dropped at release.

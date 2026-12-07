@@ -13,6 +13,7 @@ class SimBus:
         """start: {controller id: position in turns} where each joint wakes up."""
         self.pos = dict(start)
         self.vel = {cid: 0.0 for cid in start}
+        self.kept = {cid: {} for cid in start}          # the settings a controller would keep; 0 until written
 
     async def exchange(self, commands, dt):
         out = {}
@@ -36,6 +37,12 @@ class SimBus:
     def push(self, cid, turns):
         """A hand moving a joint whose motor is off."""
         self.pos[cid], self.vel[cid] = turns, 0.0
+
+    async def read_settings(self, cid, names):
+        return {n: self.kept[cid].get(n, 0.0) for n in names}
+
+    async def write_settings(self, cid, values):
+        self.kept[cid].update(values)
 
     async def close(self):
         pass

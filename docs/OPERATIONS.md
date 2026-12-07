@@ -91,7 +91,7 @@ the same steps and sends nothing.
 | `geometry` | `L1`, `L2` link lengths; `lift_bar` bar length; `lens_ahead` lens ahead of the bar end; `lens_height` lens height with the bars level; `elbow` -1 or 1 |
 | `field` | the working square: `x0` near edge, `size` |
 | `travel` | self-collision rule: `joint` lift index, `turn` head-turn index, `above` lift angle safe for any head turn, `clear` head turns safe at any lift |
-| `joints[]` | `name`, `id`; `sign` 1/-1 and `zero` (turns) map the controller to the joint; `min`, `max` degrees; `velocity`, `accel` turns/s, turns/s^2; `torque` N*m limit; `hold` the joint carries weight; `park` its rest angle; `gravity_nm` holding torque with the bars level; `sim_start` where the simulated joint wakes up; `absent` true while the joint is not installed: the process stands in for it at `sim_start` (D25) |
+| `joints[]` | `name`, `id`; `sign` 1/-1 and `zero` (turns) map the controller to the joint; `min`, `max` degrees; `velocity`, `accel` turns/s, turns/s^2; `torque` N*m limit; `hold` the joint carries weight; `park` its rest angle; `gravity_nm` holding torque with the bars level; `sim_start` where the simulated joint wakes up; `absent` true while the joint is not installed: the process stands in for it at `sim_start` (D25); `controller` the settings its controller should hold, by the controller's own names (below) |
 
 The numbers in `travel` come from a collision study of the CAD assembly (docs/DECISIONS.md, D5).
 If the phone sled, the head bracket or link 2 change shape, the study must be repeated.
@@ -117,6 +117,25 @@ remounted.
 
 After set-up, check `gravity_nm` on the lift: with the motors on and the bars level, the lift
 must hold without sagging; if it pushes down instead, the value has the wrong sign.
+
+## The controllers' own settings
+
+Position gains, the current limit, the limits of travel and what a controller does when commands
+stop are kept inside each controller. arm.json says what they should be (a joint's `controller`),
+and the page's "Controllers" tab shows both side by side, a difference marked:
+
+- "Read from the controllers" asks every installed controller.
+- A number typed into a field is saved to arm.json at once. It reaches the controller with
+  "Write to the controller", which is refused while that joint's motor is on (a controller faults
+  when its settings change under a running motor): release the motors first.
+- "Take from the controller" makes arm.json say what the controller holds now, after tuning with
+  the vendor's tools.
+
+Tuning a joint: release the motors, type the gain, write, switch the motors on, try. A
+controller's zero (`motor_position.output.offset`), its id and motor calibration are not kept
+here: they belong to the unit and are set with the vendor's tool (docs/FIRST_RUN.md).
+A replaced controller gets its settings back with one "Write to the controller" after its id,
+calibration and zero are done.
 
 ## Teaching a program
 

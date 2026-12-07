@@ -47,7 +47,9 @@ recorded hardware run.
     watchdog is 500 ms. To measure on the station: "Cycle" on the Controllers tab while the
     model is being turned. If it comes near, run the command cycle at a higher priority or
     lighten the model.
-11. **Controller settings live only in the controllers.** Travel limits, current limit and
+11. **Controller settings are in arm.json since 2026-12-07 (D27); their writing has run on the
+    simulated arm only until the station's first "Write to the controller".** Before that:
+    controller settings lived only in the controllers. Travel limits, current limit and
     timeout mode are set by hand in the vendor's console (docs/FIRST_RUN.md, stage 4) and are
     not recorded in this repository. Planned: docs/DECISIONS.md, D21.
 12. **Whether the motors are calibrated is not recorded.** A controller that was never calibrated

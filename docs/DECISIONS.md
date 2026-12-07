@@ -230,3 +230,19 @@ standing with its motor off, 0.24 deg/s in the middle and up to 1.3 deg/s, one s
 over 0.5, while the position stays within 0.011 degrees (600 samples per joint). Eight moves in
 a row ended in `not_at_rest` on a still arm. Lost: raising `rest_dps` above the noise (3 deg/s
 is 20 mm/s at the lens: no longer rest for a photograph).
+
+## D27. Controller settings are kept in arm.json and written from the page (2026-12-07)
+
+Replaces the "only reads" of D21 for a fixed list of settings: position gains, the current
+limit, the limits of travel, the derate beyond them and the timeout mode. arm.json holds what
+each controller should have; the Controllers tab shows it beside what the controller has,
+writes one into the other either way, and takes typed values. Why: after the first power-on
+the gains and limits existed only inside the controllers, set by hand and by one-off scripts;
+a replaced controller or a second arm could not be set up from the repository's records.
+The bus reaches a controller's settings through the vendor's diagnostic channel on the same
+transport (`Tunable` in `core/ports.py`), so no second program takes the pi3hat.
+Rules: only the listed names are ever written (never the id, the calibration or the zero); a
+controller is written only while its own motor is off; a refused command changes nothing.
+Lost: starting the vendor's tview from the page (a Qt window on the Pi's screen, a second owner
+of the pi3hat); applying the settings by itself at start (a controller would change under an
+operator who did not ask). Still the vendor's tool: ids, motor calibration, the zero.

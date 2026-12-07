@@ -17,6 +17,7 @@ from ..core.ports import AxisState, MODE_POSITION, MODE_STOPPED
 # exchanges). The wait is also spent whenever the process itself is late to look, so it is several
 # times that: with 5 ms, 3 answers in 100 were counted lost while the page was in use.
 REPLY_S = 0.015
+CONF_S = 2.0                                           # for one line of the controller's console
 
 
 class MoteusBus:
@@ -42,6 +43,7 @@ class MoteusBus:
         qr.temperature = moteus.INT8
         qr.trajectory_complete = moteus.INT8
         self._ctrl = {i: moteus.Controller(id=i, query_resolution=qr, transport=self._transport) for i in ids}
+        self._console = {}                             # {id: the vendor's Stream}, made when first needed
 
     def _frame(self, cid, c):
         if c is None:
@@ -72,6 +74,27 @@ class MoteusBus:
                 if r.id == cid and r.values.get(self._moteus.Register.POSITION) is not None:
                     out[cid] = self._state(r.values)
         return out
+
+    async def _say(self, cid, line, any_answer=False):
+        """One line to the controller's console (the vendor's diagnostic channel) and its answer.
+        A controller that does not answer in CONF_S raises asyncio.TimeoutError."""
+        if cid not in self._console:
+            self._console[cid] = self._moteus.Stream(self._ctrl[cid])
+        answer = await asyncio.wait_for(
+            self._console[cid].command(line.encode("latin1"), allow_any_response=any_answer), CONF_S)
+        return answer.decode("latin1").strip()
+
+    async def read_settings(self, cid, names):
+        out = {}
+        for name in names:
+            value = float(await self._say(cid, "conf get " + name, any_answer=True))
+            out[name] = None if value != value else value          # not-a-number: the setting is unset
+        return out
+
+    async def write_settings(self, cid, values):
+        for name, value in values.items():
+            await self._say(cid, "conf set %s %r" % (name, float(value)))
+        await self._say(cid, "conf write")
 
     async def close(self):
         pass

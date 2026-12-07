@@ -13,6 +13,7 @@ import { createPrograms } from './programs.js';
 import { createScene } from './scene.js';
 import { createSetup } from './setup.js';
 import { createStatus } from './status.js';
+import { createTuning } from './tuning.js';
 import * as texts from './texts.js';
 
 const S = {
@@ -57,7 +58,7 @@ async function start() {
   const status = createStatus(app, scene), manual = createManual(app), programs_ = createPrograms(app);
   createCamera(app);
   const setup = createSetup(app);
-  const journal = createJournal(app), controllers = createControllers(app);
+  const journal = createJournal(app), controllers = createControllers(app), tuning = createTuning(app);
   ['v-ref', 'v-hw'].forEach((id) => $(id).addEventListener('change', () => app.render()));
 
   app.render = () => {
@@ -67,6 +68,7 @@ async function start() {
     setup.render();
     journal.render();
     controllers.render();
+    tuning.render();
     // the scene shows the live arm, or a moment of a recording being replayed
     const st = S.replay ? replayFrame(S.replay.recording, S.replay.index) : S.st;
     if (!st || !overlay) return;

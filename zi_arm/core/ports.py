@@ -42,3 +42,14 @@ class Pushable(Protocol):
 
     def push(self, cid: int, turns: float) -> None:
         ...
+
+
+@runtime_checkable
+class Tunable(Protocol):
+    """A bus whose controllers keep settings of their own (gains, limits, current) by name."""
+
+    async def read_settings(self, cid: int, names) -> Dict[str, Optional[float]]:
+        """The controller's present values; None for one it holds as not-a-number (unset)."""
+
+    async def write_settings(self, cid: int, values: Dict[str, float]) -> None:
+        """Set the values and make the controller keep them over a power cycle. Moves nothing."""

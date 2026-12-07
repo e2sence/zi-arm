@@ -17,7 +17,7 @@ vendor driver as well.
 |---|---|
 | Kinematics, self-collision rule, motion, programs | working, tested on the simulated arm |
 | HTTP interface (docs/PROTOCOL.md) | working, tested |
-| Operator's page, with a read-only Controllers tab | working; checked in headless Chromium only: docs/DEBT.md, item 9 |
+| Operator's page, with a Controllers tab (reports, settings) | working; checked in headless Chromium only: docs/DEBT.md, item 9 |
 | Controller check (`--check`), first-run procedure | written, tested on the simulated arm: docs/FIRST_RUN.md |
 | moteus bus on the pi3hat | written, never run on hardware: docs/DEBT.md, item 1 |
 | Zone Inspect link (inspecting a board) | written, tested against a stand-in, never run against the service: docs/DEBT.md, item 2 |

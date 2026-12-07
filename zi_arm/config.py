@@ -52,6 +52,9 @@ def check(cfg, path="settings"):
         for key in ("name", "id", "min", "max"):
             if key not in j:
                 raise ConfigError("%s: a joint lacks \"%s\"" % (path, key))
+        kept = j.get("controller", {})
+        if not isinstance(kept, dict) or not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in kept.values()):
+            raise ConfigError("%s: %s controller must be settings by name, each a number" % (path, j["name"]))
         if not isinstance(j.get("absent", False), bool):
             raise ConfigError("%s: %s absent must be true or false" % (path, j["name"]))
         if j.get("sign", 1) not in (1, -1):

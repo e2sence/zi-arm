@@ -7,7 +7,7 @@ from ..domain.errors import Refusal
 from .cycle import Cycle
 from .joints import Joints
 from .motion import Motion
-from .ports import MODE_NAMES, Pushable
+from .ports import MODE_NAMES, Pushable, Tunable
 
 
 class Arm:
@@ -134,6 +134,34 @@ class Arm:
             raise Refusal("bad_command", field="joint")
         self.joints.flip(index, self.cycle.state[self.joints.ids[index]].position)
         return self.joints.calibration()
+
+    # ---- the controllers' own settings ---------------------------------------------
+    def controller_of(self, index):
+        if not 0 <= index < len(self.joints):
+            raise Refusal("bad_command", field="joint")
+        j = self.joints.cfg[index]
+        if j["id"] in self.absent or not isinstance(self.cycle.bus, Tunable):
+            raise Refusal("no_controller", joint=j["name"])
+        return j
+
+    async def tuning(self, index, names):
+        """What the controller of joint `index` holds under these names."""
+        j = self.controller_of(index)
+        try:
+            return await self.cycle.bus.read_settings(j["id"], names)
+        except asyncio.TimeoutError:
+            raise Refusal("no_answer", joints=[j["name"]])
+
+    async def tune(self, index, values):
+        """Write settings into the controller of joint `index`, to be kept. Only with its motor off:
+        a controller faults when its settings change under a running motor."""
+        j = self.controller_of(index)
+        if self.cycle.powered(j["id"]):
+            raise Refusal("motor_on", joint=j["name"])
+        try:
+            await self.cycle.bus.write_settings(j["id"], values)
+        except asyncio.TimeoutError:
+            raise Refusal("no_answer", joints=[j["name"]])
 
     # ---- moves ------------------------------------------------------------------
     async def move(self, degrees, timeout=30.0):

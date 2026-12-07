@@ -1,4 +1,4 @@
-/* The tabs over the left column and the "Controllers" tab: a read-only table of what the drives report. */
+/* The tabs over the left column and the "Controllers" tab: what the drives report, and their settings. */
 .tabs { display: flex; gap: 4px; padding: 8px 12px 0; border-bottom: 1px solid var(--line); background: var(--panel); }
 .tabs button {
   font: 600 12px var(--font-body); letter-spacing: .04em; text-transform: uppercase; padding: 8px 14px;
@@ -32,3 +32,11 @@
 .ctl button:hover { border-color: var(--accent); color: var(--accent); }
 .ctl button:disabled { opacity: .45; cursor: default; }
 .ctl .note { color: var(--muted); max-width: 70ch; }
+.ctl .conf td.num { white-space: nowrap; }
+.ctl .conf input { width: 84px; padding: 3px 5px; border: 1px solid var(--line); border-radius: 4px; background: transparent;
+  color: var(--ink); font: 400 13px var(--font-mono); text-align: right; }
+.ctl .conf .have { display: inline-block; min-width: 84px; margin-left: 10px; color: var(--muted); }
+.ctl .conf td.differs { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.ctl .conf td.differs .have { color: var(--accent); font-weight: 600; }
+.ctl .conf tfoot td { border-bottom: 0; }
+.ctl .conf tfoot button { margin-left: 6px; }

@@ -104,6 +104,21 @@ with `busy` while it is moving. Both reply `{"joints": [{"name", "id", "zero", "
 | `flip` | `joint` (0-based) | reverse the direction in which the joint counts; its present angle stays |
 | `recount` | | start the controllers' statistics afresh: `asked`, `heard`, `cycle_ms`; nothing moves |
 
+### The controllers' own settings
+
+Gains, limits and current are kept in each controller. What they should be is in arm.json, a
+joint's `controller`: `{name: value}` by the controller's own names; the process keeps only the
+names it knows (`zi_arm/app/tuning.py`, SETTINGS). None of these commands moves the arm. A
+controller entry is `{"name": "J1", "absent": false, "settings": [{"name", "want", "have"}]}`:
+`want` from arm.json or `null`, `have` from the controller or `null` when it is unset there.
+
+| op | fields | effect |
+|---|---|---|
+| `conf_read` | | replies `{"controllers": [...]}`, one entry per joint; an absent joint has no settings |
+| `conf_want` | `joint` (0-based), `name`, `value` | change one wanted value in arm.json; replies `{"saved", "controller"}` |
+| `conf_apply` | `joint` | write the wanted values into the controller, to be kept there; refused with `motor_on` while that joint's motor is on; replies `{"controller"}` |
+| `conf_take` | `joint` | take what the controller holds as the wanted values; replies `{"saved", "controller"}` |
+
 ### The motion journal
 
 The process keeps the last two minutes of the arm's state in memory, twenty samples a second,
@@ -176,6 +191,8 @@ Refusals (`error.code`, `fault.code`, `note.code` with kind `refused`):
 | `no_recording` | `name` | |
 | `busy` | | the arm is moving; stop it first |
 | `sim_only` | | only a simulated arm can do this |
+| `motor_on` | `joint` | the joint's motor is on; its controller's settings are written only with it off |
+| `no_controller` | `joint` | the joint is not installed, or the bus cannot reach controller settings |
 | `no_answer` | `joints` | controllers do not answer |
 | `fault` | `joint fault` | a controller reports a fault |
 | `watchdog` | `joint` | a controller timed out |
