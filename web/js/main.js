@@ -4,7 +4,7 @@ import { createArm } from './armview.js';
 import { createCamera } from './camera.js';
 import { createControllers } from './controllers.js';
 import { $ } from './dom.js';
-import { createLink } from './link.js';
+import { createLink, oncePer } from './link.js';
 import { createJournal } from './journal.js';
 import { ghostPose, replayFrame, sceneKey } from './logic.js';
 import { createManual } from './manual.js';
@@ -42,8 +42,11 @@ async function start() {
   const arm = createArm(scene, meshes);
   let overlay = null, lastKey = '';
 
+  // A state is kept as it arrives and drawn with the next frame: a display slower than the stream
+  // (the Pi's own browser) shows the newest state late by a frame, not every state late by a queue.
+  const drawSoon = oncePer((fn) => requestAnimationFrame(fn), () => app.render());
   app.link = createLink({
-    onState: (st) => { S.st = st; S.live = true; app.render(); },
+    onState: (st) => { S.st = st; S.live = true; drawSoon(); },
     onPrograms: (programs) => { S.programs = programs; programs_.render(true); },
     onUp: () => { S.live = true; app.render(); },
     onDown: () => { S.live = false; S.st = null; app.render(); },

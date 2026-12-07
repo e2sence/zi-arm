@@ -302,3 +302,17 @@ What it is not: a cure. Chosen against: moving the controller's limits when the 
 moves (a write to the controller hidden inside setting up, and a range that ends up near half a
 turn from the controller's zero, where the count can jump by a turn after power-on). The cure
 is the operator's: zero the controller itself where the joint's zero is, or set its limits.
+
+## D32. The page draws the newest state once per frame, not every state (2026-12-07)
+
+On the station the owner ran the page in the Pi's own browser and found a state in which the
+fields answered late. Seen at that time: the browser's two busiest processes at 73 and 45
+percent of a core, the control process at 64, load average 3 to 4 on four cores. The page
+redrew its whole panel inside the arrival of every state, twenty times a second, and the 3D view
+whenever a joint angle changed by a hundredth of a degree, which on real joints is every state.
+A browser that needs longer than 50 ms for that falls behind, the states queue, and what the
+page shows and answers to grows older. Now an arriving state is only kept; the panel and the
+view are drawn with the next frame of the display from the newest one, and the 3D view is
+redrawn when an angle changes by a tenth of a degree. A slow display now shows the newest state
+late by one frame. Lost: nothing on a fast display. Not measured on the station: whether this
+is all of the delay (docs/DEBT.md, 10); the load of the control process itself is item 14.

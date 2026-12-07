@@ -112,6 +112,7 @@ export function profilePoints(p, tMax, vMax, w, h) {
 // What changes in the scene between two states; the scene is redrawn only when this changes.
 export function sceneKey(st, ghost, shown) {
   if (!st) return 'none';
-  return st.q.map((v) => v.toFixed(2)).join() + '|' + (ghost ? ghost.map((v) => v.toFixed(1)).join() : '')
+  // to a tenth of a degree: a standing joint's reading flickers by hundredths, which no one can see
+  return st.q.map((v) => v.toFixed(1)).join() + '|' + (ghost ? ghost.map((v) => v.toFixed(1)).join() : '')
     + '|' + shown.join();
 }

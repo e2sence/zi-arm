@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { profilePoints, controllerRow, cycleMargin, eventsNear, ghostPose, isLimp, nextZone, programNames, recordingTitle, releaseOf, replayFrame, sceneKey, settingState, sliderPose, typed,
   statusKey, wrap } from '../js/logic.js';
-import { latestOnly } from '../js/link.js';
+import { latestOnly, oncePer } from '../js/link.js';
 import * as texts from '../js/texts.js';
 
 const state = (over) => ({ q: [60, -120, 60, -30], target: [60, -120, 60, -30], pose: [408, 0, 110, 0],
@@ -84,6 +84,8 @@ test('programs are listed in order; isLimp; sceneKey changes with the pose', () 
   const a = sceneKey(state(), null, [true, true]);
   assert.equal(a, sceneKey(state({ note: { code: 'x' } }), null, [true, true]));
   assert.notEqual(a, sceneKey(state({ q: [61, -120, 60, -30] }), null, [true, true]));
+  assert.equal(a, sceneKey(state({ q: [60.004, -120.01, 59.99, -30] }), null, [true, true]));   // a standing joint's flicker
+  assert.notEqual(a, sceneKey(state({ q: [60.2, -120, 60, -30] }), null, [true, true]));
   assert.notEqual(a, sceneKey(state(), [1, 2, 3, 4], [true, true]));
   assert.notEqual(a, sceneKey(state(), null, [false, true]));
 });
@@ -169,4 +171,19 @@ test('texts: where the controller lets a joint go, with the page range when it a
   assert.equal(texts.reach({ from: -144, to: 108, min: -90, max: 90, inside: true }), 'от -144,0° до 108,0°');
   assert.equal(texts.reach({ from: -183.1, to: 7, min: -90, max: 90, inside: false }), 'от -183,1° до 7,0° · на странице -90…90°');
   assert.equal(texts.reach({ from: null, to: null, min: -30, max: 30, inside: true }), 'пределов нет');
+});
+
+test('oncePer: states that arrive between two frames are drawn once, and drawing goes on afterwards', () => {
+  const frames = [];
+  let drawn = 0;
+  const soon = oncePer((fn) => frames.push(fn), () => { drawn += 1; });
+  soon(); soon(); soon();
+  assert.equal(frames.length, 1);
+  assert.equal(drawn, 0);                              // nothing is drawn inside the arrival itself
+  frames.shift()();
+  assert.equal(drawn, 1);
+  soon();
+  assert.equal(frames.length, 1);
+  frames.shift()();
+  assert.equal(drawn, 2);
 });

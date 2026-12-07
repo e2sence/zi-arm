@@ -47,6 +47,9 @@ recorded hardware run.
     watchdog is 500 ms. To measure on the station: "Cycle" on the Controllers tab while the
     model is being turned. If it comes near, run the command cycle at a higher priority or
     lighten the model.
+    Seen on the station on 2026-12-07 with the Pi's own browser open: load average 3 to 4, the
+    longest command gap 91 ms, fields of the page answering late (D32 is the page's half of the
+    cure; whether the fields still lag after it is not yet known).
 11. **Controller settings are in arm.json since 2026-12-07 (D27); reading them has run on the
     station's controllers (D28), writing has run on the simulated arm only until the station's
     first "Write to the controller".** Before that:

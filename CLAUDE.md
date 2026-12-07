@@ -107,9 +107,10 @@ Evening, after the owner's runs within -90..90 degrees (journals of 16:58..17:00
 - `deploy.sh` removes from the station's folder every file the repository does not have: the copy
   `arm.json.before-j3` was lost that way.
 
-Made after that, on `main`, not yet on the station (a deploy restarts the service, and the lift
-drops while it does): a move that does not arrive leaves the lift holding (D30); the Controllers
+Made after that and deployed to the station the same evening: a move that does not arrive leaves the lift holding (D30); the Controllers
 tab shows where each controller lets its joint go, in the joint's degrees (D31).
+The owner works in the Pi's own browser, which loads the Pi heavily; the page now draws the
+newest state once per frame (D32). Whether its fields still answer late is to be heard from him.
 
 Next, in order:
 

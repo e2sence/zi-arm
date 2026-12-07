@@ -47,3 +47,14 @@ export function latestOnly(call, onResult) {
   }
   return (arg) => { if (busy) waiting = arg; else pump(arg); };
 }
+
+// Work that only the newest call matters to, done at most once per turn of `later` (a frame of the
+// display): states that arrive faster than the page draws are not queued, the newest one is drawn.
+export function oncePer(later, work) {
+  let asked = false;
+  return () => {
+    if (asked) return;
+    asked = true;
+    later(() => { asked = false; work(); });
+  };
+}
