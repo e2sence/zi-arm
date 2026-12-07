@@ -89,6 +89,14 @@ Evening, after the owner's runs within -90..90 degrees (journals of 16:58..17:00
   Later, at the owner's word: J4 is in the station's arm.json on port 5 without `absent` (copy of
   the file before that: `~/arm.json.before-j4` on the station); the process reads it, motors off.
   The owner sets zero, limits and current from the page. Until then the page shows it at 101 degrees.
+  After his first runs of J4 (zero declared from the page, 0.4369 turn): it stopped 8..11 degrees
+  below every target, holding 0.17..0.25 N*m with kp 8 and no feedforward; moves ended in
+  `move_timeout`, which switches the arm off and drops the lift onto its stop. Set at his word:
+  `gravity_nm` 0.21 (the mean holding torque over -40..20 degrees, reduced to level), kp 20, kd 0.5,
+  max current 10 A, controller limits 0.2702..0.5341 turn (-60..35 degrees of the page). Not yet
+  driven with these. Open: the lower stop is at about -49..-56 degrees and the page's range is
+  -30..30, so nothing moves from the page while the lift lies on its stop; the range reaches past
+  0.5 turn of the controller, where the count can jump by a turn after power-on.
 - J1 was declared zero from the page at what had been 88 degrees (`zero` in arm.json is now
   -0.2446 turn). The controller's limits stayed about the controller's own zero, so J1 is stopped
   by its controller at +7 degrees of the page and refuses to switch on beyond that (fault 39, four
