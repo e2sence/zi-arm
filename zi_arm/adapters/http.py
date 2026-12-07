@@ -14,6 +14,7 @@ import os
 
 MAX_HEAD = 16 * 1024
 MAX_BODY = 64 * 1024
+SWALLOW_S = 1.0                                         # how long a refused body is waited for
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
          ".css": "text/css; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml",
          ".png": "image/png", ".ico": "image/x-icon"}
@@ -73,10 +74,23 @@ class Server:
         except ValueError:
             return await self._json(writer, 400, {"ok": False})
         if length > MAX_BODY:
-            return await self._json(writer, 413, {"ok": False})
+            await self._json(writer, 413, {"ok": False})
+            return await self._swallow(reader, length)
         body = await reader.readexactly(length) if length else b""
         status, reply = await handler(body)
         await self._json(writer, status, reply)
+
+    async def _swallow(self, reader, length):
+        """Read and drop a body that was refused. Closing with it unread makes the system reset the
+        connection, and the sender may then never see the refusal."""
+        try:
+            while length > 0:
+                piece = await asyncio.wait_for(reader.read(min(length, 65536)), SWALLOW_S)
+                if not piece:
+                    return
+                length -= len(piece)
+        except asyncio.TimeoutError:
+            pass
 
     async def _send(self, writer, status, content_type, body, extra=""):
         writer.write(("HTTP/1.1 %d %s\r\nContent-Type: %s\r\nContent-Length: %d\r\nCache-Control: no-store\r\n"
