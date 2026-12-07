@@ -194,6 +194,7 @@ Refusals (`error.code`, `fault.code`, `note.code` with kind `refused`):
 | `motor_on` | `joint` | the joint's motor is on; its controller's settings are written only with it off |
 | `no_controller` | `joint` | the joint is not installed, or the bus cannot reach controller settings |
 | `no_answer` | `joints` | controllers do not answer |
+| `bad_answer` | `joint`, `said` | the controller answered a question about its settings with something else: `said` is the setting and the controller's words; nothing was taken from it |
 | `fault` | `joint fault` | a controller reports a fault |
 | `watchdog` | `joint` | a controller timed out |
 | `move_timeout` | `seconds` | the arm did not arrive |

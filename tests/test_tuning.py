@@ -109,12 +109,19 @@ class Tuning(unittest.TestCase):
         self.assertRaises(config.ConfigError, config.check, cfg)
 
 
+class CommandError(RuntimeError):
+    """The vendor's: the controller answered a command with ERR."""
+
+
 class Console:
     """Like the vendor's Stream: one line in, the controller's answer out."""
     kept, said, silent = {"servo.pid_position.kp": "4", "servopos.position_min": "nan"}, [], False
 
     def __init__(self, controller):
-        self.id = controller.id
+        self.id, self.unread = controller.id, [b"left by the program before"]
+
+    async def flush_read(self):
+        self.unread = []
 
     async def command(self, line, allow_any_response=False):
         if Console.silent:
@@ -122,8 +129,11 @@ class Console:
         words = line.decode().split()
         Console.said.append((self.id, line.decode()))
         if words[:2] == ["conf", "get"]:
-            return Console.kept[words[2]].encode()
+            self.unread.append(Console.kept.get(words[2], "ERR error reading").encode())
+            return self.unread.pop(0)                  # the oldest unread line, as the controller gives it
         if words[:2] == ["conf", "set"]:
+            if words[2] not in Console.kept:
+                raise CommandError("ERR error setting")
             Console.kept[words[2]] = words[3]
         return b""
 
@@ -131,6 +141,7 @@ class Console:
 class MoteusSettings(unittest.TestCase):
     def setUp(self):
         vendor = types.SimpleNamespace(Register=Register, INT8=0, F32=3, Controller=Controller, Stream=Console,
+                                       CommandError=CommandError,
                                        QueryResolution=lambda: types.SimpleNamespace())
         sys.modules["moteus"], sys.modules["moteus_pi3hat"] = vendor, types.SimpleNamespace(Pi3HatRouter=Router)
         self.addCleanup(lambda: [sys.modules.pop(name) for name in ("moteus", "moteus_pi3hat")])
@@ -145,6 +156,22 @@ class MoteusSettings(unittest.TestCase):
         self.assertEqual(got, {"servo.pid_position.kp": 4.0, "servopos.position_min": None})      # nan: unset
         asyncio.run(self.bus.write_settings(2, {"servo.pid_position.kp": 250}))
         self.assertEqual(Console.said[-2:], [(2, "conf set servo.pid_position.kp 250.0"), (2, "conf write")])
+
+    def test_a_line_left_unread_by_another_program_is_not_taken_for_the_answer(self):
+        """Seen on the station: without clearing the console first, every answer was the one before."""
+        first = asyncio.run(self.bus.read_settings(1, ["servo.pid_position.kp"]))
+        again = asyncio.run(self.bus.read_settings(1, ["servo.pid_position.kp"]))
+        self.assertEqual((first, again), ({"servo.pid_position.kp": 4.0}, {"servo.pid_position.kp": 4.0}))
+
+    def test_an_answer_that_is_not_a_number_is_a_refusal(self):
+        arm = Arm(settings(), self.bus)                 # not started: only the settings path is used
+        with self.assertRaises(Refusal) as r:
+            asyncio.run(arm.tuning(0, ["servo.no_such_setting"]))
+        self.assertEqual((r.exception.code, r.exception.params["joint"]), ("bad_answer", "J1"))
+        self.assertIn("servo.no_such_setting", r.exception.params["said"])
+        with self.assertRaises(Refusal) as r:
+            asyncio.run(arm.tune(0, {"servo.no_such_setting": 1}))
+        self.assertEqual(r.exception.code, "bad_answer")
 
     def test_a_controller_that_does_not_answer_is_a_refusal_not_a_wait(self):
         Console.silent, self.module.CONF_S = True, 0.02

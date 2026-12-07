@@ -246,3 +246,17 @@ controller is written only while its own motor is off; a refused command changes
 Lost: starting the vendor's tview from the page (a Qt window on the Pi's screen, a second owner
 of the pi3hat); applying the settings by itself at start (a controller would change under an
 operator who did not ask). Still the vendor's tool: ids, motor calibration, the zero.
+
+## D28. The controller's console is cleared before it is asked (2026-12-07)
+
+On the station the first reading of settings through D27 took every answer for the answer to
+the question before it, and the process dropped the request on a line that was not a number.
+The cause: a controller keeps the console lines nobody read (a tool that was closed, a script
+that ended early), and `conf get` answers with a bare value that says nothing about its
+question. So before each reading and each writing the driver discards what is unread (the
+vendor's `flush_read`, as its own tool does at start), and an answer that is not a number, or
+an `ERR` to a write, is the refusal `bad_answer`: nothing is taken from that controller.
+Measured on the station with the command cycle running at 50 Hz on the same controllers:
+seven readings in a row the same, no answer of the cycle lost. The cost: a reading takes
+0.2 s longer per controller. Lost: matching answers to questions by reading the whole
+configuration (`conf enumerate`): hundreds of lines for nine values.

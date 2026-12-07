@@ -11,7 +11,7 @@ costs that long and nothing else (docs/DECISIONS.md, D24).
 """
 import asyncio
 
-from ..core.ports import AxisState, MODE_POSITION, MODE_STOPPED
+from ..core.ports import AxisState, Garbled, MODE_POSITION, MODE_STOPPED
 
 # An answer comes within 1 ms as a rule and within 4.5 ms at worst (measured on the station, 3000
 # exchanges). The wait is also spent whenever the process itself is late to look, so it is several
@@ -78,23 +78,37 @@ class MoteusBus:
     async def _say(self, cid, line, any_answer=False):
         """One line to the controller's console (the vendor's diagnostic channel) and its answer.
         A controller that does not answer in CONF_S raises asyncio.TimeoutError."""
-        if cid not in self._console:
-            self._console[cid] = self._moteus.Stream(self._ctrl[cid])
         answer = await asyncio.wait_for(
             self._console[cid].command(line.encode("latin1"), allow_any_response=any_answer), CONF_S)
         return answer.decode("latin1").strip()
 
+    async def _fresh(self, cid):
+        """Throw away what an earlier user of the console left unread in the controller: without
+        this every answer is the answer to the question before it (seen on the station, D28)."""
+        if cid not in self._console:
+            self._console[cid] = self._moteus.Stream(self._ctrl[cid])
+        await asyncio.wait_for(self._console[cid].flush_read(), CONF_S)
+
     async def read_settings(self, cid, names):
+        await self._fresh(cid)
         out = {}
         for name in names:
-            value = float(await self._say(cid, "conf get " + name, any_answer=True))
+            said = await self._say(cid, "conf get " + name, any_answer=True)
+            try:
+                value = float(said)
+            except ValueError:
+                raise Garbled("%s: %s" % (name, said))
             out[name] = None if value != value else value          # not-a-number: the setting is unset
         return out
 
     async def write_settings(self, cid, values):
-        for name, value in values.items():
-            await self._say(cid, "conf set %s %r" % (name, float(value)))
-        await self._say(cid, "conf write")
+        await self._fresh(cid)
+        try:
+            for name, value in values.items():
+                await self._say(cid, "conf set %s %r" % (name, float(value)))
+            await self._say(cid, "conf write")
+        except self._moteus.CommandError as e:
+            raise Garbled(str(e))
 
     async def close(self):
         pass

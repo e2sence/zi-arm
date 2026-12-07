@@ -15,7 +15,7 @@ CODES = (
     # not now, or only a simulated arm can do it
     "busy", "sim_only", "motor_on", "no_controller",
     # the hardware did not comply
-    "no_answer", "fault", "watchdog", "move_timeout", "not_at_rest",
+    "no_answer", "bad_answer", "fault", "watchdog", "move_timeout", "not_at_rest",
     # Zone Inspect: not set up, cannot be reached, or said no (its own reason is in the parameters)
     "inspection_off", "inspection_unreachable", "inspection_refused",
 )

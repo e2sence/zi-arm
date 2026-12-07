@@ -44,6 +44,10 @@ class Pushable(Protocol):
         ...
 
 
+class Garbled(Exception):
+    """A controller answered a question about its settings with something else than the answer."""
+
+
 @runtime_checkable
 class Tunable(Protocol):
     """A bus whose controllers keep settings of their own (gains, limits, current) by name."""

@@ -7,7 +7,7 @@ from ..domain.errors import Refusal
 from .cycle import Cycle
 from .joints import Joints
 from .motion import Motion
-from .ports import MODE_NAMES, Pushable, Tunable
+from .ports import Garbled, MODE_NAMES, Pushable, Tunable
 
 
 class Arm:
@@ -147,10 +147,15 @@ class Arm:
     async def tuning(self, index, names):
         """What the controller of joint `index` holds under these names."""
         j = self.controller_of(index)
+        return await self._asked(j, self.cycle.bus.read_settings(j["id"], names))
+
+    async def _asked(self, j, talk):
         try:
-            return await self.cycle.bus.read_settings(j["id"], names)
+            return await talk
         except asyncio.TimeoutError:
             raise Refusal("no_answer", joints=[j["name"]])
+        except Garbled as said:
+            raise Refusal("bad_answer", joint=j["name"], said=str(said))
 
     async def tune(self, index, values):
         """Write settings into the controller of joint `index`, to be kept. Only with its motor off:
@@ -158,10 +163,7 @@ class Arm:
         j = self.controller_of(index)
         if self.cycle.powered(j["id"]):
             raise Refusal("motor_on", joint=j["name"])
-        try:
-            await self.cycle.bus.write_settings(j["id"], values)
-        except asyncio.TimeoutError:
-            raise Refusal("no_answer", joints=[j["name"]])
+        await self._asked(j, self.cycle.bus.write_settings(j["id"], values))
 
     # ---- moves ------------------------------------------------------------------
     async def move(self, degrees, timeout=30.0):
