@@ -49,3 +49,39 @@ class Rest(unittest.TestCase):
         with self.assertRaises(Refusal) as refused:
             rest_on(Jittery, shake_deg=0.5)
         self.assertEqual(refused.exception.code, "not_at_rest")
+
+
+class Never(SimBus):
+    """A joint that never reports its move as complete: blocked, or sagging short of its target."""
+    async def exchange(self, commands, dt):
+        return {cid: s._replace(done=False) for cid, s in (await super().exchange(commands, dt)).items()}
+
+
+class Timeout(unittest.TestCase):
+    def run_out(self, prepare):
+        async def go():
+            cfg = settings()
+            arm = Arm(cfg, Never(config.sim_start(cfg)))
+            await arm.start()
+            try:
+                prepare(arm)
+                with self.assertRaises(Refusal) as refused:
+                    await arm.move([None, None, None, 10], timeout=0.2)
+                await asyncio.sleep(0.05)
+                return refused.exception.code, arm.targets(), arm.angles(), arm.snapshot()["joints"]
+            finally:
+                arm.cycle.targets = None
+                await arm.cycle.stop()
+        return asyncio.run(go())
+
+    def test_a_move_that_does_not_arrive_lets_go_but_the_lift_keeps_its_place(self):
+        code, targets, angles, joints = self.run_out(lambda arm: arm.grip())
+        self.assertEqual(code, "move_timeout")
+        self.assertEqual([t is None for t in targets], [True, True, True, False])
+        self.assertAlmostEqual(targets[3], angles[3], delta=0.05)       # held where it stood, not at the old target
+        self.assertEqual([j["mode"] for j in joints], ["off", "off", "off", "position"])
+
+    def test_a_lift_that_was_alone_in_holding_still_holds_after_the_timeout(self):
+        code, targets, _, _ = self.run_out(lambda arm: arm.limp())
+        self.assertEqual(code, "move_timeout")
+        self.assertEqual([t is None for t in targets], [True, True, True, False])

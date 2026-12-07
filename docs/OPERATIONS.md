@@ -130,6 +130,11 @@ and the page's "Controllers" tab shows both side by side, a difference marked:
   when its settings change under a running motor): release the motors first.
 - "Take from the controller" makes arm.json say what the controller holds now, after tuning with
   the vendor's tools.
+- The last row says where each controller lets its joint go, in the joint's degrees. A marked
+  cell means the page's range for that joint (`min`..`max`) reaches outside it: the joint will
+  stop there and a move will not end, and switching on beyond it is fault 39. It happens when a
+  joint's zero is declared from the page far from where its controller was zeroed. Zero the
+  controller itself at the joint's zero (docs/FIRST_RUN.md), or change its limits of travel.
 
 Tuning a joint: release the motors, type the gain, write, switch the motors on, try. A
 controller's zero (`motor_position.output.offset`), its id and motor calibration are not kept
@@ -180,7 +185,7 @@ station and replayed on a development machine by putting it into that machine's 
 | What the page shows | Meaning | Do |
 |---|---|---|
 | `fault`, `watchdog`, `no_answer` | a controller stopped; every motor is off | find the cause (power, cable, limit), then "Motors on" |
-| `move_timeout` | the arm did not arrive: blocked, or the torque limit is too low | free it; check `torque` |
+| `move_timeout` | the arm did not arrive: blocked, the torque limit is too low, or a joint settles short of its target; the motors are off, the lift keeps holding where it is | free it; check `torque`, the gains and `gravity_nm` |
 | `not_at_rest` | the arm keeps shaking after a move | raise `settle_s` or tune the controller gains |
 | `head_in_link` | the phone would run into link 2 there | raise the lens |
 | `inspection_unreachable` | Zone Inspect did not answer | check the network and `url` in inspect.json |

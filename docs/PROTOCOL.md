@@ -114,6 +114,9 @@ joint's `controller`: `{name: value}` by the controller's own names; the process
 names it knows (`zi_arm/app/tuning.py`, SETTINGS). None of these commands moves the arm. A
 controller entry is `{"name": "J1", "absent": false, "settings": [{"name", "want", "have"}]}`:
 `want` from arm.json or `null`, `have` from the controller or `null` when it is unset there.
+An installed joint's entry also has `"reach": {"from", "to", "min", "max", "inside"}`: the
+controller's limits of travel in the joint's degrees (`null` for a limit that is not set), the
+range the page uses, and whether that range lies inside the limits (D31).
 
 | op | fields | effect |
 |---|---|---|
@@ -214,7 +217,7 @@ Refusals (`error.code`, `fault.code`, `note.code` with kind `refused`):
 | `bad_answer` | `joint`, `said` | the controller answered a question about its settings with something else: `said` is the setting and the controller's words; nothing was taken from it |
 | `fault` | `joint fault` | a controller reports a fault |
 | `watchdog` | `joint` | a controller timed out |
-| `move_timeout` | `seconds` | the arm did not arrive |
+| `move_timeout` | `seconds` | the arm did not arrive; its motors are off, except a joint that carries weight, which holds where it is |
 | `not_at_rest` | `seconds` | the arm did not stop shaking |
 | `inspection_off` | | no inspection service is set up (no inspect.json) |
 | `inspection_unreachable` | `url` | Zone Inspect did not answer after retries |

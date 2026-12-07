@@ -29,14 +29,19 @@ def _keep(session, joint):
 
 
 async def _one(session, index):
-    """{"name", "absent", "settings": [{"name", "want", "have"}]}; want is None when arm.json has no value."""
+    """{"name", "absent", "settings": [{"name", "want", "have"}], "reach"}; want is None when arm.json has
+    no value. "reach" is where the controller lets the joint go, in the joint's degrees, beside the
+    range the page uses: a zero declared from the page moves the second and not the first (D31)."""
     arm = session.arm
     joint = arm.joints.cfg[index]
     if joint["id"] in arm.absent:
         return {"name": joint["name"], "absent": True, "settings": []}
     have, want = await arm.tuning(index, SETTINGS), _wanted(joint)
+    lo, hi, inside = arm.joints.reach(index, have["servopos.position_min"], have["servopos.position_max"])
     return {"name": joint["name"], "absent": False,
-            "settings": [{"name": n, "want": want.get(n), "have": have[n]} for n in SETTINGS]}
+            "settings": [{"name": n, "want": want.get(n), "have": have[n]} for n in SETTINGS],
+            "reach": {"from": lo if lo is None else round(lo, 1), "to": hi if hi is None else round(hi, 1),
+                      "min": joint["min"], "max": joint["max"], "inside": inside}}
 
 
 def _index(session, msg):

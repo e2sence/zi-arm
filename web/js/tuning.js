@@ -43,6 +43,12 @@ export function createTuning(app) {
       label.title = name;
       controllers.forEach((c, i) => tr.appendChild(cell(c, i, c.settings[k])));
     });
+    const reach = body.appendChild(el('tr'));
+    reach.appendChild(el('td', '', texts.REACH));
+    controllers.forEach((c) => {
+      const td = reach.appendChild(el('td', 'num', c.absent ? '—' : texts.reach(c.reach)));
+      td.classList.toggle('differs', !c.absent && !c.reach.inside);
+    });
     const actions = foot.appendChild(el('tr'));
     actions.appendChild(el('td'));
     controllers.forEach((c, i) => {

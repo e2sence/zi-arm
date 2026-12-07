@@ -107,6 +107,10 @@ Evening, after the owner's runs within -90..90 degrees (journals of 16:58..17:00
 - `deploy.sh` removes from the station's folder every file the repository does not have: the copy
   `arm.json.before-j3` was lost that way.
 
+Made after that, on `main`, not yet on the station (a deploy restarts the service, and the lift
+drops while it does): a move that does not arrive leaves the lift holding (D30); the Controllers
+tab shows where each controller lets its joint go, in the joint's degrees (D31).
+
 Next, in order:
 
 1. The rest of docs/FIRST_RUN.md when J3 and J4 are installed: ids, calibration before the

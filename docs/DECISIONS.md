@@ -277,3 +277,28 @@ What the picture is not: a measurement. The controller follows this profile only
 its gains let it; what the joint really did is in the motion journal.
 Lost: a speed in percent for a whole program (still waiting for the owner's decision);
 S-shaped ramps (the controller offers a speed and an acceleration limit, no jerk limit).
+
+## D30. A move that does not arrive lets go of the arm, but not of the lift (2026-12-07)
+
+On the first runs of J4 the lift stopped some degrees below every target (soft gains, no
+feedforward yet), each move ended in `move_timeout`, and the timeout switched every motor off:
+the lift fell onto its stop from wherever it was, each time. A timeout means "something is in
+the way or too weak", so the joints stop pushing; it does not mean the weight may drop. Now the
+joints marked `hold` that were powered keep holding where they are at that moment, exactly as
+"Release motors" leaves them; the others go off. A controller fault, a watchdog or a silent
+controller still switch everything off: there the process cannot trust what it commands.
+Lost: nothing known. Unproven on the station (docs/DEBT.md, 15).
+
+## D31. The controller's limits are shown in the joint's degrees (2026-12-07)
+
+A zero declared from the page changes `zero` in arm.json and nothing in the controller, whose
+limits of travel are counted from its own zero. On the station J1 was declared zero 88 degrees
+away from where its controller had been zeroed: the controller then let it go from -183 to +7
+degrees of the page, a move to +13 stopped at +7 and never ended, and switching on beyond +7 was
+fault 39. Nothing on the page said why. Now every reading of a controller's settings carries
+`reach`: its limits in the joint's degrees beside the range the page uses, and whether that
+range lies inside; the Controllers tab shows it as a row and marks a joint whose range does not.
+What it is not: a cure. Chosen against: moving the controller's limits when the page's zero
+moves (a write to the controller hidden inside setting up, and a range that ends up near half a
+turn from the controller's zero, where the count can jump by a turn after power-on). The cure
+is the operator's: zero the controller itself where the joint's zero is, or set its limits.

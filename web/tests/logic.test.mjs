@@ -164,3 +164,9 @@ test('paceLine says in words what the picture shows', () => {
   assert.match(texts.paceLine({ ramp: 0.25, peak: 30, time: 0.5 }), /до своей скорости ось не доходит/);
   assert.equal(texts.paceTime(1.433), '1,43 с');
 });
+
+test('texts: where the controller lets a joint go, with the page range when it asks for more', () => {
+  assert.equal(texts.reach({ from: -144, to: 108, min: -90, max: 90, inside: true }), 'от -144,0° до 108,0°');
+  assert.equal(texts.reach({ from: -183.1, to: 7, min: -90, max: 90, inside: false }), 'от -183,1° до 7,0° · на странице -90…90°');
+  assert.equal(texts.reach({ from: null, to: null, min: -30, max: 30, inside: true }), 'пределов нет');
+});

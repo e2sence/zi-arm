@@ -64,3 +64,9 @@ recorded hardware run.
     with two controllers and the page open: the longest command gap 44 ms (period 20 ms), cause
     not found. Harmless against a 500 ms watchdog, but it is why answers were counted lost (D24),
     and it is unexplained. To find: what the event loop is doing in those moments.
+15. **A timed-out move that leaves the lift holding (D30) has run on the simulated arm only.**
+    To see on the station: a lift move that cannot arrive must end with the lift standing where
+    it was and the other three joints free.
+16. **Nothing stops a joint's range on the page from lying outside its controller's limits.**
+    The Controllers tab shows it once the settings are read (D31); a zero declared from the page
+    can still make it so, and the first sign is a move that never ends or fault 39.

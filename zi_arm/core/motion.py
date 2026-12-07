@@ -64,7 +64,9 @@ class Motion:
                 if off <= self.tol:
                     return
             if time.monotonic() - t0 > timeout:
-                c.targets = None
+                # off, but a joint that carries weight stays where it is: it must not drop (D30)
+                held = {j["id"] for j in self.joints.holding() if c.powered(j["id"])}
+                c.targets = {i: c.state[i].position if i in held else None for i in self.joints.ids} if held else None
                 raise Refusal("move_timeout", seconds=timeout)
 
     async def rest(self, timeout=3.0):

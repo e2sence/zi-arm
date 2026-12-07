@@ -24,6 +24,14 @@ class Joints:
         """The controller position for a joint angle, within one turn of the zero."""
         return j.get("zero", 0.0) + j.get("sign", 1) * degrees / 360.0
 
+    def reach(self, index, low, high):
+        """The controller's limits of travel (turns, None for none) as the joint's degrees, not wrapped:
+        (from, to, whether the joint's own range lies inside them)."""
+        j = self.cfg[index]
+        ends = [None if t is None else j.get("sign", 1) * (t - j.get("zero", 0.0)) * 360.0 for t in (low, high)]
+        lo, hi = ends if j.get("sign", 1) > 0 else ends[::-1]
+        return lo, hi, (lo is None or lo <= j["min"]) and (hi is None or hi >= j["max"])
+
     def set_zero(self, index, turns, angle=0.0):
         """Make the controller position `turns` read as `angle` degrees on joint `index`."""
         j = self.cfg[index]
