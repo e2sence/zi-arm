@@ -71,6 +71,11 @@ The station also has the vendor's tview in `~/moteus-gui` (not part of this proj
 sheet of commands on its desktop. Gains and limits in the controllers were set by hand and by
 one-off scripts; they are recorded nowhere but in the controllers (docs/DEBT.md, 11).
 
+Later the same day: J3 (id 3) installed, calibrated and zeroed, on port JC5 with J1 and J2,
+within -45..45 degrees, its gains still the factory ones (kp 4: soft); only J4 is `absent`.
+The settings of all three controllers are in the station's arm.json, taken from the controllers
+(D27); reading them on the station found D28. J3 has not been powered or moved yet.
+
 Next, in order:
 
 1. The rest of docs/FIRST_RUN.md when J3 and J4 are installed: ids, calibration before the
