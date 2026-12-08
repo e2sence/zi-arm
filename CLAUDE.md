@@ -117,6 +117,19 @@ reading and saving recordings left the longest gap where it was (25..28 ms); to 
 the owner's moves. Before that deploy the old version had reached 90 ms again. Right after the D32 deploy the station showed a longest gap of 28 ms and
 2 answers lost in 26 000 over nine minutes of moves (before: 91 ms, about 36 in 60 000).
 
+2026-12-08, the arm "like jelly" in motion. The journals show stiffness equal to the kp set (J1 0.83,
+J2 0.29 N*m per degree), so kp does reach the motors. Found instead: J1 at its torque ceiling (1.0 N*m
+at 10 A) through a move at 200 deg/s^2, then 3.9 degrees past the target and swinging at about 1.3 Hz;
+from that move the inertia on J1 is about 0.3 kg*m^2, for which kd 5 is a tenth of what kp 300 needs.
+Set at the owner's word, written into the controllers: J1 and J2 accelerate at 60 deg/s^2; J1 kd 40;
+the integral term is on, sized to the load seen at rest and slow (kp/ki about 1 s): ki 300, 100, 20
+and ilimit 0.3, 0.3, 0.15 N*m for J1..J3. J4's ki 20 and ilimit 0.15 are in arm.json and not yet in its
+controller (it holds; the write needs its motor off). Not yet driven with any of this. The integral is
+as in the vendor's fw/pid.h: it adds error * ki * dt every cycle, also during a move, and is cut at
+ilimit. Not curable by settings: direct drive (2 N at the end of the arm turns J1 by a degree) and
+the links' own sag, which the journal cannot see. Copies of arm.json on the station before these:
+`~/arm.json.before-damping`, `~/arm.json.before-integral`.
+
 Next, in order:
 
 1. The rest of docs/FIRST_RUN.md when J3 and J4 are installed: ids, calibration before the
