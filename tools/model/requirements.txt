@@ -1,0 +1,7 @@
+# For tools/model only, on a development machine. The station and the tests need none of these.
+# The versions the model in web/meshes.json was last built and checked with.
+cadquery==2.8.0
+numpy==2.5.3
+trimesh==5.2.2
+fast_simplification==0.2.0
+python-fcl==0.7.0.11

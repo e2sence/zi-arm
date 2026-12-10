@@ -43,6 +43,7 @@ vendor driver as well.
     zi_arm/adapters   files and HTTP
     web/              the operator's page (ES modules, no build step) and the arm's model
     station/          what is installed on the Pi: the systemd unit and its installer
+    tools/model/      makes the arm's model and the self-collision numbers from the CAD assembly (development machine only)
     tests/            unit, contract, scenario, protocol and architecture tests
 
 ## Licence

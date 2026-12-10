@@ -1,0 +1,106 @@
+{
+ "about": "What tools/model/build.py needs to know besides the assembly file. See tools/model/README.md.",
+ "meta": {
+  "L1": 220.0,
+  "L2": 220.0,
+  "Z_POST": 131.5,
+  "ZA": 85.0,
+  "SP": 60.0,
+  "LP": 150.0,
+  "limit": 30.0,
+  "lens_ahead0": 58.0,
+  "lens_below": 31.1,
+  "field": {
+   "x0": 280.0,
+   "size": 300.0
+  },
+  "h_min": 110.0,
+  "h_max": 260.0,
+  "model": "arm_assembly_6"
+ },
+ "home": [
+  58.8929,
+  -117.7857,
+  58.8929,
+  15.3075
+ ],
+ "tessellation": {
+  "printed": [
+   0.6,
+   0.6
+  ],
+  "bought": [
+   1.5,
+   0.9
+  ]
+ },
+ "slim": {
+  "over_triangles": 1200,
+  "keep": 0.25,
+  "keep_boards": 0.12
+ },
+ "step": {
+  "motors": {
+   "motor-X83008S.stp": "j3_motor",
+   "motor-X83008S.stp (1)": "j4_motor"
+  },
+  "motor_bodies": [
+   "base",
+   "outrunner",
+   "shaft"
+  ],
+  "unnamed_solids": [
+   "foot",
+   "j3_magnet",
+   "j4_magnet",
+   "j1_ring"
+  ],
+  "not_in_file": [
+   "j4_phone"
+  ]
+ },
+ "parts": {
+  "post_pin": {"group": "g3", "color": "#3d5a9c", "printed": true, "label": "Палец стойки"},
+  "post_flat": {"group": "g3", "color": "#cfd5da", "printed": true, "label": "Стойка подъёма"},
+  "link2_flat": {"group": "g2", "color": "#cfd5da", "printed": true, "label": "Звено 2"},
+  "link1_flat": {"group": "g1", "color": "#cfd5da", "printed": true, "label": "Звено 1"},
+  "j1_seat": {"group": "base", "color": "#c9ced3", "printed": true, "label": "Основание J1"},
+  "j1_board": {"group": "base", "color": "#2f7d5b", "printed": false, "label": "Плата moteus x1"},
+  "j1_magnet": {"group": "base", "color": "#d9b01e", "printed": false, "label": "Держатель магнита"},
+  "j1_motor": {"group": "base", "color": "#6b737b", "printed": false, "label": "Статор MAD 1005"},
+  "j1_rotor": {"group": "g1", "color": "#3a434b", "printed": false, "label": "Ротор MAD 1005"},
+  "j1_bridge": {"group": "base", "color": "#9aa1a8", "printed": true, "label": "Мост с подшипником"},
+  "j1_bearing": {"group": "base", "color": "#8d949b", "printed": false, "label": "Подшипник 7008"},
+  "j1_hub": {"group": "g1", "color": "#d9571e", "printed": true, "label": "Ступица"},
+  "j2_board": {"group": "g1", "color": "#2f7d5b", "printed": false, "label": "Плата moteus x1"},
+  "j2_magnet": {"group": "g1", "color": "#d9b01e", "printed": false, "label": "Держатель магнита"},
+  "j2_motor": {"group": "g1", "color": "#6b737b", "printed": false, "label": "Статор MAD 1005"},
+  "j2_rotor": {"group": "g2", "color": "#3a434b", "printed": false, "label": "Ротор MAD 1005"},
+  "j3_board": {"group": "g2", "color": "#2f7d5b", "printed": false, "label": "Плата moteus x1"},
+  "clip_l1_0": {"group": "g1", "color": "#e0a020", "printed": true, "label": "Клипса проводов"},
+  "clip_l1_1": {"group": "g1", "color": "#e0a020", "printed": true, "label": "Клипса проводов"},
+  "j4_clip_post": {"group": "g3", "color": "#e0a020", "printed": true, "label": "Клипса проводов"},
+  "j4_board": {"group": "g3", "color": "#2f7d5b", "printed": false, "label": "Плата moteus x1"},
+  "j4_cap_follow_post": {"group": "g3", "color": "#e0a020", "printed": true, "label": "Шайба пальца M6"},
+  "j4_bolt_follow_post": {"group": "g3", "color": "#8d949b", "printed": false, "label": "Винт M6×50 потай"},
+  "j4_bar_drive": {"group": "drive", "color": "#d9571e", "printed": true, "label": "Ведущая тяга"},
+  "j4_brg_drive_head": {"group": "drive", "color": "#8d949b", "printed": false, "label": "Подшипники 6802"},
+  "j4_bar_follow": {"group": "follow", "color": "#9aa1a8", "printed": true, "label": "Ведомая тяга"},
+  "j4_brg_follow_post": {"group": "follow", "color": "#8d949b", "printed": false, "label": "Подшипники 6802"},
+  "j4_brg_follow_head": {"group": "follow", "color": "#8d949b", "printed": false, "label": "Подшипники 6802"},
+  "j4_head_bracket": {"group": "head", "color": "#c9ced3", "printed": true, "label": "Кронштейн головки"},
+  "j4_phone_sled": {"group": "head", "color": "#9aa1a8", "printed": true, "label": "Салазки"},
+  "j4_stop_pin": {"group": "head", "color": "#2b3136", "printed": false, "label": "Упор: винт M4×25"},
+  "j4_cap_head_low": {"group": "head", "color": "#e0a020", "printed": true, "label": "Шайба пальца M4"},
+  "j4_cap_head_up": {"group": "head", "color": "#e0a020", "printed": true, "label": "Шайба пальца M4"},
+  "j4_bolt_head_low": {"group": "head", "color": "#8d949b", "printed": false, "label": "Винт M4×30 потай"},
+  "j4_bolt_head_up": {"group": "head", "color": "#8d949b", "printed": false, "label": "Винт M4×30 потай"},
+  "foot": {"group": "base", "color": "#8f989f", "printed": true, "label": "Подошва основания"},
+  "j3_magnet": {"group": "g2", "color": "#b06e03", "printed": false, "label": "Магнит J3"},
+  "j4_magnet": {"group": "g3", "color": "#b06e03", "printed": false, "label": "Магнит J4"},
+  "j1_ring": {"group": "base", "color": "#8f989f", "printed": true, "label": "Кольцо подшипника J1"},
+  "j3_motor": {"group": "g2", "color": "#30363c", "printed": false, "label": "Мотор J3, 8308"},
+  "j4_motor": {"group": "g3", "color": "#30363c", "printed": false, "label": "Мотор J4, 8308"},
+  "j4_phone": {"group": "head", "color": "#1d2226", "printed": false, "label": "iPhone 14 Pro Max"}
+ }
+}

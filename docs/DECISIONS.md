@@ -39,7 +39,8 @@ eight lift angles and every elbow angle; 169 field points at seven heights). Col
 only below -26 degrees of lift, at head turns of 122 and more or -153 and less; the result does
 not depend on the elbow. Margin: 1 degree of lift, 2 degrees of head turn.
 Lost: collision checking of meshes at run time (heavy, and a dependency).
-Reopen when: the sled, head bracket, phone or link 2 change shape.
+Reopen when: the sled, head bracket, phone or link 2 change shape. The study is
+`tools/model/clash.py` and can be run again on a new assembly file (D34).
 
 ## D6. Programs store poses, named after the recipe (2026-12-05)
 
@@ -340,3 +341,22 @@ After the change both measure 22 ms, the same as idle. Not yet measured on the s
 kilobytes written and synced when a setting or a program changes (DEBT, 14).
 Lost: the command `journal_load`; a recording can no longer be checked by the process before
 it is sent, so a damaged file is the page's to refuse.
+
+## D34. The model and the collision study are made by tools in the repository (2026-12-10)
+
+`tools/model/build.py` makes `web/meshes.json` from the STEP file of the assembly;
+`tools/model/clash.py` repeats the self-collision study behind D5 and puts every pose to the
+arm's own rule. Until now both had been done with one-off scripts that existed nowhere but in
+the session that wrote them: a new assembly file could not have been applied by anyone else.
+These tools use third-party libraries (a CAD kernel to read STEP, a mesh simplifier, a
+collision library; `tools/model/requirements.txt`). That is an exception to the rule of the
+standard library only, and it is kept narrow: `tools/` is not part of the program, nothing in
+`zi_arm/` or on the station imports it, and the ordinary tests run without those libraries.
+The rebuilt model is compared with the one in the repository only when the assembly file and
+the libraries are at hand (`tests/test_model_tool.py`).
+The assembly file itself stays outside the repository: 16 MB, and it contains the motor
+manufacturers' detailed models (D10).
+Checked on 2026-12-10: building from `arm_assembly_6.step` gives the model in the repository
+(42 bodies, the same triangle count within two, boxes within 0.23 mm), and the study gives
+the numbers of D5 again.
+Lost: writing a STEP reader ourselves; keeping the model as a file nobody can remake.

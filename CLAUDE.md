@@ -14,6 +14,7 @@ Set by the owner (referred to as "dyy" in documents) on 2026-12-05. They are not
 4. The layered architecture is followed strictly. Checked by tests.
 5. No workarounds.
 6. No third-party libraries unless unavoidable; each one justified in writing. Checked by tests.
+   The one exception is `tools/model` (the model from the CAD assembly; D34).
 7. At any stage the project can be handed to an outside maintainer: nothing lives only in
    someone's head or chat.
 8. Tests, and more tests. Code without a test is not done.

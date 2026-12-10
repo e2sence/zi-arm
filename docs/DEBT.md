@@ -27,8 +27,9 @@ recorded hardware run.
 4. **The lift is not held without power.** By design the mechanical stop carries it; not yet
    verified on the built arm.
 5. **Collision numbers are from ideal CAD geometry.** At the field's near corner (280, -150)
-   the clearance at a lens height of 120 mm is 2 mm, before any sag of printed links. To verify
-   on the built arm.
+   the clearance at a lens height of 121 mm is 2.8 mm (`tools/model/clash.py`, 2026-12-10),
+   before any sag of printed links. To verify on the built arm. The assembly file the model
+   and these numbers come from is kept by the owner, not in the repository (D34).
 6. **The journal records what the process sees, 20 times a second.** It does not record
    controller-side data between samples (current, voltage, temperature, the controller's own
    fault history). If a first-power-on fault needs those, the moteus tools remain the way.

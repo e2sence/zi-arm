@@ -35,6 +35,10 @@ which store and which server are in use, and the only one allowed to import ever
 `zi_arm/preflight.py` (the `--check` mode) belongs to it and has the same freedom.
 `zi_arm/config.py` reads and checks the settings file and imports no layer.
 
+`tools/` is not part of the program. `tools/model` makes `web/meshes.json` and the `travel`
+numbers from the CAD assembly on a development machine, and is the one place where third-party
+libraries are allowed (docs/DECISIONS.md, D34). Nothing in `zi_arm/` may import it.
+
 `domain` does no I/O and reads no clock, so its tests need nothing but the functions.
 
 ## Ports
