@@ -142,6 +142,11 @@ The same day: the controllers of J1 and J3 were zeroed where the owner had decla
 tool, service stopped; `zero` of both is 0 in the station's arm.json; copy before: `~/arm.json.before-rezero`).
 At his word joint set-up now zeroes the controller with the joint (D35): on `main`, not on the station.
 
+Also on `main` and not on the station: joint set-up shows the zero pose and each joint's range (D36).
+The station was not reachable from the development machine that evening, so D35 and D36 wait for a
+deploy. Asked of the owner and not answered: uneven ranges for covering the field (page J1 and J3
+-10..135, J2 -165..5 degrees; controllers 5 degrees wider), and whether the elbow folds to 161 degrees.
+
 Next, in order:
 
 1. The rest of docs/FIRST_RUN.md when J3 and J4 are installed: ids, calibration before the

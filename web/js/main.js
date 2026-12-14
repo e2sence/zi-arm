@@ -78,7 +78,7 @@ async function start() {
     // the scene shows the live arm, or a moment of a recording being replayed
     const st = S.replay ? replayFrame(S.replay.recording, S.replay.index) : S.st;
     if (!st || !overlay) return;
-    const ghost = ghostPose(S.replay ? null : S.edit, st), shown = [$('v-ref').checked, $('v-hw').checked];
+    const ghost = ghostPose(S.replay ? null : S.edit, st, 1.0, S.settingUp && !S.replay), shown = [$('v-ref').checked, $('v-hw').checked];
     const key = sceneKey(st, ghost, shown);
     if (key === lastKey) return;                       // the state arrives 20 times a second; redraw only on change
     lastKey = key;
@@ -100,6 +100,7 @@ async function start() {
       S.sim = hello.sim;
       S.inspection = hello.inspection;
       manual.limits(hello);
+      setup.limits(hello);
       controllers.limits(hello);
       overlay = createOverlay(scene, hello.field, ['dim-x', 'dim-y', 'dim-z'].map($));
       break;

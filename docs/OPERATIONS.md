@@ -108,6 +108,9 @@ where each joint's zero is and which way it counts. On the page: "Joint set-up" 
 3. Put the arm in the reference pose: links 1 and 2 in one straight line along the table's X
    axis, the phone's long side across it, the lift bars level (check them with a spirit level).
    The motors must be off, the lift's too: prop the lift level, it rests on its stop otherwise.
+   While the panel is open the page shows this pose: a picture from above, with the sector each
+   joint may travel from its zero (a range need not be even about the zero: `min` and `max` in
+   arm.json), and the translucent arm of the model standing in it.
 4. Press "Take this pose as the zeros of all joints", or "0° here" for one joint at a time.
 
 Each controller is told to count from its joint's zero and keeps that, so its limits of travel

@@ -1,6 +1,7 @@
 // "Joint set-up": declare the pose the arm stands in as the joints' zeros, and reverse a joint
 // that counts the wrong way. Done once after assembly; docs/OPERATIONS.md has the procedure.
 import { $, btn, el } from './dom.js';
+import { zeroSketch } from './logic.js';
 import * as texts from './texts.js';
 
 export function createSetup(app) {
@@ -19,14 +20,36 @@ export function createSetup(app) {
     const row = el('div', 'srow'), out = el('output');
     const zero = btn('0° здесь', `Ось J${i + 1} сейчас стоит в нуле`, () => send({ op: 'zero', at: only(i) }));
     const flip = btn('↔', `Ось J${i + 1} считает в обратную сторону: развернуть`, () => send({ op: 'flip', joint: i }));
-    row.append(el('b', '', 'J' + (i + 1)), out, zero, flip);
+    const range = el('small');
+    row.append(el('b', '', 'J' + (i + 1)), out, range, zero, flip);
     $('setup-rows').appendChild(row);
-    rows.push({ out, zero, flip });
+    rows.push({ out, zero, flip, range });
   });
   const all = $('setup-all');
   all.addEventListener('click', () => send({ op: 'zero', at: [0, 0, 0, 0] }));
 
+  $('setup').addEventListener('toggle', () => { S.settingUp = $('setup').open; app.render(); });
+
   return {
+    // The picture of the zero pose with each joint's range, from what the process says at start.
+    limits(hello) {
+      const k = zeroSketch(hello.geometry, hello.field, hello.joints), svg = $('setup-sketch');
+      const [field, line, phone] = svg.children, NS = svg.namespaceURI;
+      svg.setAttribute('viewBox', k.box.join(' '));
+      ['x', 'y', 'width', 'height'].forEach((a, i) => field.setAttribute(a, k.field[i]));
+      line.setAttribute('points', k.line);
+      phone.setAttribute('x', k.lens - 39);
+      k.sectors.forEach((d, i) => {
+        const path = document.createElementNS(NS, 'path'), name = document.createElementNS(NS, 'text');
+        path.setAttribute('d', d);
+        name.textContent = 'J' + (i + 1);
+        name.setAttribute('x', d.split(' ')[1] - 14);
+        name.setAttribute('y', 46);
+        svg.insertBefore(path, line);
+        svg.append(name);
+      });
+      rows.forEach((r, i) => { r.range.textContent = texts.travel(hello.joints[i]); });
+    },
     render() {
       const st = S.st, usable = S.live && !!st && !st.busy;
       rows.forEach((r, i) => {

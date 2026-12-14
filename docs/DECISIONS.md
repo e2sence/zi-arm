@@ -388,3 +388,14 @@ Lost: declaring a zero with the motors holding. The lift cannot be brought level
 motor for set-up any more: it is propped level, motor off (docs/DEBT.md, 16).
 Not seen on the station yet: the command itself. The same three lines were sent there by the
 vendor's tool on 2026-12-14 for J1 and J3, and the limits then lay about the new zeros.
+
+## D36. Joint set-up shows the zero pose and each joint's range from it (2026-12-14)
+
+The zero of a joint is the reference pose (links in one line along X), because the kinematics
+counts from it; the travel a joint needs is not even about that zero (to cover the 300 mm field
+with the station's geometry: J1 and J3 from -4 to +132 degrees, J2 from -161 to -35). The owner
+asked that set-up show how to stand the arm and what will count as zero. So the set-up panel
+draws the pose from above with each turning joint's sector `min`..`max`, names the range beside
+each joint, and while it is open the model's translucent arm stands in the zero pose instead of
+the commanded one. Looked at in a browser on the simulated arm, with even and uneven ranges.
+Lost: nothing; the zero stays where the kinematics has it rather than in the middle of the travel.

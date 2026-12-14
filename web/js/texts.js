@@ -154,3 +154,6 @@ export const mm = (v) => (Math.abs(v) < 0.5 ? 0 : Math.round(v)) + ' мм';
 // Seconds before the end of a recording; never "-0,0".
 export const seconds = (t) => (Math.abs(t) < 0.05 ? 0 : t).toFixed(1).replace('.', ',') + ' с';
 export const degrees = (v) => v.toFixed(1).replace('.', ',') + '°';
+// A joint's range beside its zero in joint set-up: "ход −10…+135°".
+const signed = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
+export const travel = (j) => `ход ${signed(j.min)}…${signed(j.max)}°`;

@@ -18,9 +18,11 @@ export function statusKey(live, st, mismatch = false) {
 }
 
 // Joint angles the ghost arm shows: the pose being dragged, else the commanded pose,
-// and only when it differs visibly from where the arm is.
-export function ghostPose(edit, st, tolerance = 1.0) {
+// and only when it differs visibly from where the arm is. While the joints are being set up it
+// shows the zero pose instead, so the operator sees how the arm must stand.
+export function ghostPose(edit, st, tolerance = 1.0, settingUp = false) {
   if (!st) return null;
+  if (settingUp) return st.q.map(() => 0);             // joint set-up: the pose that is declared as the zeros
   const want = edit || (isLimp(st.target) ? null : st.target);
   if (!want) return null;
   return want.some((v, i) => Math.abs(wrap(v - st.q[i])) > tolerance) ? want : null;
@@ -115,4 +117,24 @@ export function sceneKey(st, ghost, shown) {
   // to a tenth of a degree: a standing joint's reading flickers by hundredths, which no one can see
   return st.q.map((v) => v.toFixed(1)).join() + '|' + (ghost ? ghost.map((v) => v.toFixed(1)).join() : '')
     + '|' + shown.join();
+}
+
+// The zero pose seen from above, for joint set-up, in millimetres with X to the right and Y up
+// the page (SVG's y is turned over): the links in one line along X, and for each turning joint
+// the sector it may travel, counted from that line; a range need not be even about its zero.
+export function zeroSketch(g, field, joints, r = 95) {
+  const ahead = g.lift_bar + g.lens_ahead, axes = [0, g.L1, g.L1 + g.L2], lens = axes[2] + ahead;
+  const at = (cx, deg) => [cx + r * Math.cos(deg * Math.PI / 180), -r * Math.sin(deg * Math.PI / 180)]
+    .map((v) => +v.toFixed(1)).join(' ');
+  const half = Math.max(field.size / 2, r) + 25;
+  return {
+    box: [-r - 25, -half, lens + r + 90, 2 * half],     // the phone reaches 39 mm past the lens
+    line: axes.concat(lens).map((x) => x + ',0').join(' '),
+    lens,
+    field: [field.x0, -field.size / 2, field.size, field.size],
+    sectors: axes.map((cx, i) => {
+      const { min, max } = joints[i];                  // positive is counter-clockwise seen from above
+      return `M ${cx} 0 L ${at(cx, min)} A ${r} ${r} 0 ${max - min > 180 ? 1 : 0} 0 ${at(cx, max)} Z`;
+    }),
+  };
 }
