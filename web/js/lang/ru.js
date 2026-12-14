@@ -30,6 +30,11 @@ const REFUSALS = {
   inspection_unreachable: () => 'Zone Inspect не отвечает',
   inspection_refused: (p) => 'Zone Inspect: ' + (INSPECT[p.reason] || p.text || p.reason),
   no_picture: () => 'Этой картинки уже нет: снимите кадр заново',
+  no_marks: (p) => `В программе «${p.name}» нет меток: отметьте зоны кнопкой «Метка»`,
+  not_at_point: (p) => `Объектив не в точке шага ${p.step}: сначала приведите руку в точку перед этим кадром`,
+  mark_not_found: (p) => `Метка, зона ${p.zone}: зона в кадре не найдена`,
+  mark_not_reached: (p) => `Метка, зона ${p.zone}: не удалось навестись, остаётся ${p.off} мм`,
+  fit_unsound: (p) => `Привязка не принята: сдвиг ${p.shift} мм, поворот ${p.turn}° — это больше допустимого`,
   link_down: () => 'Нет связи с процессом управления',
 };
 
@@ -62,6 +67,8 @@ const NOTES = {
   board_started: (p) => `Плата ${p.serial}` + (p.previous ? `, проверялась раньше: ${p.previous}` : ''),
   zone_checked: (p) => `Зона ${p.zone}: ${ZONES[p.status] || p.status}`,
   board_done: (p) => `Плата ${p.serial}: ${VERDICTS[p.verdict] || p.verdict}`,
+  mark_found: (p) => `Метка, зона ${p.zone}: найдена в ${p.off} мм от записанной точки`,
+  fitted: (p) => `Программа «${p.name}» привязана по меткам (${p.marks}): сдвиг ${p.shift} мм, поворот ${p.turn}°`,
 };
 
 const STATUS = {

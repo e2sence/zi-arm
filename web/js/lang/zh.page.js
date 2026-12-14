@@ -114,5 +114,7 @@ export default {
   'logbar.aria-label': '事件日志',
   'btn-frame': '画面',
   'btn-frame.title': '手机现在看到的画面：不检测，不保存',
+  'btn-fix': '定位',
+  'btn-fix.title': '查找标记并把程序对准电路板：机械臂将依次移到各标记',
   'lang.aria-label': '语言',
 };

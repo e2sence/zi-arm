@@ -98,3 +98,12 @@ recorded hardware run.
     by a button. `fit` is shown in words only; nothing moves the arm by it.
 19. **The Chinese and English words of the page are unchecked.** Written by the assistant (D40);
     no native speaker and no one who works with robots in those languages has read them.
+20. **Fitting a program by marks (D42) is unproven on the station.** It rests on three things
+    nobody has measured: how steady the service's `fit.offset` is from try to try, whether it is
+    linear in the lens's move over a few millimetres, and how well the arm repeats a point (direct
+    drive, printed links). To do first on the station, before trusting a fit: ten tries of one
+    zone standing still; a move of 5 mm along X and along Y against what the picture says; leaving
+    and coming back. If the arm repeats worse than 1 mm the fit cannot give the owner's 1 mm, and
+    no setting here will. Also open: a try takes seconds, a fit takes four or more per mark; the
+    lens's height is not corrected; the frame's own turn is not corrected; the simulated station's
+    board never moves, so on it a fit always finds a shift of zero.

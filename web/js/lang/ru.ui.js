@@ -105,7 +105,7 @@ export const SETUP = { saved: 'Записано в arm.json.', here: '0° зде
 export const zeroTitle = (n) => `Ось J${n} сейчас стоит в нуле`;
 export const flipTitle = (n) => `Ось J${n} считает в обратную сторону: развернуть`;
 export const VIEWS = ['Спереди', 'Сзади', 'Справа', 'Слева', 'Сверху', 'Снизу'];
-export const STEP = { try: 'Примерить', tryTitle: 'Снять кадр и сравнить с этой зоной рецепта: в плату ничего не пишется', label: 'Метка точки', labelHint: 'метка', zone: 'Зона', pause: 'Пауза, секунд', seconds: ', с', here: 'Сюда',
+export const STEP = { mark: 'Метка', markTitle: 'Сделать эту зону меткой привязки: объектив должен стоять в точке перед этим кадром; запоминается, как зона лежит в кадре. Ещё раз — снять метку', try: 'Примерить', tryTitle: 'Снять кадр и сравнить с этой зоной рецепта: в плату ничего не пишется', label: 'Метка точки', labelHint: 'метка', zone: 'Зона', pause: 'Пауза, секунд', seconds: ', с', here: 'Сюда',
   hereTitle: 'Записать в шаг текущее положение объектива', run: 'Выполнить только этот шаг', up: 'Выше', down: 'Ниже',
   remove: 'Удалить шаг', select: 'Выбрать шаг' };
 export const CONF = { setting: 'Настройка', apply: 'Записать', take: 'Взять', columns: 'arm.json · контроллер',
@@ -120,3 +120,7 @@ const aside = (v, plus, minus) => (Math.abs(v) < 0.005 ? null : `${v > 0 ? plus 
 export const fitLine = (f) => (!f ? 'Положение зоны в кадре неизвестно.' : !f.aligned ? 'Плата в кадре не найдена.'
   : `Зона в кадре на ${round(f.coverage * 100)} % · центр зоны ${[aside(f.offset[0], 'правее', 'левее'), aside(f.offset[1], 'ниже', 'выше')].filter(Boolean).join(', ') || 'в центре кадра'}`
     + ` · повёрнута на ${comma(f.rotation_deg, 1)}°` + (f.view_deviation_deg == null ? '' : ` · ракурс отличается на ${comma(f.view_deviation_deg, 1)}°`));
+// The program fitted to the board by its marks (app/register.py).
+export const FIX = { reset: 'Сбросить', resetTitle: 'Забыть привязку: рука поедет по точкам, как они записаны' };
+export const fixLine = (fix, marks) => (fix ? `привязана ${fix.when} · меток ${fix.marks} · сдвиг ${comma(fix.shift, 1)} мм · поворот ${comma(fix.turn, 2)}°`
+  : `меток ${marks} · не привязана: привязка пройдёт перед первой проверкой платы`);

@@ -51,7 +51,9 @@ table.steps { width: 100%; border-collapse: collapse; font-size: 13px; }
 .steps tr.run td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .steps tr.done td.n button { color: var(--accent); border-color: var(--accent); }
 .steps td.res { width: 150px; font-weight: 500; white-space: nowrap; }
-.steps td.res.bad, .bar .board.bad { color: var(--accent); }
+.steps td.res.bad, .bar .board.bad, .bar .meta.bad { color: var(--accent); }
+.steps button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+.bar .meta button { padding: 3px 7px; }
 .bar .board { font-weight: 600; white-space: nowrap; }
 .bar .board a { color: inherit; }
 .pair { display: flex; gap: 14px; align-items: center; padding: 8px 12px; border-top: 1px solid var(--line); font-size: 13px; }

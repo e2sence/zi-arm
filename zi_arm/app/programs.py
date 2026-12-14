@@ -1,8 +1,9 @@
 """Programs: for a recipe, the list of steps the arm does for one board.
 
 The name of a program is the name of the Zone Inspect recipe it serves. Stored document:
-    {"<name>": {"note": "...", "updated": "2026-12-05 09:40", "steps": [step, ...]}}
-Steps are described in zi_arm/domain/steps.py.
+    {"<name>": {"note": "...", "updated": "2026-12-05 09:40", "steps": [step, ...], "fix": {...}}}
+Steps are described in zi_arm/domain/steps.py. "fix" is the program fitted to where the board is
+(app/register.py); it holds for the marks it was found by ("of") and goes when they change.
 """
 import copy
 import time
@@ -17,11 +18,37 @@ class Programs:
     def __init__(self, store):
         self._store = store
         self.data = store.load()
+        self.version = 0                                # counts the changes: whoever shows the programs watches it
 
     def _save(self, touched=None):
         if touched in self.data:
             self.data[touched]["updated"] = time.strftime("%Y-%m-%d %H:%M")
+        for program in self.data.values():              # a fit is of its marks: other marks, no fit
+            if "fix" in program and program["fix"]["of"] != self._marks(program["steps"]):
+                del program["fix"]
         self._store.save(self.data)
+        self.version += 1
+
+    @staticmethod
+    def _marks(steps):
+        return [[m["zone"], m["seen"], m["at"]] for m in step_model.marks(steps)]
+
+    def fix(self, name):
+        """The program's fit to the board, or None."""
+        self.steps(name)
+        return self.data[name].get("fix")
+
+    def fixed(self, name, fit):
+        self.data[name]["fix"] = dict(fit, of=self._marks(self.steps(name)), when=time.strftime("%Y-%m-%d %H:%M"))
+        self._save()
+
+    def unfix(self, name=None):
+        """Forget the fit of one program, or of all: the arm or the fixture is not where it was."""
+        if name is not None:
+            self.steps(name)
+        for key in list(self.data) if name is None else [name]:
+            self.data[key].pop("fix", None)
+        self._save()
 
     def steps(self, name):
         if name not in self.data:

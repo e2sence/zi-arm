@@ -1,5 +1,5 @@
 // The program: choose and run it (Work tab); create, copy, delete, add and change steps (Program tab).
-import { $, el, remember } from './dom.js';
+import { $, btn, el, remember } from './dom.js';
 import { nextZone, programNames } from './logic.js';
 import { markSteps, renderSteps } from './steps.js';
 import { texts } from './texts.js';
@@ -18,6 +18,7 @@ export function createPrograms(app) {
   const steps = {
     select: (i) => { P.selected = P.selected === i ? -1 : i; mark(); },
     set: (i, patch) => send('step_set', { i, step: { ...current().steps[i], ...patch } }),
+    mark: (i, on) => send('mark_set', { i, on }),
     try: (i) => { P.selected = i; mark(); app.look.tryZone(P.name, +current().steps[i].zone); },
     run: (i) => { P.selected = i; send('prog_run', { from: i, single: true }); },
     move: (i, to) => { if (to >= 0 && to < current().steps.length) { send('step_move', { i, to }); if (P.selected === i) P.selected = to; } },
@@ -29,12 +30,24 @@ export function createPrograms(app) {
     const board = S.st && S.st.board && S.st.board.recipe === P.name ? S.st.board : null;
     markSteps(stepsEl, P.selected, run, board);
     showBoard(board);
+    showFix(current());
     const usable = !!current() && S.live;
     ['add-move', 'add-shot', 'add-wait', 'add-park', 'btn-run', 'btn-step', 'btn-from', 'btn-pdel', 'btn-pcopy']
       .forEach((id) => { $(id).disabled = !usable; });
     $('btn-inspect').disabled = !usable || S.inspection === 'off';
     ['btn-cam', 'btn-frame'].forEach((id) => { $(id).disabled = !S.live || S.inspection === 'off'; });
     $('btn-pnew').disabled = !S.live;
+  }
+
+  // How the program is fitted to the board by its marks; nothing for a program without marks.
+  function showFix(p) {
+    const marks = p ? p.steps.filter((s) => s.mark).length : 0;
+    $('btn-fix').disabled = !S.live || !marks || S.inspection === 'off';
+    const line = marks ? texts.fixLine(p.fix, marks) : '';
+    if ($('fix').dataset.line === line) return;        // drawn already: its button must stay to be pressed
+    $('fix').dataset.line = $('fix').textContent = line;
+    $('fix').classList.toggle('bad', !!marks && !p.fix);
+    if (marks && p.fix) $('fix').append(' ', btn(texts.FIX.reset, texts.FIX.resetTitle, () => send('prog_unfix', {})));
   }
 
   // The board in work or the last one: serial number and verdict, linked to its record.
@@ -103,6 +116,7 @@ export function createPrograms(app) {
   $('add-shot').addEventListener('click', () => addStep({ type: 'shot', zone: nextZone(current().steps) }));
   $('add-wait').addEventListener('click', () => addStep({ type: 'wait', s: 1 }));
   $('add-park').addEventListener('click', () => addStep({ type: 'park' }));
+  $('btn-fix').addEventListener('click', () => send('prog_fix', {}));
   $('btn-run').addEventListener('click', () => send('prog_run', { from: 0 }));
   $('btn-inspect').addEventListener('click', () => send('prog_run', { inspect: true }));
   $('btn-from').addEventListener('click', () => send('prog_run', { from: Math.max(0, P.selected) }));

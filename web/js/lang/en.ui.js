@@ -105,7 +105,7 @@ export const SETUP = { saved: 'Written to arm.json.', here: '0° here',
 export const zeroTitle = (n) => `Joint J${n} is at its zero now`;
 export const flipTitle = (n) => `Joint J${n} counts the wrong way: reverse it`;
 export const VIEWS = ['Front', 'Back', 'Right', 'Left', 'Top', 'Bottom'];
-export const STEP = { try: 'Try', tryTitle: 'Take a frame and check it against this zone of the recipe: nothing is written to a board', label: 'Point label', labelHint: 'label', zone: 'Zone', pause: 'Pause, seconds', seconds: ', s', here: 'Here',
+export const STEP = { mark: 'Mark', markTitle: 'Make this zone a mark for fitting: the lens must stand at the point before this frame; how the zone lies in the frame is recorded. Again: unmark', try: 'Try', tryTitle: 'Take a frame and check it against this zone of the recipe: nothing is written to a board', label: 'Point label', labelHint: 'label', zone: 'Zone', pause: 'Pause, seconds', seconds: ', s', here: 'Here',
   hereTitle: 'Write the lens\'s current position into the step', run: 'Run only this step', up: 'Up', down: 'Down',
   remove: 'Delete the step', select: 'Select the step' };
 export const CONF = { setting: 'Setting', apply: 'Write', take: 'Take', columns: 'arm.json · controller',
@@ -120,3 +120,7 @@ const aside = (v, plus, minus) => (Math.abs(v) < 0.005 ? null : `${round(Math.ab
 export const fitLine = (f) => (!f ? 'Where the zone is in the frame is not known.' : !f.aligned ? 'The board was not found in the frame.'
   : `${round(f.coverage * 100)} % of the zone is in the frame · zone centre ${[aside(f.offset[0], 'to the right', 'to the left'), aside(f.offset[1], 'below', 'above')].filter(Boolean).join(', ') || 'at the frame centre'}`
     + ` · turned by ${fixed(f.rotation_deg, 1)}°` + (f.view_deviation_deg == null ? '' : ` · viewpoint off by ${fixed(f.view_deviation_deg, 1)}°`));
+// The program fitted to the board by its marks (app/register.py).
+export const FIX = { reset: 'Reset', resetTitle: 'Forget the fit: the arm will go to the points as they were taught' };
+export const fixLine = (fix, marks) => (fix ? `fitted ${fix.when} · marks ${fix.marks} · shift ${fixed(fix.shift, 1)} mm · turn ${fixed(fix.turn, 2)}°`
+  : `marks ${marks} · not fitted: the fit is made before the first board is inspected`);

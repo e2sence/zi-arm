@@ -1,12 +1,12 @@
 """Every command the station takes, by name. docs/PROTOCOL.md describes them for a client."""
 import inspect
 
-from . import editor, journal, manual, pace, pictures, runner, setup, tuning
+from . import editor, journal, manual, pace, pictures, register, runner, setup, tuning
 from ..domain.errors import Refusal
 
 COMMANDS = dict(manual.COMMANDS, **editor.COMMANDS, **runner.COMMANDS, **setup.COMMANDS, **journal.COMMANDS,
-                **tuning.COMMANDS, **pace.COMMANDS, **pictures.COMMANDS)
-CHANGES_PROGRAMS = frozenset(editor.COMMANDS)
+                **tuning.COMMANDS, **pace.COMMANDS, **pictures.COMMANDS,
+                **register.COMMANDS)
 
 
 async def execute(session, msg):

@@ -127,6 +127,7 @@ Programs store poses, not joint angles, so they survive re-zeroing a joint.
   a row in docs/PROTOCOL.md, a test in `tests/test_commands.py`.
 - A refusal or note code: `domain/errors.py` CODES or `app/session.py` NOTES, a row in
   docs/PROTOCOL.md, a line in each `web/js/lang/<lang>.js`. The tests fail until all three agree.
+- Fitting a program to the board: `domain/fit.py` (the plane transform), `app/register.py` (going round the marks).
 - A step type: `domain/steps.py` (shape), `app/runner.py` (what it does), tests for both.
 - A bus: a class in `drivers/` that satisfies `Bus`, a subclass of `BusContract` in the tests,
   one line in `build_bus` in `__main__.py`.

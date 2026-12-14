@@ -45,7 +45,7 @@ def seen(session, ref):
     return session.pictures.add(ref and (lambda: session.inspector.picture(ref)))
 
 
-def _camera(session):
+def camera(session):
     """Looking through the camera outside a board: not while the arm is at work."""
     if session.inspector is None:
         raise Refusal("inspection_off")
@@ -56,12 +56,12 @@ def _camera(session):
 
 async def frame(session, msg):
     """What the phone sees now."""
-    return {"picture": session.pictures.add(await _camera(session).frame())}
+    return {"picture": session.pictures.add(await camera(session).frame())}
 
 
 async def zone_try(session, msg):
     """Check the frame against a zone of the program's recipe; no board, nothing written."""
-    inspector, name, zone = _camera(session), fields.text(msg, "name"), fields.integer(msg, "zone")
+    inspector, name, zone = camera(session), fields.text(msg, "name"), fields.integer(msg, "zone")
     session.programs.steps(name)                        # the program must exist: its name is the recipe's
     z = await inspector.try_zone(name, zone)
     return {"zone": z["zone"], "label": z["label"], "status": z["status"], "verdict": z["verdict"], "fit": z["fit"],

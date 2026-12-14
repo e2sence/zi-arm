@@ -1,7 +1,9 @@
 """An inspection service that always passes: the Inspector port for a simulated station.
 
 It lets the whole board cycle run on a development machine with no Zone Inspect, no phone and
-no network. Its pictures are drawn here: a grid whose shade changes with every frame, with a
+no network. Given a way to ask where the lens is (look), it also plays a board that lies still: a
+zone is where it was first tried, and a try says how far the lens has gone from there, so marks
+can be set and found (app/register.py). Its pictures are drawn here: a grid whose shade changes with every frame, with a
 bar where a zone would be outlined. It never runs on the station: the composition root uses it
 only with --sim and no inspect.json."""
 import asyncio
@@ -14,6 +16,7 @@ FRAME_S = 0.3                                          # stands in for taking an
 SIZE = (320, 240)
 FIT = {"aligned": True, "coverage": 0.97, "center": [0.52, 0.47], "offset": [0.02, -0.03], "size": [0.61, 0.44],
        "rotation_deg": -1.8, "view_deviation_deg": 4.0, "quad": [[0.21, 0.25], [0.82, 0.24], [0.83, 0.69], [0.22, 0.70]]}
+FRAME_MM = (150.0, 85.0)                               # what the frame covers on the table: across, along
 
 
 def drawing(shade, bar=0):
@@ -30,7 +33,9 @@ def drawing(shade, bar=0):
 
 
 class FakeInspect:
-    def __init__(self):
+    def __init__(self, look=None):
+        self.look = look                                # () -> the lens's (x, y, ...) on the table, or None
+        self.places = {}                                # (recipe, zone) -> where the lens stood at its first try
         self.count = 0
         self.serial = None
         self.checked = 0
@@ -65,7 +70,17 @@ class FakeInspect:
 
     async def try_zone(self, recipe, n):
         await asyncio.sleep(FRAME_S)
-        return dict(self._zone(n), fit=dict(FIT))
+        return dict(self._zone(n), fit=self._fit(recipe, n))
+
+    def _fit(self, recipe, n):
+        if self.look is None:
+            return dict(FIT)
+        x, y = self.look()[:2]
+        px, py = self.places.setdefault((recipe, n), (x, y))
+        dx, dy = FIT["offset"][0] + (y - py) / FRAME_MM[0], FIT["offset"][1] + (x - px) / FRAME_MM[1]
+        if max(abs(dx), abs(dy)) > 0.5:                 # the zone has left the frame
+            return dict({k: None for k in FIT}, aligned=False)
+        return dict(FIT, offset=[round(dx, 5), round(dy, 5)], center=[round(0.5 + dx, 5), round(0.5 + dy, 5)])
 
     async def reference(self, recipe, n):
         return drawing(60, 90)

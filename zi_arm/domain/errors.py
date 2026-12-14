@@ -20,6 +20,8 @@ CODES = (
     "inspection_off", "inspection_unreachable", "inspection_refused",
     # a picture asked for is not kept any more
     "no_picture",
+    # fitting a program to the board by its marks
+    "no_marks", "not_at_point", "mark_not_found", "mark_not_reached", "fit_unsound",
 )
 
 

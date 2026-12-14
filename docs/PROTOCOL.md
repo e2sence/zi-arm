@@ -38,7 +38,8 @@ Version 5 (2026-12-14): `hello` gained `zero`; joint angles everywhere are count
 pose of the settings, which need not be the straight arm (D37).
 
 Version 6 (2026-12-14): pictures. The commands `frame` and `zone_try` and `POST /api/picture` are
-new; the state's `board` gained `picture` (D41).
+new; the state's `board` gained `picture` (D41). A frame step may be a mark and a program may
+carry a `fix`; the commands `mark_set`, `prog_fix` and `prog_unfix` are new (D42).
 
 ## POST /api/command
 
@@ -87,6 +88,7 @@ Steps:
 
     {"type": "move", "x": 450, "y": 0, "z": 160, "yaw": 0, "label": "serial"}
     {"type": "shot", "zone": "serial"}        zone: "serial" or a number
+    {"type": "shot", "zone": 3, "mark": {"offset": [0.02, -0.03], "rotation": -1.8}}     a mark
     {"type": "wait", "s": 1.5}                0..600
     {"type": "park"}
 
@@ -136,6 +138,38 @@ not found in the frame and the other fields are null. `coverage` is the share of
 is in the frame; `offset` the zone's centre minus the frame's; `rotation_deg` how the zone is
 turned against the reference, clockwise plus; `quad` the zone's corners in the frame, clockwise
 from the reference's top left.
+
+### Fitting a program to the board by marks
+
+A mark is a frame step of a numbered zone that remembers how the zone lay in the frame when the
+mark was set (`offset`, `rotation`: the `fit` of `zone_try`). `step_add` and `step_set` cannot
+set a mark; `step_set` keeps the one the step has while its zone stays the same.
+
+| op | fields | effect |
+|---|---|---|
+| `mark_set` | `name i [on]` | make frame step `i` a mark from the frame as it is now; `on: false` makes it an ordinary step |
+| `prog_fix` | `name` | a motion: the arm goes round the marks and the program is fitted to where they are |
+| `prog_unfix` | `name` | forget the fit |
+
+`mark_set` is refused with `not_at_point` unless the lens stands within 2 mm of the point of the
+move before the step, with `mark_not_found` when the service does not find the zone in the frame,
+and like `zone_try` otherwise. `prog_fix` is refused with `no_marks` for a program without marks.
+At each mark the arm makes two moves of 3 mm, which show how the picture follows the lens, then
+moves until the zone lies as recorded, within 0.3 mm; it ends with the note `fitted` or one of
+the refusals `mark_not_found`, `mark_not_reached`, `fit_unsound`. The result is kept in the
+programs document:
+
+    "fix": {"a": [[a11, a12], [a21, a22]], "b": [bx, by], "turn": 0.4, "shift": 3.2, "marks": 3,
+            "when": "2026-12-14 21:40", "of": [...]}
+
+A taught point (x, y) is then stood at `a * (x, y) + b`, the frame turned by `turn` degrees more;
+the steps keep the points as taught, and a move with `"here": true` takes the lens's place back
+through the fit. `shift` is the farthest any mark was found from its taught point, mm. One mark
+gives a shift; two a shift, a turn and a scale; three or more not on one line the whole linear
+map. The fit goes by itself when a mark, or the point of the move before one, changes, and for
+every program when a joint's zero is declared or a joint is flipped. `prog_run` with `inspect`
+fits a program that has marks and no fit before the first step; any other run uses the fit that
+is there.
 
 ### Setting up the joints
 
@@ -283,9 +317,14 @@ Refusals (`error.code`, `fault.code`, `note.code` with kind `refused`):
 | `inspection_off` | | no inspection service is set up (no inspect.json) |
 | `inspection_unreachable` | `url` | Zone Inspect did not answer after retries |
 | `inspection_refused` | `reason text` | Zone Inspect said no; `reason` is its own code (`code_not_found`, `wrong_board`, `camera_offline`, `recipe_not_found`, `no_board`, ...; `api_old` is the process's own: the service has no pictures and no try), `text` its message |
+| `no_marks` | `name` | the program has no marks to be fitted by |
+| `not_at_point` | `step` | a mark is set with the lens at the point of the move before the step (1-based) |
+| `mark_not_found` | `zone` | the service does not find the mark's zone in the frame, or the picture does not follow the lens |
+| `mark_not_reached` | `zone off` | the zone could not be brought to where it was recorded; `off` mm were left |
+| `fit_unsound` | `shift turn` | the marks were found more than 60 mm or 10 degrees away, or stretched by more than a tenth: nothing is kept |
 | `no_picture` | | the picture asked for is not kept any more, or is not this service's |
 
 Notes of kind `done`: `arrived`, `lift_done`, `parked`, `stopped`, `powered`, `limp`,
 `tour_done`, `program_done` (`name`), `board_done` (`serial verdict`). Of kind `info`:
 `tour_point` (`x y`), `shot` (`zone`), `board_started` (`serial previous`),
-`zone_checked` (`zone status`).
+`zone_checked` (`zone status`), `mark_found` (`zone off`). `fitted` (`name marks shift turn`) is of kind `done`.

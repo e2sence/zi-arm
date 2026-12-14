@@ -520,3 +520,33 @@ a try of a zone without a board, the zone's reference, a small frame from the ph
   usually visible in it. Its address is taken out of the refusal before the page sees it.
 
 Not live video: a frame comes when asked for. Proven against stand-ins only (docs/DEBT.md, 18).
+
+## D42. A program is fitted to the board by marks (2026-12-14, protocol 6)
+
+The owner: put the arm at zero roughly, then go to two or three special marks and tie the
+program to them precisely, once. His answers: the boards lie in a fixture, the marks are zones of
+the recipe, the tolerance is 1 mm.
+
+- A mark is a frame step of the program whose zone's place in the frame is recorded when the
+  program is taught. Nothing is printed or glued; the service's own try of a zone (D41) measures.
+- At a mark the arm makes two moves of 3 mm and sees how the picture follows. So nothing is
+  assumed about the camera: not its scale at that height, not how the phone is turned in its
+  holder, not the sign of an axis. Then the lens is moved until the zone lies as recorded, within
+  0.3 mm by the picture, in at most four corrections.
+- The found points against the taught ones give a transform of the table plane: a shift from one
+  mark, shift, turn and scale from two, the whole linear map from three. It takes in at once the
+  fixture's place, the error of J1's zero (a turn about its axis) and, near the marks, the errors
+  of the other zeros and the sag. It is not a calibration of the arm: far from the marks it says
+  nothing, and it corrects no height.
+- The steps stay as taught and the transform is kept beside them, with its date; a run goes where
+  it puts the points. It is made by a button, and before the first inspection of a board when
+  there is none: boards in a fixture need it once per setting-up, not per board.
+- It goes by itself when its marks change and when a joint's zero is declared: a fit that
+  silently no longer holds is worse than none. A fit found too far away (60 mm, 10 degrees, a
+  tenth of stretch) is refused: that is a wrong zone or a wrong board, not a moved one.
+- The frame is turned by the turn of the transform. What the pictures say about the frame's own
+  turn (`rotation`) is recorded with a mark and not used.
+
+Proven on the simulated arm against a scripted service whose board is moved and turned: the
+unmarked point is reached within 0.5 mm. Nothing of it has met the real service or the real arm
+(docs/DEBT.md, 20).

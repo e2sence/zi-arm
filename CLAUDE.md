@@ -157,7 +157,8 @@ On branches, not on `main` and not on the station, waiting for the owner's look 
 (each branch is on top of the one before): `ui-engineer` (D38, D39: four tabs, the event log),
 `i18n` (D40: Russian, English, Chinese), `conf-compact` (the settings table fits the tab),
 `pictures` (D41, protocol 6: the page shows what the camera saw; "Frame" and "Try" for teaching
-points). Zone Inspect's station API 2, which `pictures` needs, is on its production server since
+points), `marks` (D42: a program fitted to the board by marks; the owner's answers: boards in a
+fixture, marks are zones of the recipe, tolerance 1 mm; unproven on the station, docs/DEBT.md, 20). Zone Inspect's station API 2, which `pictures` needs, is on its production server since
 2026-12-14; nothing of D41 has been run against it (docs/DEBT.md, 18).
 
 Next, in order:

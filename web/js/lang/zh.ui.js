@@ -105,7 +105,7 @@ export const SETUP = { saved: '已写入 arm.json。', here: '此处为 0°',
 export const zeroTitle = (n) => `J${n} 轴现在位于零点`;
 export const flipTitle = (n) => `J${n} 轴计数方向相反：反向`;
 export const VIEWS = ['前', '后', '右', '左', '上', '下'];
-export const STEP = { try: '试拍', tryTitle: '拍摄一帧并与配方的该检测区比对：不写入电路板记录', label: '点的标签', labelHint: '标签', zone: '检测区', pause: '暂停，秒', seconds: '，秒', here: '取当前',
+export const STEP = { mark: '标记', markTitle: '把该检测区设为定位标记：镜头必须位于该拍摄步骤之前的点；记录检测区在画面中的位置。再按一次取消标记', try: '试拍', tryTitle: '拍摄一帧并与配方的该检测区比对：不写入电路板记录', label: '点的标签', labelHint: '标签', zone: '检测区', pause: '暂停，秒', seconds: '，秒', here: '取当前',
   hereTitle: '把镜头当前位置写入该步骤', run: '只执行这一步', up: '上移', down: '下移',
   remove: '删除步骤', select: '选择步骤' };
 export const CONF = { setting: '参数', apply: '写入', take: '取回', columns: 'arm.json · 控制器',
@@ -120,3 +120,7 @@ const aside = (v, plus, minus) => (Math.abs(v) < 0.005 ? null : `${v > 0 ? plus 
 export const fitLine = (f) => (!f ? '检测区在画面中的位置未知。' : !f.aligned ? '画面中未找到电路板。'
   : `检测区有 ${round(f.coverage * 100)} % 在画面内 · 检测区中心${[aside(f.offset[0], '偏右', '偏左'), aside(f.offset[1], '偏下', '偏上')].filter(Boolean).join('，') || '位于画面中心'}`
     + ` · 旋转 ${fixed(f.rotation_deg, 1)}°` + (f.view_deviation_deg == null ? '' : ` · 视角偏差 ${fixed(f.view_deviation_deg, 1)}°`));
+// The program fitted to the board by its marks (app/register.py).
+export const FIX = { reset: '重置', resetTitle: '清除定位：机械臂将按示教的点运动' };
+export const fixLine = (fix, marks) => (fix ? `已定位 ${fix.when} · 标记 ${fix.marks} 个 · 偏移 ${fixed(fix.shift, 1)} mm · 旋转 ${fixed(fix.turn, 2)}°`
+  : `标记 ${marks} 个 · 未定位：将在首次检测电路板前定位`);

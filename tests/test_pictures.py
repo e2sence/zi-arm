@@ -3,7 +3,7 @@ import asyncio
 import json
 import unittest
 
-from tests.helpers import http
+from tests.helpers import events, http
 from tests import test_api
 from tests.test_inspection import Scripted, station
 from zi_arm.adapters import fakeinspect
@@ -114,3 +114,19 @@ class OverHttp(unittest.TestCase):
         self.assertEqual(reference, fakeinspect.drawing(60, 90))
         self.assertEqual((gone[0], json.loads(gone[2])["error"]["code"]), (409, "no_picture"))
         self.assertEqual((bad[0], worse[0]), (400, 400))
+
+    def test_a_fit_made_by_the_arm_is_told_to_the_page(self):
+        async def body(port, cmd, idle, path):
+            await cmd(op="power")
+            await cmd(op="prog_create", name="R")
+            await cmd(op="step_add", name="R", step={"type": "move", "x": 450, "y": 20, "z": 150})
+            await cmd(op="step_add", name="R", step={"type": "shot", "zone": 1})
+            await cmd(op="goto", x=450, y=20, z=150)
+            await idle("arrived")
+            marked = await cmd(op="mark_set", name="R", i=1)
+            await cmd(op="prog_fix", name="R")
+            told = await events(port, "/api/events", lambda e, d: e == "programs" and "fix" in d["R"])
+            return marked, told["R"]["fix"], told["R"]["steps"][1]["mark"]["offset"], (await idle("fitted"))["note"]["params"]
+        marked, fix, offset, note = self.station(body)
+        self.assertEqual((marked, fix["marks"], fix["shift"], offset), ((200, {"ok": True}), 1, 0.0, [0.02, -0.03]))
+        self.assertEqual(note, {"name": "R", "marks": 1, "shift": 0.0, "turn": 0.0})

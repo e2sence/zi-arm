@@ -2,16 +2,17 @@
 of one board."""
 import asyncio
 
-from . import fields, inspection
+from . import fields, inspection, register
+from ..domain import steps as step_model
 from ..domain.errors import Refusal
 
 DRY_SHOT_S = 0.4                                       # a dry run only pauses where a frame would be taken
 
 
-async def _step(session, step, inspect):
+async def _step(session, name, step, inspect):
     arm, kind = session.arm, step["type"]
-    if kind == "move":
-        await arm.move_to(step["x"], step["y"], step["z"], step.get("yaw", 0.0))
+    if kind == "move":                                  # where the program's fit to the board puts the point
+        await arm.move_to(*register.placed(session.programs.fix(name), step["x"], step["y"], step["z"], step.get("yaw", 0.0)))
     elif kind == "shot":
         await arm.rest()
         if inspect:
@@ -29,9 +30,11 @@ async def _run(session, name, steps, start, single, inspect):
     try:
         if inspect:
             await inspection.begin(session, name)
+            if session.programs.fix(name) is None and step_model.marks(steps):
+                await register.fit(session, name, step_model.marks(steps))       # once: it is kept with the program
         for i in range(start, len(steps)):
             session.run = {"name": name, "step": i, "active": True}
-            await _step(session, steps[i], inspect)
+            await _step(session, name, steps[i], inspect)
             if single:
                 return
         if inspect:

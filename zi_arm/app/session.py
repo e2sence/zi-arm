@@ -13,7 +13,8 @@ from ..domain.errors import Refusal
 PROTOCOL = 6
 # every note code a state may carry besides refusal codes; the page must have words for each
 NOTES = ("arrived", "lift_done", "parked", "stopped", "powered", "limp", "tour_done", "program_done",
-         "tour_point", "shot", "board_started", "zone_checked", "board_done")
+         "tour_point", "shot", "board_started", "zone_checked", "board_done",
+         "mark_found", "fitted")
 
 
 class Session:

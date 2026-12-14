@@ -79,6 +79,17 @@ is turned. Move the lens, try again. No board is started and nothing is saved. W
 inspected the Work tab shows the last frame under the board's number. All of this needs Zone
 Inspect with station API 2; after the service is updated, open the camera page on the phone again.
 
+Fitting a program to the board. On the Program tab choose two or three frame steps of zones far
+apart (corners of the board) as marks: bring the arm to the point before the step (the step's
+"▶" of the move does it), look with "Try" that the zone is well in the frame, press "Mark". The
+button stays dark while the step is a mark. "Fit" sends the arm round the marks: at each it makes
+two small moves, then homes in on the zone, and the line beside the button says when the program
+was fitted, by how many marks, and how far and by what angle the board was found from where it
+was taught. From then on every run goes to the corrected points; the numbers in the steps stay as
+taught. A program with marks and no fit is fitted by itself before the first board is inspected.
+Fit again after the fixture is moved; "Reset" forgets the fit. Declaring a joint's zero forgets
+the fits of all programs. With boards in a fixture this is done once per setting-up.
+
 ## Inspecting a board
 
 A program must take the serial number first, then the zones: a `shot` of zone `serial`, then

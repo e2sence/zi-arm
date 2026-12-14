@@ -89,3 +89,16 @@ test('a zone tried is said in words: the status, and how the frame sits on the z
     assert.match(w.fitLine(fit), /97 %.*2 %.*3 %.*1\.8°.*4\.0°/, code);
   }
 });
+
+test('how a program is fitted to the board is said in one line', () => {
+  const fix = { when: '2026-12-14 21:40', marks: 3, shift: 3.24, turn: 0.4 };
+  setLanguage('ru');
+  assert.equal(texts.fixLine(fix, 3), 'привязана 2026-12-14 21:40 · меток 3 · сдвиг 3,2 мм · поворот 0,40°');
+  assert.equal(texts.fixLine(undefined, 2), 'меток 2 · не привязана: привязка пройдёт перед первой проверкой платы');
+  for (const code of others) {
+    const w = words(code), said = w.fixLine(fix, 3) + w.fixLine(undefined, 2) + w.note({ code: 'fitted', params: { name: 'A', marks: 3, shift: 3.2, turn: 0.4 } })
+      + w.refusal({ code: 'mark_not_reached', params: { zone: 2, off: 1.4 } });
+    assert.doesNotMatch(said, /[а-яё]|undefined|NaN/i, code);
+    assert.match(w.fixLine(fix, 3), /3\.2 mm.*0\.40°/, code);
+  }
+});

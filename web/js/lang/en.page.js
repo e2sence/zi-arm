@@ -114,5 +114,7 @@ export default {
   'logbar.aria-label': 'Event log',
   'btn-frame': 'Frame',
   'btn-frame.title': 'What the phone sees now: nothing is checked or kept',
+  'btn-fix': 'Fit',
+  'btn-fix.title': 'Find the marks and fit the program to the board: the arm goes round the marks',
   'lang.aria-label': 'Language',
 };

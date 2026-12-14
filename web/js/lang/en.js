@@ -30,6 +30,11 @@ const REFUSALS = {
   inspection_unreachable: () => 'Zone Inspect does not answer',
   inspection_refused: (p) => 'Zone Inspect: ' + (INSPECT[p.reason] || p.text || p.reason),
   no_picture: () => 'This picture is no longer kept: take the frame again',
+  no_marks: (p) => `Program "${p.name}" has no marks: mark zones with the "Mark" button`,
+  not_at_point: (p) => `The lens is not at the point of step ${p.step}: bring the arm to the point before this frame first`,
+  mark_not_found: (p) => `Mark, zone ${p.zone}: the zone was not found in the frame`,
+  mark_not_reached: (p) => `Mark, zone ${p.zone}: could not home in, ${p.off} mm left`,
+  fit_unsound: (p) => `The fit was not taken: shift ${p.shift} mm, turn ${p.turn}° is more than allowed`,
   link_down: () => 'No link to the control process',
 };
 
@@ -62,6 +67,8 @@ const NOTES = {
   board_started: (p) => `Board ${p.serial}` + (p.previous ? `, inspected before: ${p.previous}` : ''),
   zone_checked: (p) => `Zone ${p.zone}: ${ZONES[p.status] || p.status}`,
   board_done: (p) => `Board ${p.serial}: ${VERDICTS[p.verdict] || p.verdict}`,
+  mark_found: (p) => `Mark, zone ${p.zone}: found ${p.off} mm from the taught point`,
+  fitted: (p) => `Program "${p.name}" fitted by its marks (${p.marks}): shift ${p.shift} mm, turn ${p.turn}°`,
 };
 
 const STATUS = {

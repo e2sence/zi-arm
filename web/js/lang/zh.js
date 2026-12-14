@@ -30,6 +30,11 @@ const REFUSALS = {
   inspection_unreachable: () => 'Zone Inspect 无应答',
   inspection_refused: (p) => 'Zone Inspect：' + (INSPECT[p.reason] || p.text || p.reason),
   no_picture: () => '该图像已不再保存：请重新拍摄',
+  no_marks: (p) => `程序“${p.name}”没有标记：请用“标记”按钮标记检测区`,
+  not_at_point: (p) => `镜头不在第 ${p.step} 步的点位：请先把机械臂移到该拍摄步骤之前的点`,
+  mark_not_found: (p) => `标记，检测区 ${p.zone}：画面中未找到该检测区`,
+  mark_not_reached: (p) => `标记，检测区 ${p.zone}：未能对准，还差 ${p.off} mm`,
+  fit_unsound: (p) => `未采用定位结果：偏移 ${p.shift} mm，旋转 ${p.turn}°，超出允许范围`,
   link_down: () => '与控制进程的连接中断',
 };
 
@@ -62,6 +67,8 @@ const NOTES = {
   board_started: (p) => `电路板 ${p.serial}` + (p.previous ? `，此前检测结果：${p.previous}` : ''),
   zone_checked: (p) => `检测区 ${p.zone}：${ZONES[p.status] || p.status}`,
   board_done: (p) => `电路板 ${p.serial}：${VERDICTS[p.verdict] || p.verdict}`,
+  mark_found: (p) => `标记，检测区 ${p.zone}：在距示教点 ${p.off} mm 处找到`,
+  fitted: (p) => `程序“${p.name}”已按标记定位（${p.marks} 个）：偏移 ${p.shift} mm，旋转 ${p.turn}°`,
 };
 
 const STATUS = {

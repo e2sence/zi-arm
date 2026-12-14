@@ -43,12 +43,14 @@ async def zero(session, msg):
         raise Refusal("bad_command", field="at")
     _idle(session)
     calibration = await _declared(session, session.arm.bench.zero(at))
+    session.programs.unfix()                            # the arm counts from elsewhere: no fit to a board holds
     return {"joints": calibration, "saved": _keep(session, calibration)}
 
 
 async def flip(session, msg):
     _idle(session)
     calibration = await _declared(session, session.arm.bench.flip(fields.integer(msg, "joint")))
+    session.programs.unfix()
     return {"joints": calibration, "saved": _keep(session, calibration)}
 
 

@@ -25,7 +25,7 @@ from .domain.errors import Refusal
 log = logging.getLogger("zi_arm")
 
 
-def build_inspector(settings, sim):
+def build_inspector(settings, sim, arm):
     """(inspector, kind): Zone Inspect when inspect.json is there; a stand-in that always passes
     for a simulated station without one; nothing for a real station without one."""
     if settings:
@@ -33,7 +33,7 @@ def build_inspector(settings, sim):
         return ZoneInspect(settings["url"], settings["key"], settings["station"]), "live"
     if sim:
         from .adapters.fakeinspect import FakeInspect
-        return FakeInspect(), "fake"
+        return FakeInspect(arm.pose), "fake"
     return None, "off"
 
 
@@ -58,7 +58,7 @@ async def serve(cfg, sim, host, port, programs_path, started=None, inspection=No
     arm = Arm(cfg, build_bus(cfg, sim))
     await arm.start()
     settings = JsonFile(settings_path) if settings_path else None
-    session = Session(arm, Programs(JsonFile(programs_path)), sim, *build_inspector(inspection, sim), settings=settings)
+    session = Session(arm, Programs(JsonFile(programs_path)), sim, *build_inspector(inspection, sim, arm), settings=settings)
     if journal_dir:
         session.recorder = Recorder(session, JournalDir(journal_dir))
         session.recorder.start()

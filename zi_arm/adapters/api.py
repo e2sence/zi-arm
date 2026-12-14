@@ -20,7 +20,6 @@ HEARTBEAT_S = 1.0                                      # and repeated this often
 class Api:
     def __init__(self, session):
         self.session = session
-        self._programs_version = 0
 
     def routes(self):
         return {("GET", "/api/hello"): self.hello, ("POST", "/api/command"): self.command,
@@ -42,8 +41,6 @@ class Api:
             result = await commands.execute(self.session, msg)
         except Refusal as r:
             return (400 if r.code == "bad_command" else 409), {"ok": False, "error": r.as_dict()}
-        if msg.get("op") in commands.CHANGES_PROGRAMS:
-            self._programs_version += 1
         return 200, dict(result, ok=True)
 
     async def recording(self, body):
@@ -69,8 +66,8 @@ class Api:
     async def events(self, send):
         sent_programs, sent_state, quiet = None, None, 0.0
         while True:
-            if sent_programs != self._programs_version:
-                sent_programs = self._programs_version
+            if sent_programs != self.session.programs.version:      # also changed by a motion: a fit made
+                sent_programs = self.session.programs.version
                 await send("programs", self.session.programs.data)
             state = self.session.state()
             if state != sent_state or quiet >= HEARTBEAT_S:
