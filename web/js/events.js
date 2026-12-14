@@ -40,3 +40,17 @@ export function clock(d) {
   const two = (v) => String(v).padStart(2, '0');
   return `${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}.${String(d.getMilliseconds()).padStart(3, '0')}`;
 }
+
+// What the Work tab says in large beside the model: the step the process is on (or ended on) and
+// the board in work or the last one. programs: the page's programs; null where there is nothing to say.
+export function nowView(st, programs) {
+  if (!st) return { step: null, board: null };
+  const run = st.run, program = run && programs[run.name], b = st.board;
+  const zones = b ? Object.values(b.zones) : [];
+  return {
+    step: run && program && program.steps[run.step]
+      ? { name: run.name, n: run.step + 1, of: program.steps.length, active: run.active !== false, ...program.steps[run.step] } : null,
+    board: b && (b.serial || b.active) ? { serial: b.serial, verdict: b.verdict, active: !!b.active, checked: zones.length,
+      bad: zones.filter((z) => z.status !== 'ok').length, url: b.url || '' } : null,
+  };
+}

@@ -183,3 +183,9 @@ export const event = (e) => EVENTS[e.kind](e);
 export const LOG_CLEAR = 'Очистить журнал';
 // The command cycle in the top bar: its longest gap, and answers lost by all controllers together.
 export const cycleShort = (st) => `цикл до ${st.cycle_ms} мс · потеряно ${st.joints.reduce((n, j) => n + Math.max(0, st.asked - j.heard), 0)}`;
+// The Work tab, in large: the step and the board (events.js, nowView).
+export const nowStep = (s) => (!s ? 'Программа не запущена' : s.active ? `Шаг ${s.n} из ${s.of}` : `Последний шаг: ${s.n} из ${s.of}`);
+export const nowAct = (s) => (STEPS[s.type] || s.type) + (s.type === 'move' ? ` · ${s.label || `${round(s.x)}, ${round(s.y)}, ${round(s.z)}`}`
+  : s.type === 'shot' ? ` · ${s.zone}` : s.type === 'wait' ? ` · ${s.s} с` : '');
+export const nowBoard = (b) => (b.serial || 'Плата: читается номер') + (b.verdict ? ' — ' + (VERDICTS[b.verdict] || b.verdict) : '');
+export const nowZones = (b) => `Зон проверено: ${b.checked}` + (b.bad ? ` · не в норме: ${b.bad}` : '');

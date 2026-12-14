@@ -460,7 +460,10 @@ leaving the tab. Controllers keeps what it had and takes joint set-up and the mo
 which need the model beside them. The right-hand panel as a permanent column is gone.
 
 One block exists once in the page and the tab decides where it stands (`css/layout.css`), so the
-sliders of Move and of Program are the same sliders. Lost: seeing the model while a program runs
-on the Work tab; "Model large" of D38.
+sliders of Move and of Program are the same sliders. Lost: "Model large" of D38.
+Added at the owner's word the same day: the Work tab has the small model at its right too, and
+under it, in large, the step in hand and the board (number, verdict, zones). He also named a live
+picture or the last frame there; the process never sees a frame (the phone sends it to Zone
+Inspect, whose answer to the station carries no picture), so that waits (docs/DEBT.md, 18).
 Looked at on the simulated arm in a desktop browser, all four tabs; not on the station, not in
 the Pi's browser, not on a phone.

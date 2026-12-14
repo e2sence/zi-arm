@@ -9,6 +9,7 @@ import { createJournal } from './journal.js';
 import { ghostPose, replayFrame, sceneKey } from './logic.js';
 import { createManual } from './manual.js';
 import { createMonitor } from './monitor.js';
+import { createNow } from './now.js';
 import { createOverlay } from './overlay.js';
 import { createPace } from './pace.js';
 import { createPrograms } from './programs.js';
@@ -69,7 +70,7 @@ async function start() {
   createCamera(app);
   const setup = createSetup(app);
   const journal = createJournal(app), controllers = createControllers(app), tuning = createTuning(app);
-  const pace = createPace(app);
+  const pace = createPace(app), now = createNow(app);
   const tabs = createTabs(app, () => { programs_.render(true); app.render(); });
   ['v-ref', 'v-hw'].forEach((id) => $(id).addEventListener('change', () => app.render()));
 
@@ -83,6 +84,7 @@ async function start() {
     controllers.render();
     tuning.render();
     pace.render();
+    now.render();
     // the scene shows the live arm, or a moment of a recording being replayed
     const st = S.replay ? replayFrame(S.replay.recording, S.replay.index) : S.st;
     if (!st || !overlay) return;

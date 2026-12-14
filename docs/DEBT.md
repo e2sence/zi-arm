@@ -89,3 +89,7 @@ recorded hardware run.
     lens over a point of the table, the frame square), and what error in it does to the frames.
     The collision study's head turns (`travel.clear`, D5) are counted from the straight arm and
     must be moved by `zero_pose` by hand when it is set; nothing checks that.
+18. **The Work tab shows no picture from the camera.** Asked for by the owner (live video or the
+    last frame under the model). The frame goes from the phone to Zone Inspect and its answers to
+    the station (`/api/v1/station/...`) carry no picture or address of one; it needs an addition
+    on the Zone Inspect side first.

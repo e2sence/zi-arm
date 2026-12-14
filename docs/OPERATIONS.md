@@ -198,7 +198,8 @@ title folds it.
 Between them, one tab:
 
 - **Work**: choose a program, inspect a board or make a dry run, the camera link; the steps and
-  the board's results. Nothing can be changed here.
+  the board's results. Nothing can be changed here. At the right a small model and under it, in
+  large, the step the program is on, the board's number, its verdict and the count of zones.
 - **Move**: the model, the joints as they are now (angle, target, error, torque, mode, controller
   code, supply, temperature, lost answers), the sliders of the lens and of each joint.
 - **Program**: teaching: programs made, copied and deleted, steps added and changed, a step or

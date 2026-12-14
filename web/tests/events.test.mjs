@@ -1,7 +1,7 @@
 // The monitor of the working screen: what becomes a line of the event log, and the live table.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { alarming, changes, clock, liveRow } from '../js/events.js';
+import { alarming, changes, clock, liveRow, nowView } from '../js/events.js';
 import * as texts from '../js/texts.js';
 
 const joint = (over) => ({ name: 'J1', mode: 'position', fault: 0, torque: 0.12, voltage: 48.1, temperature: 26, heard: 100, ...over });
@@ -63,4 +63,22 @@ test('the words of the log', () => {
 
 test('the time of day to the millisecond', () => {
   assert.equal(clock(new Date(2026, 11, 14, 9, 5, 7, 42)), '09:05:07.042');
+});
+
+test('the Work tab says in large the step the process is on, and the board', () => {
+  const programs = { A: { steps: [{ type: 'move', x: 330, y: -80, z: 180, label: 'угол' }, { type: 'shot', zone: 1 }] } };
+  assert.deepEqual(nowView(null, programs), { step: null, board: null });
+  assert.deepEqual(nowView(state(), programs), { step: null, board: null });
+  const v = nowView(state({ run: { name: 'A', step: 1, active: true },
+    board: { recipe: 'A', serial: 'SN7', zones: { 1: { status: 'ok' }, 2: { status: 'defect' } }, verdict: null, url: '', active: true } }), programs);
+  assert.deepEqual(v.step, { name: 'A', n: 2, of: 2, active: true, type: 'shot', zone: 1 });
+  assert.deepEqual(v.board, { serial: 'SN7', verdict: null, active: true, checked: 2, bad: 1, url: '' });
+  assert.equal(texts.nowStep(v.step), 'Шаг 2 из 2');
+  assert.equal(texts.nowAct(v.step), 'Кадр зоны · 1');
+  assert.equal(texts.nowAct({ type: 'move', x: 330, y: -80, z: 180, label: '' }), 'Ехать в точку · 330, -80, 180');
+  assert.equal(texts.nowZones(v.board), 'Зон проверено: 2 · не в норме: 1');
+  assert.equal(texts.nowBoard({ serial: 'SN7', verdict: 'fail' }), 'SN7 — БРАК');
+  assert.equal(texts.nowStep({ n: 2, of: 5, active: false }), 'Последний шаг: 2 из 5');
+  assert.equal(texts.nowStep(null), 'Программа не запущена');
+  assert.equal(nowView(state({ run: { name: 'gone', step: 0 } }), programs).step, null);       // a program deleted meanwhile
 });

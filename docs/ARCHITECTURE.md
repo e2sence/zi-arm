@@ -89,6 +89,7 @@ packages. three.js is vendored as one file. The same 200-line rule applies, chec
 | `js/logic.js` | everything derived from the state; pure, tested with Node |
 | `js/events.js` | what the monitor shows: the event log's lines from one state to the next, the live table's rows; pure, tested with Node |
 | `js/monitor.js` | the monitor: the live table of the joints (Move tab) and the event log under every tab |
+| `js/now.js` | the Work tab's right side: the step in hand and the board, in large |
 | `js/tabs.js` | the tabs (Work, Move, Program, Controllers) and the fold of the event log; what a tab shows is in `css/layout.css` |
 | `js/texts.js` | every word shown: the code-to-text tables |
 | `js/scene.js`, `js/armview.js`, `js/overlay.js` | the 3D view, the arm and its ghost, field and camera cone |
