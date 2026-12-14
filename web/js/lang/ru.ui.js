@@ -108,8 +108,7 @@ export const VIEWS = ['Спереди', 'Сзади', 'Справа', 'Слев�
 export const STEP = { label: 'Метка точки', labelHint: 'метка', zone: 'Зона', pause: 'Пауза, секунд', seconds: ', с', here: 'Сюда',
   hereTitle: 'Записать в шаг текущее положение объектива', run: 'Выполнить только этот шаг', up: 'Выше', down: 'Ниже',
   remove: 'Удалить шаг', select: 'Выбрать шаг' };
-export const CONF = { setting: 'Настройка', apply: 'Записать в контроллер', take: 'Взять из контроллера',
+export const CONF = { setting: 'Настройка', apply: 'Записать', take: 'Взять', columns: 'arm.json · контроллер',
   applyTitle: 'Записать значения из arm.json в контроллер и сохранить в нём. Мотор этой оси должен быть выключен',
   takeTitle: 'Принять то, что сейчас в контроллере, как значения arm.json' };
-export const confColumn = (name) => name + ': в arm.json · в контроллере';
 export const wantLabel = (joint, name) => `${joint}: ${name}, в arm.json`;

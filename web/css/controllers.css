@@ -31,10 +31,14 @@
 .ctl button:hover { border-color: var(--accent); color: var(--accent); }
 .ctl button:disabled { opacity: .45; cursor: default; }
 .ctl .note { color: var(--muted); max-width: 70ch; }
-.ctl .conf td.num { white-space: nowrap; }
-.ctl .conf input { width: 84px; padding: 3px 5px; border: 1px solid var(--line); border-radius: 4px; background: transparent;
+/* The settings table is kept inside the tab's width: short rows, names that wrap, narrow fields. */
+.ctl .conf td, .ctl .conf th { padding: 3px 6px; }
+.ctl .conf td:first-child, .ctl .conf td.reach { white-space: normal; }
+.ctl .conf td.reach { font: 400 12px var(--font-body); min-width: 0; }
+.ctl .conf th small { display: block; font-size: 10px; letter-spacing: 0; text-transform: none; }
+.ctl .conf input { width: 68px; padding: 2px 4px; border: 1px solid var(--line); border-radius: 4px; background: transparent;
   color: var(--ink); font: 400 13px var(--font-mono); text-align: right; }
-.ctl .conf .have { display: inline-block; min-width: 84px; margin-left: 10px; color: var(--muted); }
+.ctl .conf .have { display: inline-block; min-width: 60px; margin-left: 6px; color: var(--muted); }
 .ctl .conf td.differs { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .ctl .conf td.differs .have { color: var(--accent); font-weight: 600; }
 .ctl .conf tfoot td { border-bottom: 0; }
@@ -45,4 +49,11 @@
 .ctl .pace svg { display: block; margin-bottom: 4px; border-bottom: 1px solid var(--line); overflow: visible; }
 .ctl .pace polyline { fill: color-mix(in srgb, var(--accent) 14%, transparent); stroke: var(--accent); stroke-width: 1.5;
   stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.ctl .conf tfoot button { margin-left: 6px; }
+.ctl .conf tfoot td { padding-top: 6px; }
+.ctl .conf tfoot button { margin-left: 4px; padding: 4px 8px; }
+/* In a narrow window what the controller holds stands under the field, not beside it. */
+@media (max-width: 1300px) {
+  .ctl .conf .have { display: block; min-width: 0; margin: 1px 0 0; font-size: 12px; }
+  .ctl .conf th small { display: none; }
+  .ctl .conf tfoot button { display: block; margin: 0 0 4px auto; }
+}

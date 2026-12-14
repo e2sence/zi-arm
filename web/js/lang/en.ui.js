@@ -108,8 +108,7 @@ export const VIEWS = ['Front', 'Back', 'Right', 'Left', 'Top', 'Bottom'];
 export const STEP = { label: 'Point label', labelHint: 'label', zone: 'Zone', pause: 'Pause, seconds', seconds: ', s', here: 'Here',
   hereTitle: 'Write the lens\'s current position into the step', run: 'Run only this step', up: 'Up', down: 'Down',
   remove: 'Delete the step', select: 'Select the step' };
-export const CONF = { setting: 'Setting', apply: 'Write to controller', take: 'Take from controller',
+export const CONF = { setting: 'Setting', apply: 'Write', take: 'Take', columns: 'arm.json · controller',
   applyTitle: 'Write the values of arm.json into the controller and save them there. This joint\'s motor must be off',
   takeTitle: 'Take what the controller has now as the values of arm.json' };
-export const confColumn = (name) => name + ': in arm.json · in the controller';
 export const wantLabel = (joint, name) => `${joint}: ${name}, in arm.json`;

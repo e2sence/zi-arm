@@ -35,7 +35,11 @@ export function createTuning(app) {
     head.replaceChildren(); body.replaceChildren(); foot.replaceChildren();
     if (!controllers) return;
     const top = head.appendChild(el('tr'));
-    top.append(el('th', '', texts.CONF.setting), ...controllers.map((c) => el('th', 'num', texts.confColumn(c.name))));
+    top.append(el('th', '', texts.CONF.setting), ...controllers.map((c) => {
+      const th = el('th', 'num', c.name);
+      th.appendChild(el('small', '', texts.CONF.columns));
+      return th;
+    }));
     const names = (controllers.find((c) => !c.absent) || { settings: [] }).settings.map((s) => s.name);
     names.forEach((name, k) => {
       const tr = body.appendChild(el('tr'));
@@ -46,7 +50,7 @@ export function createTuning(app) {
     const reach = body.appendChild(el('tr'));
     reach.appendChild(el('td', '', texts.REACH));
     controllers.forEach((c) => {
-      const td = reach.appendChild(el('td', 'num', c.absent ? '—' : texts.reach(c.reach)));
+      const td = reach.appendChild(el('td', 'num reach', c.absent ? '—' : texts.reach(c.reach)));
       td.classList.toggle('differs', !c.absent && !c.reach.inside);
     });
     const actions = foot.appendChild(el('tr'));

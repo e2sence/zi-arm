@@ -63,7 +63,7 @@ export default {
   p36: 'Nothing on this tab moves the arm. "Answers" is how many times a controller answered out of the number of polls; lost answers mean a cable, the bus terminator or two equal ids. A controller fault clears by itself when the motors are off. The ids are set with the vendor\'s tool.',
   p37: 'Settings in the controllers',
   'conf-read': 'Read from the controllers',
-  p38: 'The field holds the value of arm.json, beside it is what the controller has now; a difference is highlighted. A number typed into the field is saved to arm.json; it reaches the controller with "Write to controller", with this joint\'s motor off. The last row is highlighted if the joint\'s range on the page is wider than the controller allows: the joint will stop there, and switching on beyond the limit gives fault 39.',
+  p38: 'The field holds the value of arm.json, beside it is what the controller has now; a difference is highlighted. A number typed into the field is saved to arm.json; it reaches the controller with "Write", with this joint\'s motor off. The last row is highlighted if the joint\'s range on the page is wider than the controller allows: the joint will stop there, and switching on beyond the limit gives fault 39.',
   p39: 'Velocity and acceleration of the joints',
   p40: 'Joint',
   p41: 'Velocity, deg/s',

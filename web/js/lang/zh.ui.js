@@ -108,8 +108,7 @@ export const VIEWS = ['前', '后', '右', '左', '上', '下'];
 export const STEP = { label: '点的标签', labelHint: '标签', zone: '检测区', pause: '暂停，秒', seconds: '，秒', here: '取当前',
   hereTitle: '把镜头当前位置写入该步骤', run: '只执行这一步', up: '上移', down: '下移',
   remove: '删除步骤', select: '选择步骤' };
-export const CONF = { setting: '参数', apply: '写入控制器', take: '取自控制器',
+export const CONF = { setting: '参数', apply: '写入', take: '取回', columns: 'arm.json · 控制器',
   applyTitle: '把 arm.json 中的值写入控制器并保存在其中。该轴电机必须关闭',
   takeTitle: '把控制器中当前的值作为 arm.json 的值' };
-export const confColumn = (name) => name + '：arm.json · 控制器';
 export const wantLabel = (joint, name) => `${joint}：${name}，arm.json`;
