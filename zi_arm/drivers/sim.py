@@ -44,5 +44,8 @@ class SimBus:
     async def write_settings(self, cid, values):
         self.kept[cid].update(values)
 
+    async def set_output(self, cid, turns):
+        self.pos[cid] = turns
+
     async def close(self):
         pass

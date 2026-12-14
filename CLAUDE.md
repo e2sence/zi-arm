@@ -138,6 +138,10 @@ before: `~/arm.json.before-j4-absent`) and the service runs with three joints. T
 zeros: J1 reads 137 and J3 -112 degrees of the page, both outside the page's range and J1 outside its
 controller's limits. Zeros of J1 and J3 are to be declared again.
 
+The same day: the controllers of J1 and J3 were zeroed where the owner had declared the zeros (vendor's
+tool, service stopped; `zero` of both is 0 in the station's arm.json; copy before: `~/arm.json.before-rezero`).
+At his word joint set-up now zeroes the controller with the joint (D35): on `main`, not on the station.
+
 Next, in order:
 
 1. The rest of docs/FIRST_RUN.md when J3 and J4 are installed: ids, calibration before the

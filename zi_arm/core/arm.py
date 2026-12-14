@@ -7,7 +7,8 @@ from ..domain.errors import Refusal
 from .cycle import Cycle
 from .joints import Joints
 from .motion import Motion
-from .ports import Garbled, MODE_NAMES, Pushable, Tunable
+from .bench import Bench
+from .ports import MODE_NAMES, Pushable
 
 
 class Arm:
@@ -21,6 +22,7 @@ class Arm:
         self.envelope = Envelope(cfg.get("travel"), cfg.get("tolerance_deg", 0.5))
         self.cycle = Cycle(bus, self.joints, cfg.get("rate_hz", 50))
         self.motion = Motion(self.cycle, self.joints, self.envelope, cfg)
+        self.bench = Bench(self.cycle, self.joints, self.motion, self.absent)
 
     async def start(self):
         await self.cycle.start()
@@ -109,61 +111,6 @@ class Arm:
         for j, d, (lo, hi) in zip(self.joints, degrees, self.joints.limits):
             if d is not None and not self.cycle.powered(j["id"]):
                 self.cycle.bus.push(j["id"], self.joints.turns(j, max(lo, min(hi, d))))
-
-    # ---- setting up -------------------------------------------------------------
-    def _still(self):
-        if self.motion.busy:
-            raise Refusal("busy")
-
-    def zero(self, at):
-        """Declare where the joints are: at[i] degrees for joint i, None to leave it.
-        The operator has put the arm in a known pose; nothing moves."""
-        self._still()
-        for i, (angle, (lo, hi)) in enumerate(zip(at, self.joints.limits)):
-            if angle is not None and not lo <= angle <= hi:
-                raise Refusal("joint_limit", joint=i + 1, angle=round(angle, 1), min=lo, max=hi)
-        for i, angle in enumerate(at):
-            if angle is not None:
-                self.joints.set_zero(i, self.cycle.state[self.joints.ids[i]].position, angle)
-        return self.joints.calibration()
-
-    def flip(self, index):
-        """Reverse the direction in which joint `index` counts; its present angle stays."""
-        self._still()
-        if not 0 <= index < len(self.joints):
-            raise Refusal("bad_command", field="joint")
-        self.joints.flip(index, self.cycle.state[self.joints.ids[index]].position)
-        return self.joints.calibration()
-
-    # ---- the controllers' own settings ---------------------------------------------
-    def controller_of(self, index):
-        if not 0 <= index < len(self.joints):
-            raise Refusal("bad_command", field="joint")
-        j = self.joints.cfg[index]
-        if j["id"] in self.absent or not isinstance(self.cycle.bus, Tunable):
-            raise Refusal("no_controller", joint=j["name"])
-        return j
-
-    async def tuning(self, index, names):
-        """What the controller of joint `index` holds under these names."""
-        j = self.controller_of(index)
-        return await self._asked(j, self.cycle.bus.read_settings(j["id"], names))
-
-    async def _asked(self, j, talk):
-        try:
-            return await talk
-        except asyncio.TimeoutError:
-            raise Refusal("no_answer", joints=[j["name"]])
-        except Garbled as said:
-            raise Refusal("bad_answer", joint=j["name"], said=str(said))
-
-    async def tune(self, index, values):
-        """Write settings into the controller of joint `index`, to be kept. Only with its motor off:
-        a controller faults when its settings change under a running motor."""
-        j = self.controller_of(index)
-        if self.cycle.powered(j["id"]):
-            raise Refusal("motor_on", joint=j["name"])
-        await self._asked(j, self.cycle.bus.write_settings(j["id"], values))
 
     # ---- moves ------------------------------------------------------------------
     async def move(self, degrees, timeout=30.0):

@@ -27,6 +27,9 @@ class SplitBus:
     async def write_settings(self, cid, values):
         await self._of(cid).write_settings(cid, values)
 
+    async def set_output(self, cid, turns):
+        await self._of(cid).set_output(cid, turns)
+
     async def close(self):
         await self._stand_in.close()
         await self._installed.close()

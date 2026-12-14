@@ -166,11 +166,11 @@ class MoteusSettings(unittest.TestCase):
     def test_an_answer_that_is_not_a_number_is_a_refusal(self):
         arm = Arm(settings(), self.bus)                 # not started: only the settings path is used
         with self.assertRaises(Refusal) as r:
-            asyncio.run(arm.tuning(0, ["servo.no_such_setting"]))
+            asyncio.run(arm.bench.tuning(0, ["servo.no_such_setting"]))
         self.assertEqual((r.exception.code, r.exception.params["joint"]), ("bad_answer", "J1"))
         self.assertIn("servo.no_such_setting", r.exception.params["said"])
         with self.assertRaises(Refusal) as r:
-            asyncio.run(arm.tune(0, {"servo.no_such_setting": 1}))
+            asyncio.run(arm.bench.tune(0, {"servo.no_such_setting": 1}))
         self.assertEqual(r.exception.code, "bad_answer")
 
     def test_a_controller_that_does_not_answer_is_a_refusal_not_a_wait(self):
@@ -180,7 +180,7 @@ class MoteusSettings(unittest.TestCase):
         async def go():
             cfg = settings()
             arm = Arm(cfg, self.bus)                    # not started: only the settings path is used
-            return await arm.tuning(0, ["servo.pid_position.kp"])
+            return await arm.bench.tuning(0, ["servo.pid_position.kp"])
         with self.assertRaises(Refusal) as r:
             asyncio.run(go())
         self.assertEqual(r.exception.code, "no_answer")

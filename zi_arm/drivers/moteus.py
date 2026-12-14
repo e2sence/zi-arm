@@ -110,5 +110,15 @@ class MoteusBus:
         except self._moteus.CommandError as e:
             raise Garbled(str(e))
 
+    async def set_output(self, cid, turns):
+        """The three lines the vendor's moteus_tool sends for --set-offset (moteus_tool.py, do_set_offset)."""
+        await self._fresh(cid)
+        try:
+            await self._say(cid, "d cfg-set-output %r" % float(turns))
+            await self._say(cid, "conf write")
+            await self._say(cid, "d rezero %r" % float(turns))
+        except self._moteus.CommandError as e:
+            raise Garbled(str(e))
+
     async def close(self):
         pass

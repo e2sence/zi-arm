@@ -37,13 +37,6 @@ class Joints:
         j = self.cfg[index]
         j["zero"] = turns - j.get("sign", 1) * angle / 360.0
 
-    def flip(self, index, turns):
-        """Reverse a joint's direction, keeping the angle it reads at controller position `turns`."""
-        j = self.cfg[index]
-        angle = self.degrees(j, turns)
-        j["sign"] = -j.get("sign", 1)
-        self.set_zero(index, turns, angle)
-
     def calibration(self):
         """What setting up the joints decides: [{"name", "id", "zero", "sign"}]."""
         return [{"name": j["name"], "id": j["id"], "zero": round(j.get("zero", 0.0), 6), "sign": j.get("sign", 1)}

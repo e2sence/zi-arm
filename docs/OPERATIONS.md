@@ -106,13 +106,14 @@ where each joint's zero is and which way it counts. On the page: "Joint set-up" 
    angle: J1 and J2 counter-clockwise seen from above is positive, J3 the same, J4 positive is
    up. If a joint counts the other way, press its "↔".
 3. Put the arm in the reference pose: links 1 and 2 in one straight line along the table's X
-   axis, the phone's long side across it, the lift bars level (check them with a spirit level;
-   with its motor off the lift rests on its stop, so switch the motors on and bring it level
-   with the J4 slider first).
+   axis, the phone's long side across it, the lift bars level (check them with a spirit level).
+   The motors must be off, the lift's too: prop the lift level, it rests on its stop otherwise.
 4. Press "Take this pose as the zeros of all joints", or "0° here" for one joint at a time.
 
-The result is written to `zero` and `sign` in arm.json. Nothing moves during set-up, and it is
-refused while the arm is moving. It must be repeated if a motor, a magnet or a controller is
+Each controller is told to count from its joint's zero and keeps that, so its limits of travel
+lie about the same zero as the page's range (D35); `sign` goes to arm.json, where `zero` is then
+0. Nothing moves during set-up. It is refused while the arm is moving and for a joint whose
+motor is on. It must be repeated if a motor, a magnet or a controller is
 remounted.
 
 After set-up, check `gravity_nm` on the lift: with the motors on and the bars level, the lift
@@ -132,13 +133,13 @@ and the page's "Controllers" tab shows both side by side, a difference marked:
   the vendor's tools.
 - The last row says where each controller lets its joint go, in the joint's degrees. A marked
   cell means the page's range for that joint (`min`..`max`) reaches outside it: the joint will
-  stop there and a move will not end, and switching on beyond it is fault 39. It happens when a
-  joint's zero is declared from the page far from where its controller was zeroed. Zero the
-  controller itself at the joint's zero (docs/FIRST_RUN.md), or change its limits of travel.
+  stop there and a move will not end, and switching on beyond it is fault 39. Change the
+  controller's limits of travel, or declare the joint's zero again in joint set-up: that zeroes
+  the controller too.
 
 Tuning a joint: release the motors, type the gain, write, switch the motors on, try. A
-controller's zero (`motor_position.output.offset`), its id and motor calibration are not kept
-here: they belong to the unit and are set with the vendor's tool (docs/FIRST_RUN.md).
+controller's id and motor calibration are not kept here: they belong to the unit and are set
+with the vendor's tool (docs/FIRST_RUN.md). Its zero is set by joint set-up, above.
 
 ## Speed and acceleration of the joints
 

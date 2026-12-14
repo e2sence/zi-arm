@@ -26,19 +26,29 @@ def _idle(session):
         raise Refusal("busy")
 
 
+async def _declared(session, work):
+    """A controller that stops answering part of the way leaves the joints before it zeroed: the
+    file must say what the controllers now hold, so it is written before the refusal goes on."""
+    try:
+        return await work
+    except Refusal:
+        _keep(session, session.arm.joints.calibration())
+        raise
+
+
 async def zero(session, msg):
     """at: degrees for each joint as the arm stands now, null to leave a joint."""
     at = fields.angles(msg, "at", len(session.arm.joints))
     if all(a is None for a in at):
         raise Refusal("bad_command", field="at")
     _idle(session)
-    calibration = session.arm.zero(at)
+    calibration = await _declared(session, session.arm.bench.zero(at))
     return {"joints": calibration, "saved": _keep(session, calibration)}
 
 
 async def flip(session, msg):
     _idle(session)
-    calibration = session.arm.flip(fields.integer(msg, "joint"))
+    calibration = await _declared(session, session.arm.bench.flip(fields.integer(msg, "joint")))
     return {"joints": calibration, "saved": _keep(session, calibration)}
 
 

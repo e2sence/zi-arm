@@ -7,6 +7,7 @@ from zi_arm.app import commands
 from zi_arm.app.programs import Programs
 from zi_arm.app.session import Session
 from zi_arm.core.joints import Joints
+from zi_arm.core.ports import MODE_STOPPED
 from zi_arm.domain.errors import Refusal
 
 
@@ -20,15 +21,6 @@ class JointMaths(unittest.TestCase):
         self.assertAlmostEqual(self.j.degrees(self.j.cfg[0], 0.3125 + 0.25), 90.0)
         self.j.set_zero(0, 0.3125, angle=45.0)
         self.assertAlmostEqual(self.j.degrees(self.j.cfg[0], 0.3125), 45.0)
-
-    def test_flip_keeps_the_present_angle_and_reverses_the_count(self):
-        self.j.set_zero(0, 0.1)
-        here = 0.1 + 30 / 360.0
-        self.j.flip(0, here)
-        self.assertEqual(self.j.cfg[0]["sign"], -1)
-        self.assertAlmostEqual(self.j.degrees(self.j.cfg[0], here), 30.0)
-        self.assertAlmostEqual(self.j.degrees(self.j.cfg[0], here + 10 / 360.0), 20.0)
-        self.assertAlmostEqual(self.j.turns(self.j.cfg[0], 20.0), here + 10 / 360.0)
 
     def test_calibration_lists_what_set_up_decides(self):
         self.assertEqual(self.j.calibration(), [{"name": "J1", "id": 1, "zero": 0.0, "sign": 1}])
@@ -51,15 +43,13 @@ def station(body, store=None):
 class SetUp(unittest.TestCase):
     def test_declaring_a_pose_changes_the_reading_and_moves_nothing(self):
         async def body(s, do):
-            before = s.arm.cycle.state[1].position
             reply = await do(op="zero", at=[0, 0, 0, 0])
-            return before, s.arm.cycle.state[1].position, s.state()["q"], reply
-        before, after, q, reply = station(body)
-        self.assertEqual(before, after)
+            return s.arm.cycle.state[1], s.state()["q"], reply
+        state, q, reply = station(body)
+        self.assertEqual((state.mode, state.velocity), (MODE_STOPPED, 0.0))
         for angle in q:
             self.assertAlmostEqual(angle, 0.0, delta=1e-6)
         self.assertEqual((reply["saved"], [j["name"] for j in reply["joints"]]), (False, ["J1", "J2", "J3", "J4"]))
-        self.assertAlmostEqual(reply["joints"][0]["zero"], 60 / 360.0, places=5)       # it woke up at 60 degrees
 
     def test_one_joint_at_a_given_angle(self):
         async def body(s, do):
@@ -71,8 +61,8 @@ class SetUp(unittest.TestCase):
 
     def test_after_zeroing_moves_go_by_the_new_angles(self):
         async def body(s, do):
-            start = s.arm.cycle.state[1].position
             await do(op="zero", at=[0, -120, 0, 0])
+            start = s.arm.cycle.state[1].position
             await do(op="power")
             await do(op="joints", q=[10, -120, 0, 0])
             return s.arm.cycle.state[1].position - start, s.state()["q"][0]
@@ -102,7 +92,7 @@ class SetUp(unittest.TestCase):
         self.assertTrue(first["saved"] and second["saved"])
         saved = store.data
         self.assertEqual([j["sign"] for j in saved["joints"]], [1, 1, -1, 1])
-        self.assertAlmostEqual(saved["joints"][1]["zero"], -120 / 360.0, places=5)
+        self.assertEqual([j["zero"] for j in saved["joints"]], [0.0, 0.0, 0.0, 0.0])   # the controllers count from there
         for j in saved["joints"]:
             j.pop("zero"), j.pop("sign")
         for j in document["joints"]:

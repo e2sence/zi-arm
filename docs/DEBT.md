@@ -79,5 +79,8 @@ recorded hardware run.
     To see on the station: a lift move that cannot arrive must end with the lift standing where
     it was and the other three joints free.
 16. **Nothing stops a joint's range on the page from lying outside its controller's limits.**
-    The Controllers tab shows it once the settings are read (D31); a zero declared from the page
-    can still make it so, and the first sign is a move that never ends or fault 39.
+    The Controllers tab shows it once the settings are read (D31). A zero declared from the page
+    no longer causes it (D35); limits typed apart by hand still can. D35 has run on the simulated
+    arm and against a stand-in for the vendor's console, not on the station. It also made setting
+    up the lift awkward: its zero is declared with the motor off, so the bars are propped level
+    by hand; a way to declare the lift's zero from its lower stop at a known angle is not made.

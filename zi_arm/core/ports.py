@@ -57,3 +57,7 @@ class Tunable(Protocol):
 
     async def write_settings(self, cid: int, values: Dict[str, float]) -> None:
         """Set the values and make the controller keep them over a power cycle. Moves nothing."""
+
+    async def set_output(self, cid: int, turns: float) -> None:
+        """Make the controller count the place where its joint stands now as `turns`, and keep that
+        over a power cycle. Moves nothing; only for a motor that is off."""

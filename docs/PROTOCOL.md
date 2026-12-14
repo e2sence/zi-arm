@@ -101,7 +101,9 @@ If a step fails or the operator stops, the service is told to drop the board. Wi
 ### Setting up the joints
 
 Done once after assembly (docs/OPERATIONS.md). Neither command moves the arm; both are refused
-with `busy` while it is moving. Both reply `{"joints": [{"name", "id", "zero", "sign"}],
+with `busy` while it is moving. `zero` and `flip` also make the joint's controller count from
+the joint's zero and keep it (D35), so they are refused with `motor_on` for a joint whose motor
+is on, and with `no_answer` or `bad_answer` when its controller does not take it. Both reply `{"joints": [{"name", "id", "zero", "sign"}],
 "saved": true | false}`; `saved` is false when the process runs from the example settings.
 
 | op | fields | effect |
@@ -220,7 +222,7 @@ Refusals (`error.code`, `fault.code`, `note.code` with kind `refused`):
 | `no_recording` | `name` | |
 | `busy` | | the arm is moving; stop it first |
 | `sim_only` | | only a simulated arm can do this |
-| `motor_on` | `joint` | the joint's motor is on; its controller's settings are written only with it off |
+| `motor_on` | `joint` | the joint's motor is on; its controller's settings and zero are written only with it off |
 | `no_controller` | `joint` | the joint is not installed, or the bus cannot reach controller settings |
 | `no_answer` | `joints` | controllers do not answer |
 | `bad_answer` | `joint`, `said` | the controller answered a question about its settings with something else: `said` is the setting and the controller's words; nothing was taken from it |

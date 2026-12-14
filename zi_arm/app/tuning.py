@@ -36,7 +36,7 @@ async def _one(session, index):
     joint = arm.joints.cfg[index]
     if joint["id"] in arm.absent:
         return {"name": joint["name"], "absent": True, "settings": []}
-    have, want = await arm.tuning(index, SETTINGS), _wanted(joint)
+    have, want = await arm.bench.tuning(index, SETTINGS), _wanted(joint)
     lo, hi, inside = arm.joints.reach(index, have["servopos.position_min"], have["servopos.position_max"])
     return {"name": joint["name"], "absent": False,
             "settings": [{"name": n, "want": want.get(n), "have": have[n]} for n in SETTINGS],
@@ -62,7 +62,7 @@ async def conf_want(session, msg):
         raise Refusal("bad_command", field="name")
     value = fields.number(msg, "value")
     joint = session.arm.joints.cfg[index]
-    session.arm.controller_of(index)                      # refuses a joint that has no controller
+    session.arm.bench.controller_of(index)                      # refuses a joint that has no controller
     joint["controller"] = dict(joint.get("controller", {}), **{name: value})
     return {"saved": _keep(session, joint), "controller": await _one(session, index)}
 
@@ -72,9 +72,9 @@ async def conf_apply(session, msg):
     index = _index(session, msg)
     values = _wanted(session.arm.joints.cfg[index])
     if not values:
-        session.arm.controller_of(index)
+        session.arm.bench.controller_of(index)
         raise Refusal("bad_command", field="controller")
-    await session.arm.tune(index, values)
+    await session.arm.bench.tune(index, values)
     return {"controller": await _one(session, index)}
 
 
@@ -82,7 +82,7 @@ async def conf_take(session, msg):
     """Take what the controller holds now as the wanted values (after tuning by hand)."""
     index = _index(session, msg)
     joint = session.arm.joints.cfg[index]
-    have = await session.arm.tuning(index, SETTINGS)
+    have = await session.arm.bench.tuning(index, SETTINGS)
     joint["controller"] = {n: round(v, 6) for n, v in have.items() if v is not None}
     return {"saved": _keep(session, joint), "controller": await _one(session, index)}
 

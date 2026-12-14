@@ -360,3 +360,31 @@ Checked on 2026-12-10: building from `arm_assembly_6.step` gives the model in th
 (42 bodies, the same triangle count within two, boxes within 0.23 mm), and the study gives
 the numbers of D5 again.
 Lost: writing a STEP reader ourselves; keeping the model as a file nobody can remake.
+
+## D35. Declaring a joint's zero zeroes its controller (2026-12-14)
+
+A zero declared from the page changed `zero` in arm.json and nothing else. The controller went
+on counting from its own zero, and its limits of travel are counted from there: after a zero
+declared far from the controller's, the joint stood outside those limits, stopped short of
+targets (J1 at +7 degrees, 2026-12-07) and refused to switch on with fault 39 (J1 and J3 after
+the rebuild of 2026-12-14). The owner's word: accepting a zero in joint set-up must zero
+everything.
+
+So `zero` and `flip` tell the controller itself to count its present place as the joint's angle,
+by the joint's sign, and to keep that: the three console lines the vendor's `moteus_tool
+--set-offset` sends (`d cfg-set-output`, `conf write`, `d rezero`). After it `zero` in arm.json is
+0 and the controller's limits lie about the joint's zero. A joint without a controller (`absent`)
+keeps the difference in `zero` as before.
+
+It is done only with the joint's motor off (`motor_on` otherwise, nothing changed): a count
+that jumps under a running motor is a jump of the motor. All chosen joints are checked before
+any is written. A controller that stops answering part of the way leaves the ones before it
+zeroed; the file is then written to say what the controllers hold, and the refusal follows.
+
+Set-up and the controllers' settings moved out of `core/arm.py` into `core/bench.py`
+(`arm.bench`), for the 200 lines.
+
+Lost: declaring a zero with the motors holding. The lift cannot be brought level with its own
+motor for set-up any more: it is propped level, motor off (docs/DEBT.md, 16).
+Not seen on the station yet: the command itself. The same three lines were sent there by the
+vendor's tool on 2026-12-14 for J1 and J3, and the limits then lay about the new zeros.

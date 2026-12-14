@@ -135,7 +135,9 @@ Fault 36: the motor is not calibrated (stage 2).
 
 Open http://<host>:8080/. Motors are off. Follow "Setting up the joints" in
 docs/OPERATIONS.md: check each joint's direction by hand, put the arm in the reference pose,
-take it as the zeros. The model on the page must now stand as the arm stands.
+take it as the zeros. The model on the page must now stand as the arm stands. Taking
+the zeros moves each controller's own zero to the exact place too (D35), so the limits of stage 4
+stay about it.
 
 Ready when: moving each joint by hand moves the same joint of the model the same way.
 
