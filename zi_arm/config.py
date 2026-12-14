@@ -45,6 +45,10 @@ def check(cfg, path="settings"):
     for key in ("L1", "L2", "lift_bar", "lens_ahead", "lens_height"):
         if not isinstance(cfg["geometry"].get(key), (int, float)):
             raise ConfigError("%s: geometry.%s must be a number" % (path, key))
+    zero = cfg["geometry"].get("zero_pose")
+    if zero is not None and not (isinstance(zero, list) and len(zero) == len(cfg["joints"])
+                                 and all(isinstance(a, (int, float)) and not isinstance(a, bool) for a in zero)):
+        raise ConfigError("%s: geometry.zero_pose must be an angle for each joint" % path)
     ids = [j.get("id") for j in cfg["joints"]]
     if len(set(ids)) != len(ids):
         raise ConfigError("%s: two joints share a controller id" % path)

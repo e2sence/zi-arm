@@ -84,3 +84,8 @@ recorded hardware run.
     arm and against a stand-in for the vendor's console, not on the station. It also made setting
     up the lift awkward: its zero is declared with the motor off, so the bars are propped level
     by hand; a way to declare the lift's zero from its lower stop at a known angle is not made.
+17. **A zero pose that is not the straight arm (D37) has run on the simulated arm only**, and no
+    `zero_pose` is set on the station. Not known: how exactly a bent pose can be put by hand (the
+    lens over a point of the table, the frame square), and what error in it does to the frames.
+    The collision study's head turns (`travel.clear`, D5) are counted from the straight arm and
+    must be moved by `zero_pose` by hand when it is set; nothing checks that.

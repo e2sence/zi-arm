@@ -120,21 +120,25 @@ export function sceneKey(st, ghost, shown) {
 }
 
 // The zero pose seen from above, for joint set-up, in millimetres with X to the right and Y up
-// the page (SVG's y is turned over): the links in one line along X, and for each turning joint
-// the sector it may travel, counted from that line; a range need not be even about its zero.
-export function zeroSketch(g, field, joints, r = 95) {
-  const ahead = g.lift_bar + g.lens_ahead, axes = [0, g.L1, g.L1 + g.L2], lens = axes[2] + ahead;
-  const at = (cx, deg) => [cx + r * Math.cos(deg * Math.PI / 180), -r * Math.sin(deg * Math.PI / 180)]
-    .map((v) => +v.toFixed(1)).join(' ');
-  const half = Math.max(field.size / 2, r) + 25;
+// the page (SVG's y is turned over). zero is what the process says of that pose: the three axes
+// and the lens, and the direction of each link. A joint's sector is the travel min..max counted
+// from its link as it lies in this pose, so it shows how far the joint goes either way from zero.
+export function zeroSketch(zero, field, joints, r = 95) {
+  const n = (v) => +v.toFixed(1), pts = zero.points.map(([x, y]) => [x, -y]);
+  const at = ([cx, cy], deg) => n(cx + r * Math.cos(deg * Math.PI / 180)) + ' ' + n(cy - r * Math.sin(deg * Math.PI / 180));
+  const xs = pts.map((p) => p[0]).concat(field.x0, field.x0 + field.size);
+  const ys = pts.map((p) => p[1]).concat(-field.size / 2, field.size / 2);
+  const pad = r + 30, left = Math.min(...xs) - pad, top = Math.min(...ys) - pad;
   return {
-    box: [-r - 25, -half, lens + r + 90, 2 * half],     // the phone reaches 39 mm past the lens
-    line: axes.concat(lens).map((x) => x + ',0').join(' '),
-    lens,
+    box: [left, top, Math.max(...xs) + pad - left, Math.max(...ys) + pad - top].map(n),
+    line: pts.map((p) => p.map(n).join()).join(' '),
+    axes: pts.slice(0, 3).map((p) => p.map(n)),
+    lens: pts[3].map(n),
+    head: -zero.turn[2],                               // the phone's turn in the picture, clockwise as SVG counts
     field: [field.x0, -field.size / 2, field.size, field.size],
-    sectors: axes.map((cx, i) => {
-      const { min, max } = joints[i];                  // positive is counter-clockwise seen from above
-      return `M ${cx} 0 L ${at(cx, min)} A ${r} ${r} 0 ${max - min > 180 ? 1 : 0} 0 ${at(cx, max)} Z`;
+    sectors: pts.slice(0, 3).map((c, i) => {           // positive is counter-clockwise seen from above
+      const { min, max } = joints[i], from = zero.turn[i];
+      return `M ${n(c[0])} ${n(c[1])} L ${at(c, from + min)} A ${r} ${r} 0 ${max - min > 180 ? 1 : 0} 0 ${at(c, from + max)} Z`;
     }),
   };
 }

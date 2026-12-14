@@ -7,9 +7,14 @@ is no authentication and no encryption.
 
 What does not change while the process runs.
 
-    {"protocol": 4, "sim": true, "inspection": "live", "geometry": {...}, "field": {"x0": 280, "size": 300},
+    {"protocol": 5, "sim": true, "inspection": "live", "geometry": {...}, "field": {"x0": 280, "size": 300},
      "joints": [{"name": "J1", "min": -170, "max": 170, "id": 1, "port": 1}, ...], "z": [110.4, 260.4],
-     "rate_hz": 50, "watchdog_ms": 500}
+     "rate_hz": 50, "watchdog_ms": 500,
+     "zero": {"points": [[0, 0], [220, 0], [440, 0], [648, 0]], "turn": [0, 0, 0], "pose": [648, 0, 185.4, 0]}}
+
+`zero` describes the pose in which every joint reads zero (arm.json, `geometry.zero_pose`), for the
+picture in joint set-up: `points` are the axes of J1, J2, J3 and the lens seen from above, mm;
+`turn` the directions of link 1, link 2 and the head from the X axis, degrees; `pose` the lens.
 
 `id` is the joint's controller and `port` the pi3hat port it is wired to (arm.json, `bus_map`).
 A joint may carry `"absent": true`: it is not installed yet and the process stands in for it; what
@@ -28,6 +33,9 @@ Version 3 (2026-12-07): the page reads each joint's pace at start (`pace_read`);
 
 Version 4 (2026-12-07): a recording of the motion journal is asked for with
 `POST /api/recording`; the command `journal_load` is gone (docs/DECISIONS.md, D33).
+
+Version 5 (2026-12-14): `hello` gained `zero`; joint angles everywhere are counted from the zero
+pose of the settings, which need not be the straight arm (D37).
 
 ## POST /api/command
 

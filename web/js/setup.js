@@ -33,22 +33,23 @@ export function createSetup(app) {
   return {
     // The picture of the zero pose with each joint's range, from what the process says at start.
     limits(hello) {
-      const k = zeroSketch(hello.geometry, hello.field, hello.joints), svg = $('setup-sketch');
+      const k = zeroSketch(hello.zero, hello.field, hello.joints), svg = $('setup-sketch');
       const [field, line, phone] = svg.children, NS = svg.namespaceURI;
       svg.setAttribute('viewBox', k.box.join(' '));
       ['x', 'y', 'width', 'height'].forEach((a, i) => field.setAttribute(a, k.field[i]));
       line.setAttribute('points', k.line);
-      phone.setAttribute('x', k.lens - 39);
+      phone.setAttribute('transform', `translate(${k.lens.join()}) rotate(${k.head})`);
       k.sectors.forEach((d, i) => {
         const path = document.createElementNS(NS, 'path'), name = document.createElementNS(NS, 'text');
         path.setAttribute('d', d);
         name.textContent = 'J' + (i + 1);
-        name.setAttribute('x', d.split(' ')[1] - 14);
-        name.setAttribute('y', 46);
+        name.setAttribute('x', k.axes[i][0] + 12);
+        name.setAttribute('y', k.axes[i][1] + 42);
         svg.insertBefore(path, line);
         svg.append(name);
       });
       rows.forEach((r, i) => { r.range.textContent = texts.travel(hello.joints[i]); });
+      $('setup-pose').textContent = texts.zeroPose(hello.zero.pose);
     },
     render() {
       const st = S.st, usable = S.live && !!st && !st.busy;

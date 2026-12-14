@@ -157,3 +157,6 @@ export const degrees = (v) => v.toFixed(1).replace('.', ',') + '°';
 // A joint's range beside its zero in joint set-up: "ход −10…+135°".
 const signed = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
 export const travel = (j) => `ход ${signed(j.min)}…${signed(j.max)}°`;
+// Where the lens is in the zero pose, to check the arm against the table.
+export const zeroPose = ([x, y, z, yaw]) => `В этой позе объектив над точкой X ${Math.round(x)}, Y ${Math.round(y)} мм стола, `
+  + `на высоте ${Math.round(z)} мм, кадр повёрнут на ${Math.round(yaw)}°.`;

@@ -101,6 +101,7 @@ async function start() {
       S.inspection = hello.inspection;
       manual.limits(hello);
       setup.limits(hello);
+      arm.zero(hello.geometry.zero_pose);
       controllers.limits(hello);
       overlay = createOverlay(scene, hello.field, ['dim-x', 'dim-y', 'dim-z'].map($));
       break;

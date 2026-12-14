@@ -9,7 +9,7 @@ import asyncio
 
 from ..domain.errors import Refusal
 
-PROTOCOL = 4
+PROTOCOL = 5
 # every note code a state may carry besides refusal codes; the page must have words for each
 NOTES = ("arrived", "lift_done", "parked", "stopped", "powered", "limp", "tour_done", "program_done",
          "tour_point", "shot", "board_started", "zone_checked", "board_done")
@@ -36,7 +36,7 @@ class Session:
         """What does not change while the process runs."""
         a = self.arm
         return {"protocol": PROTOCOL, "sim": self.sim, "inspection": self.inspection,
-                "geometry": a.geometry, "field": a.field,
+                "geometry": a.geometry, "field": a.field, "zero": a.zero_view(),
                 "joints": [{"name": j["name"], "min": lo, "max": hi, "id": j["id"], "port": a.wiring.get(j["id"]),
                             "absent": j["id"] in a.absent}
                            for j, (lo, hi) in zip(a.joints, a.joints.limits)],

@@ -55,6 +55,14 @@ class Arm:
         t = self.targets()
         return None if None in t else [round(v, 2) for v in kin.fk(t, self.geometry)]
 
+    def zero_view(self):
+        """The pose in which every joint reads zero, for the page's set-up picture: the axes and the
+        lens from above, the directions of the links and the head, and the pose of the lens."""
+        still = [0.0] * len(self.joints)
+        points, turn = kin.plan(still, self.geometry)
+        return {"points": [[round(v, 1) for v in p] for p in points], "turn": [round(a, 2) for a in turn],
+                "pose": [round(v, 1) for v in kin.fk(still, self.geometry)]}
+
     def z_range(self):
         lo, hi = self.joints.limits[self.envelope.lift]
         return kin.lens_z(self.geometry, lo), kin.lens_z(self.geometry, hi)

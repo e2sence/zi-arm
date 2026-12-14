@@ -61,11 +61,13 @@ export function createArm(scene, data) {
     return g;
   }
 
+  let zero = [0, 0, 0, 0];                             // what each joint's zero is from the straight arm, the bars level
+
   function pose(g, q) {
-    const lift = rad(q[3]);
-    g.g1.rotation.z = rad(q[0]);
-    g.g2.rotation.z = rad(q[1]);
-    g.g3.rotation.z = rad(q[2]);
+    const lift = rad(q[3] + zero[3]);
+    g.g1.rotation.z = rad(q[0] + zero[0]);
+    g.g2.rotation.z = rad(q[1] + zero[1]);
+    g.g3.rotation.z = rad(q[2] + zero[2]);
     g.drive.rotation.y = -lift;
     g.follow.rotation.y = -lift;
     g.head.position.set(m.LP * (Math.cos(lift) - 1), 0, m.LP * Math.sin(lift));  // the head stays level on the bars
@@ -76,6 +78,8 @@ export function createArm(scene, data) {
 
   return {
     pose: (q) => pose(solid, q),
+    // The zero pose from the settings (geometry.zero_pose), told once the process has answered.
+    zero: (angles) => { zero = angles || zero; },
     // Joint angles for the ghost, or null to hide it.
     ghost: (q) => { ghost.all.visible = !!q; if (q) pose(ghost, q); },
     show: (bought, hardware) => solid.items.forEach((it) => {

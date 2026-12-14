@@ -88,7 +88,7 @@ the same steps and sends nothing.
 | `watchdog_s` | sent with every command: a controller that hears nothing for this long leaves position mode by itself (default 0.5) |
 | `tolerance_deg` | how close counts as arrived |
 | `settle_s`, `rest_dps` | the arm is at rest when no joint has moved by more than `rest_dps` deg/s times `settle_s` within the last `settle_s` (0.15 degrees in 0.3 s by default); judged by position |
-| `geometry` | `L1`, `L2` link lengths; `lift_bar` bar length; `lens_ahead` lens ahead of the bar end; `lens_height` lens height with the bars level; `elbow` -1 or 1 |
+| `geometry` | `L1`, `L2` link lengths; `lift_bar` bar length; `lens_ahead` lens ahead of the bar end; `lens_height` lens height with the bars level; `elbow` -1 or 1; `zero_pose` [a1, a2, a3, a4] the pose in which every joint reads zero, as angles from the straight arm with the bars level (D37): all joint angles in this file (`min`, `max`, `park`, `travel`, `sim_start`) and on the page are counted from it; without it the straight arm |
 | `field` | the working square: `x0` near edge, `size` |
 | `travel` | self-collision rule: `joint` lift index, `turn` head-turn index, `above` lift angle safe for any head turn, `clear` head turns safe at any lift |
 | `joints[]` | `name`, `id`; `sign` 1/-1 and `zero` (turns) map the controller to the joint; `min`, `max` degrees; `velocity`, `accel` turns/s, turns/s^2; `torque` N*m limit; `hold` the joint carries weight; `park` its rest angle; `gravity_nm` holding torque with the bars level; `sim_start` where the simulated joint wakes up; `absent` true while the joint is not installed: the process stands in for it at `sim_start` (D25); `controller` the settings its controller should hold, by the controller's own names (below) |
@@ -105,12 +105,14 @@ where each joint's zero is and which way it counts. On the page: "Joint set-up" 
 2. Direction first. Turn each joint by hand the way the page's model should turn and watch its
    angle: J1 and J2 counter-clockwise seen from above is positive, J3 the same, J4 positive is
    up. If a joint counts the other way, press its "↔".
-3. Put the arm in the reference pose: links 1 and 2 in one straight line along the table's X
-   axis, the phone's long side across it, the lift bars level (check them with a spirit level).
-   The motors must be off, the lift's too: prop the lift level, it rests on its stop otherwise.
-   While the panel is open the page shows this pose: a picture from above, with the sector each
-   joint may travel from its zero (a range need not be even about the zero: `min` and `max` in
-   arm.json), and the translucent arm of the model standing in it.
+3. Put the arm in the zero pose. It is the one given in arm.json (`geometry.zero_pose`), a working
+   pose from which every joint travels little either way; without it, links 1 and 2 in one
+   straight line along the table's X axis, the phone's long side across it, the lift bars level.
+   While the panel is open the page shows the pose: a picture from above with the sector each
+   joint may travel from its zero (`min` and `max` in arm.json), the translucent arm of the model
+   standing in it, and in words the point of the table the lens is over, its height and the turn
+   of the frame, to check the arm against the table with a rule.
+   The motors must be off, the lift's too: prop the lift, it rests on its stop otherwise.
 4. Press "Take this pose as the zeros of all joints", or "0° here" for one joint at a time.
 
 Each controller is told to count from its joint's zero and keeps that, so its limits of travel

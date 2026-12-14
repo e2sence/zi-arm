@@ -142,10 +142,15 @@ The same day: the controllers of J1 and J3 were zeroed where the owner had decla
 tool, service stopped; `zero` of both is 0 in the station's arm.json; copy before: `~/arm.json.before-rezero`).
 At his word joint set-up now zeroes the controller with the joint (D35): on `main`, not on the station.
 
-Also on `main` and not on the station: joint set-up shows the zero pose and each joint's range (D36).
-The station was not reachable from the development machine that evening, so D35 and D36 wait for a
-deploy. Asked of the owner and not answered: uneven ranges for covering the field (page J1 and J3
--10..135, J2 -165..5 degrees; controllers 5 degrees wider), and whether the elbow folds to 161 degrees.
+Also on `main` and not on the station: joint set-up shows the zero pose and each joint's range (D36),
+and the zero pose is a working pose named in arm.json, `geometry.zero_pose` (D37, protocol 5): the
+owner wants every joint's zero inside its work and small travel either way; D36's "zero at the
+straight arm, uneven ranges" was a misreading of him. The station was not reachable from the
+development machine that evening, so D35..D37 wait for a deploy. To do on the station with him:
+choose the pose (proposed: the lens over the middle of the field, zero_pose 59.7, -119.4, 59.7, 0;
+the field then needs J1 and J3 -63..72 and J2 -42..85 degrees), set `min`, `max`, `travel.clear`
+and the controllers' limits to it, declare the zeros in that pose. Not known: whether the elbow
+folds to the 161 degrees from straight that the near edge of the field needs.
 
 Next, in order:
 

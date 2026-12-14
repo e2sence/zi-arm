@@ -399,3 +399,26 @@ draws the pose from above with each turning joint's sector `min`..`max`, names t
 each joint, and while it is open the model's translucent arm stands in the zero pose instead of
 the commanded one. Looked at in a browser on the simulated arm, with even and uneven ranges.
 Lost: nothing; the zero stays where the kinematics has it rather than in the middle of the travel.
+
+## D37. The joints' zero is a working pose named in the settings, not the straight arm (2026-12-14)
+
+D36 kept every joint's zero at the straight arm and let the ranges be uneven about it. That was a
+misreading of the owner: he wants each joint's zero inside its work, so that the travel either way
+is small, and the set-up to show that pose. With the zero at the straight arm the field needs
+J1 and J3 from -4 to +132 degrees and J2 from -161 to -35; counted from the pose with the lens
+over the middle of the field (shoulder 59.7, elbow -119.4, head 59.7 degrees from the straight
+arm) it needs J1 and J3 from -63 to +72 and J2 from -42 to +85.
+
+So `geometry.zero_pose` names the pose in which every joint reads zero, as angles from the
+straight arm with the bars level, and the kinematics adds it (`domain/kin.py`; still the one place,
+D4). Every joint angle elsewhere is the joint's own reading: limits, park, the travel rule's
+head turns and lift, programs' joint steps, the page. The controllers are zeroed in that pose
+(D35), so their limits can be even about zero and stay far from half a turn, where a controller's
+count can jump after power-on. The page is told the pose (`hello.zero`, protocol 5) and draws the
+picture, the translucent arm and the model from it; the picture's geometry comes from the server.
+
+Lost: a zero pose one can set with a straight edge alone. A bent pose is set against the table:
+the lens over a named point, at a named height, the frame square. How well that can be done by
+hand on the station is not known (docs/DEBT.md, 17).
+When `zero_pose` is changed, everything counted in joint angles changes meaning with it: `min`,
+`max`, `park`, `travel` in arm.json, joint steps in programs.json; the zeros are declared again.
