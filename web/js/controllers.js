@@ -2,7 +2,7 @@
 // The same facts as `python3 -m zi_arm --check`, live. Nothing here moves the arm.
 import { $, el } from './dom.js';
 import { controllerRow, cycleMargin } from './logic.js';
-import * as texts from './texts.js';
+import { texts } from './texts.js';
 
 const CELLS = ['name', 'id', 'port', 'answers', 'mode', 'fault', 'voltage', 'temperature', 'torque', 'turns', 'angle'];
 
@@ -35,7 +35,7 @@ export function createControllers(app) {
         // a joint that is not installed has no controller to report: its row stays empty
         const row = st && !hello.joints[i].absent ? controllerRow(st.joints[i], st.asked) : null, c = r.cells;
         r.tr.classList.toggle('bad', !!row && row.alarm);
-        c.answers.textContent = row ? row.answers : '—';
+        c.answers.textContent = row ? texts.answers(row, st.asked) : '—';
         c.mode.textContent = row ? (texts.MODES[row.mode] || row.mode) : '—';
         c.fault.textContent = row ? texts.fault(row.fault) : '—';
         c.voltage.textContent = row ? texts.volts(row.voltage) : '—';

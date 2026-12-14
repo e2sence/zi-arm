@@ -188,6 +188,9 @@ station and replayed on a development machine by putting it into that machine's 
 
 ## The page
 
+The page speaks Russian, English or Chinese: the choice is in the top bar, is remembered by the
+browser, and reloads the page. The first time it follows the browser's own language.
+
 Always on the screen: the bar at the top (simulated or real arm, what the arm is doing and how the
 last command ended, the longest gap of the command cycle and answers lost, the motor buttons and
 STOP) and the event log at the bottom: every command sent and its refusal, the process's messages,

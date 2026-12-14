@@ -2,7 +2,7 @@
 // model. While a recording is shown the scene leaves the live arm; the panel keeps working.
 import { $, btn } from './dom.js';
 import { eventsNear, recordingTitle, replayFrame } from './logic.js';
-import { seconds } from './texts.js';
+import { texts } from './texts.js';
 
 export function createJournal(app) {
   const S = app.S;
@@ -13,11 +13,11 @@ export function createJournal(app) {
     const r = await app.link.command({ op: 'journal_list' });
     listEl.textContent = '';
     (r.ok ? r.names : []).forEach((name) => {
-      const b = btn(recordingTitle(name), 'Проиграть запись на модели', () => open(name));
+      const b = btn(recordingTitle(name), texts.REPLAY.play, () => open(name));
       if (S.replay && S.replay.recording.name === name) b.setAttribute('aria-current', 'true');
       listEl.appendChild(b);
     });
-    if (r.ok && !r.names.length) listEl.textContent = 'Записей пока нет.';
+    if (r.ok && !r.names.length) listEl.textContent = texts.REPLAY.none;
   }
 
   async function open(name) {
@@ -68,9 +68,9 @@ export function createJournal(app) {
       if (!on) return;
       const rec = S.replay.recording, frame = replayFrame(rec, S.replay.index);
       slider.value = S.replay.index;
-      $('replay-time').textContent = seconds(frame.t);
+      $('replay-time').textContent = texts.seconds(frame.t);
       $('replay-events').textContent = eventsNear(rec, frame.t).join(', ');
-      banner.textContent = 'ЗАПИСЬ  ' + recordingTitle(rec.name) + '  ·  ' + seconds(frame.t);
+      banner.textContent = texts.REPLAY.banner + '  ' + recordingTitle(rec.name) + '  ·  ' + texts.seconds(frame.t);
     },
   };
 }

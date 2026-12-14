@@ -2,7 +2,7 @@
 import { $, el, remember } from './dom.js';
 import { nextZone, programNames } from './logic.js';
 import { markSteps, renderSteps } from './steps.js';
-import { VERDICTS } from './texts.js';
+import { texts } from './texts.js';
 
 const CONFIRM_MS = 3000;
 
@@ -41,7 +41,7 @@ export function createPrograms(app) {
     const box = $('board');
     box.textContent = '';
     if (!board || !board.serial) return;
-    const text = board.serial + (board.verdict ? ': ' + (VERDICTS[board.verdict] || board.verdict) : ' …');
+    const text = board.serial + (board.verdict ? ': ' + (texts.VERDICTS[board.verdict] || board.verdict) : ' …');
     box.classList.toggle('bad', board.verdict === 'fail');
     if (board.url) { const a = el('a', '', text); a.href = board.url; a.target = '_blank'; a.rel = 'noopener'; box.appendChild(a); }
     else box.textContent = text;
@@ -53,16 +53,16 @@ export function createPrograms(app) {
     if (!S.programs[P.name]) P.name = names[0] || '';
     if (document.activeElement !== select) {
       select.textContent = '';
-      if (!names.length) select.appendChild(el('option', '', 'программ пока нет'));
-      names.forEach((n) => { const o = el('option', '', `${n}  ·  ${S.programs[n].steps.length} шаг.`); o.value = n; select.appendChild(o); });
+      if (!names.length) select.appendChild(el('option', '', texts.PROGRAMS.none));
+      names.forEach((n) => { const o = el('option', '', texts.programOption(n, S.programs[n].steps.length)); o.value = n; select.appendChild(o); });
       select.value = P.name;
     }
     const p = current();
     if (document.activeElement !== noteEl) noteEl.value = p ? p.note || '' : '';
     noteEl.disabled = !p;
-    metaEl.textContent = p && p.updated ? `изменена ${p.updated}` : '';
-    $('steps-empty').textContent = !p ? 'Создайте программу: её имя должно совпадать с именем рецепта в Zone Inspect.'
-      : p.steps.length ? '' : 'Шагов нет. Наведите объектив и нажмите «+ Точка здесь».';
+    metaEl.textContent = p && p.updated ? texts.changed(p.updated) : '';
+    $('steps-empty').textContent = !p ? texts.PROGRAMS.create
+      : p.steps.length ? '' : texts.PROGRAMS.empty;
     const typing = stepsEl.contains(document.activeElement) && document.activeElement.tagName === 'INPUT';
     if (force || !typing) renderSteps(stepsEl, p ? p.steps : [], steps, S.tab === 'program');
     mark();
@@ -90,11 +90,11 @@ export function createPrograms(app) {
 
   let armed = 0;                                       // deleting takes two clicks within a few seconds
   const del = $('btn-pdel');
-  const disarm = () => { armed = 0; del.textContent = 'Удалить'; };
+  const disarm = () => { armed = 0; del.textContent = texts.PROGRAMS.remove; };
   del.addEventListener('click', () => {
     if (armed && Date.now() - armed < CONFIRM_MS) { send('prog_delete', {}); disarm(); return; }
     armed = Date.now();
-    del.textContent = 'Точно?';
+    del.textContent = texts.PROGRAMS.sure;
     setTimeout(disarm, CONFIRM_MS);
   });
 

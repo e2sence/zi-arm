@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ghostPose, zeroSketch } from '../js/logic.js';
-import * as texts from '../js/texts.js';
+import { texts } from '../js/texts.js';
 
 const FIELD = { x0: 280, size: 300 };
 const range = (min, max) => ({ min, max });

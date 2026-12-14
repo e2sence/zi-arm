@@ -2,7 +2,7 @@
 // that counts the wrong way. Done once after assembly; docs/OPERATIONS.md has the procedure.
 import { $, btn, el } from './dom.js';
 import { zeroSketch } from './logic.js';
-import * as texts from './texts.js';
+import { texts } from './texts.js';
 
 export function createSetup(app) {
   const S = app.S, rows = [], noteEl = $('setup-note');
@@ -10,16 +10,15 @@ export function createSetup(app) {
   async function send(msg) {
     const r = await app.send(msg);
     if (r.ok) {
-      noteEl.textContent = r.saved ? 'Записано в arm.json.'
-        : 'Принято до перезапуска: процесс работает на образце настроек, в файл не записано.';
+      noteEl.textContent = r.saved ? texts.SETUP.saved : texts.SETUP.unsaved;
     }
   }
   const only = (i) => texts.JOINTS.map((_, k) => (k === i ? 0 : null));
 
   texts.JOINTS.forEach((name, i) => {
     const row = el('div', 'srow'), out = el('output');
-    const zero = btn('0° здесь', `Ось J${i + 1} сейчас стоит в нуле`, () => send({ op: 'zero', at: only(i) }));
-    const flip = btn('↔', `Ось J${i + 1} считает в обратную сторону: развернуть`, () => send({ op: 'flip', joint: i }));
+    const zero = btn(texts.SETUP.here, texts.zeroTitle(i + 1), () => send({ op: 'zero', at: only(i) }));
+    const flip = btn('↔', texts.flipTitle(i + 1), () => send({ op: 'flip', joint: i }));
     const range = el('small');
     row.append(el('b', '', 'J' + (i + 1)), out, range, zero, flip);
     $('setup-rows').appendChild(row);

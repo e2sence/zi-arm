@@ -4,7 +4,7 @@
 import { $, el, numberInput } from './dom.js';
 import { latestOnly } from './link.js';
 import { isLimp, releaseOf, sliderPose, typed } from './logic.js';
-import * as texts from './texts.js';
+import { texts } from './texts.js';
 
 export function createManual(app) {
   const S = app.S;
@@ -37,7 +37,7 @@ export function createManual(app) {
     });
 
   cart.forEach((slider, axis) => {
-    slider.before(numberFor(slider, 'XYZ'[axis] + ', мм'));
+    slider.before(numberFor(slider, texts.axisLabel('XYZ'[axis], 'mm')));
     slider.addEventListener('input', () => {
       S.drag = { x: +cart[0].value, y: +cart[1].value, z: +cart[2].value };
       const byHand = limp();
@@ -77,7 +77,7 @@ export function createManual(app) {
       S.edit = null;
       app.render();
     });
-    row.append(el('span', 'id', 'J' + (i + 1)), label, out, numberFor(slider, 'J' + (i + 1) + ', градусы'), slider, line);
+    row.append(el('span', 'id', 'J' + (i + 1)), label, out, numberFor(slider, texts.axisLabel('J' + (i + 1), 'deg')), slider, line);
     $('joints').appendChild(row);
     rows.push({ slider, out, commanded, mode });
   });
@@ -105,7 +105,7 @@ export function createManual(app) {
         const shown = S.edit ? S.edit[i] : (off ? st.q[i] : st.target[i]);
         if (document.activeElement !== r.slider || !S.edit) r.slider.value = Math.round(shown);
         r.out.textContent = texts.degrees(st.q[i]);
-        r.commanded.textContent = off ? 'мотор выключен' : 'задано ' + texts.degrees(st.target[i]);
+        r.commanded.textContent = texts.commanded(off ? null : st.target[i]);
         r.mode.textContent = texts.jointLine(st.joints[i]);
       });
       numbers.forEach(({ field, slider }) => {

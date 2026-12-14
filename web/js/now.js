@@ -1,7 +1,7 @@
 // The Work tab's right side under the model: in large, the step the program is on and the board.
 import { $ } from './dom.js';
 import { nowView } from './events.js';
-import * as texts from './texts.js';
+import { texts } from './texts.js';
 
 export function createNow(app) {
   return {

@@ -2,7 +2,7 @@
 // command cycle, and the buttons that are always at hand (stop, motors, park).
 import { $ } from './dom.js';
 import { isLimp, statusKey } from './logic.js';
-import * as texts from './texts.js';
+import { texts } from './texts.js';
 
 export function createStatus(app, scene) {
   const stateEl = $('state'), noteEl = $('note'), connEl = $('conn');
@@ -18,11 +18,11 @@ export function createStatus(app, scene) {
     render() {
       const S = app.S, st = S.st, live = S.live;
       const key = statusKey(live, st, S.mismatch);
-      stateEl.firstChild.nodeValue = texts.status(key, st);
-      stateEl.classList.toggle('err', key === 'no_link' || key === 'other_version' || key === 'fault');
+      stateEl.textContent = texts.status(key, st);
+      stateEl.parentElement.classList.toggle('err', key === 'no_link' || key === 'other_version' || key === 'fault');
       // a refusal of the last command stays until the next command; otherwise the process's own note
       noteEl.textContent = S.refused || (st ? texts.note(st.note) : '');
-      connEl.textContent = !live ? 'нет связи' : S.sim ? 'симулятор' : 'робот';
+      connEl.textContent = texts.conn(live, S.sim);
       connEl.classList.toggle('sim', live && S.sim);
       $('top-cycle').textContent = st ? texts.cycleShort(st) : '';
       $('top-cycle').classList.toggle('bad', !!st && st.joints.some((j) => j.heard < st.asked));

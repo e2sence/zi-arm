@@ -3,7 +3,7 @@
 // the next move. The process does the sums (pace_read); the page only draws them.
 import { $, el, numberInput } from './dom.js';
 import { profilePoints } from './logic.js';
-import * as texts from './texts.js';
+import { texts } from './texts.js';
 
 const W = 320, H = 56;                                 // the box of the picture; the same numbers are in index.html
 

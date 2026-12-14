@@ -1,7 +1,7 @@
 // What is drawn over the arm: the working field, the camera's view cone with its frame on the
 // table, and the X, Y, Z dimension lines with their labels. All from the lens pose the process
 // reports; nothing is computed from joint angles here.
-import { mm } from './texts.js';
+import { texts } from './texts.js';
 
 // The phone's field of view, degrees, long and short side. Approximate: docs/DEBT.md, item 8.
 const FOV_LONG = 69, FOV_SHORT = 42;
@@ -57,7 +57,7 @@ export function createOverlay(scene, field, labels) {
         [[x - 12, y, h], [x + 12, y, h]], [[x, y - 12, h], [x, y + 12, h]],
         [[x, y, h], [x, y, z]], [[x - 8, y, z], [x + 8, y, z]]]);
       anchors = [[x / 2, 0, h], [x, y / 2, h], [x, y, z / 2]];
-      ['X ', 'Y ', 'Z '].forEach((axis, k) => { labels[k].textContent = axis + mm(pose[k]); });
+      ['X ', 'Y ', 'Z '].forEach((axis, k) => { labels[k].textContent = axis + texts.mm(pose[k]); });
       return [2 * z * tanLong, 2 * z * tanShort];
     },
   };

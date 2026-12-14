@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { profilePoints, controllerRow, cycleMargin, eventsNear, ghostPose, isLimp, nextZone, programNames, recordingTitle, releaseOf, replayFrame, sceneKey, settingState, sliderPose, typed,
   statusKey, wrap } from '../js/logic.js';
 import { latestOnly, oncePer } from '../js/link.js';
-import * as texts from '../js/texts.js';
+import { texts } from '../js/texts.js';
 
 const state = (over) => ({ q: [60, -120, 60, -30], target: [60, -120, 60, -30], pose: [408, 0, 110, 0],
   target_pose: [408, 0, 110, 0], busy: false, powered: true, fault: null, run: null, note: null, ...over });
@@ -122,8 +122,8 @@ test('texts: refusals, notes and statuses read as sentences', () => {
 
 test('the controllers table marks what needs attention', () => {
   const j = { name: 'J1', mode: 'position', fault: 0, torque: 0.1, voltage: 48, temperature: 30, turns: 0.1, heard: 500 };
-  assert.deepEqual([controllerRow(j, 500).alarm, controllerRow(j, 500).answers], [false, '500 из 500']);
-  assert.deepEqual([controllerRow(j, 503).alarm, controllerRow(j, 503).answers], [true, '500 из 503, потеряно 3']);
+  assert.deepEqual([controllerRow(j, 500).alarm, texts.answers(controllerRow(j, 500), 500)], [false, '500 из 500']);
+  assert.deepEqual([controllerRow(j, 503).alarm, texts.answers(controllerRow(j, 503), 503)], [true, '500 из 503, потеряно 3']);
   assert.equal(controllerRow({ ...j, mode: 'fault', fault: 33 }, 500).alarm, true);
   assert.equal(controllerRow({ ...j, mode: 'timeout' }, 500).alarm, true);
   assert.equal(controllerRow({ ...j, fault: 99 }, 500).alarm, false);          // limited by current: not a fault
@@ -134,7 +134,7 @@ test('the controllers table marks what needs attention', () => {
   assert.equal(texts.fault(99), '99 · ограничен током');
   assert.equal(texts.fault(7), '7 · неизвестный код');
   assert.equal(texts.cycleLine({ cycle_ms: 21 }, { rate_hz: 50, watchdog_ms: 500 }),
-    '50 раз в секунду; самая длинная пауза 21 мс, контроллеры ждут команду 500 мс');
+    'самая длинная пауза 21 мс, контроллеры ждут команду 500 мс');
 });
 
 test('a recording is replayed frame by frame in the shape of a state', () => {

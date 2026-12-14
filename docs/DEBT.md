@@ -93,3 +93,5 @@ recorded hardware run.
     last frame under the model). The frame goes from the phone to Zone Inspect and its answers to
     the station (`/api/v1/station/...`) carry no picture or address of one; it needs an addition
     on the Zone Inspect side first.
+19. **The Chinese and English words of the page are unchecked.** Written by the assistant (D40);
+    no native speaker and no one who works with robots in those languages has read them.

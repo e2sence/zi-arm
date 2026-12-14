@@ -22,7 +22,8 @@ Set by the owner (referred to as "dyy" in documents) on 2026-12-05. They are not
 Conventions:
 
 - Code, comments and documents are in English. Russian appears only in what the operator
-  reads: `web/index.html` and `web/js/texts.js`.
+  reads: `web/index.html` and `web/js/lang/ru*.js`; English and Chinese words of the page are in
+  `web/js/lang/` too (D40). A word added to the page is added in all three languages; tests check.
 - The repository is public. No keys, no personal e-mail addresses, no host passwords.
   The Zone Inspect station key lives only in `inspect.json` on the station (git-ignored).
 - `arm.json`, `programs.json`, `inspect.json` and `journal/` belong to the machine they are
@@ -32,7 +33,7 @@ Conventions:
 
 1. A branch off `main`.
 2. Code and its tests together. For the page: pure logic goes into `web/js/logic.js`, `events.js` or
-   `texts.js` and is tested in `web/tests/`; then look at the page in a real browser.
+   `lang/` and is tested in `web/tests/`; then look at the page in a real browser.
 3. `./test.sh` on every Python at hand (the suite is kept clean on 3.11, 3.13 and 3.15, with
    ResourceWarning as an error) and `node --test web/tests/*.test.mjs`.
    Commit only after they pass: chain with `&&`, never `;`.

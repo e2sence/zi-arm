@@ -36,10 +36,12 @@ class Page(unittest.TestCase):
             self.assertLessEqual(count, MAX_LINES, "%s has %d lines" % (os.path.relpath(path, ROOT), count))
         self.assertGreater(seen, 10)
 
-    def test_the_page_has_words_for_every_code(self):
-        texts = read(os.path.join(WEB, "js", "texts.js"))
-        for code in CODES + NOTES:
-            self.assertTrue(re.search(r"\b%s: \(" % code, texts), "web/js/texts.js has no text for '%s'" % code)
+    def test_every_language_has_words_for_every_code(self):
+        for language in ("ru", "en", "zh"):
+            name = os.path.join("web", "js", "lang", language + ".js")
+            texts = read(os.path.join(ROOT, name))
+            for code in CODES + NOTES:
+                self.assertTrue(re.search(r"\b%s: \(" % code, texts), "%s has no text for '%s'" % (name, code))
 
     def test_the_protocol_document_lists_every_code_and_command(self):
         doc = read(os.path.join(ROOT, "docs", "PROTOCOL.md"))

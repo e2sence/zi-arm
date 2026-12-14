@@ -14,174 +14,175 @@
 <body>
 <div class="app" data-tab="run">
   <header class="top">
-    <h1>THE ROBOT <span class="conn" id="conn">нет связи</span></h1>
-    <p class="state" id="state">Подключение…<small id="note"></small></p>
-    <span class="cycle" id="top-cycle" title="Самая длинная пауза цикла команд и потерянные ответы контроллеров"></span>
+    <h1>THE ROBOT <span class="conn" id="conn"></span></h1>
+    <p class="state"><span id="state" data-t="state">Подключение…</span><small id="note"></small></p>
+    <span class="cycle" id="top-cycle" title="Самая длинная пауза цикла команд и потерянные ответы контроллеров" data-t-title="top-cycle.title"></span>
+    <select id="lang" aria-label="Язык" data-t-aria-label="lang.aria-label"></select>
     <div class="actions">
-      <button type="button" id="btn-limp">Отпустить моторы</button>
-      <button type="button" id="btn-power">Включить моторы</button>
-      <button type="button" id="btn-park">Опустить подъём</button>
-      <button type="button" class="stop" id="btn-stop">СТОП</button>
+      <button type="button" id="btn-limp" data-t="btn-limp">Отпустить моторы</button>
+      <button type="button" id="btn-power" data-t="btn-power">Включить моторы</button>
+      <button type="button" id="btn-park" data-t="btn-park">Опустить подъём</button>
+      <button type="button" class="stop" id="btn-stop" data-t="btn-stop">СТОП</button>
     </div>
   </header>
-  <nav class="tabs" id="tabs" aria-label="Разделы">
-    <button type="button" data-tab="run">Работа</button>
-    <button type="button" data-tab="move">Движение</button>
-    <button type="button" data-tab="program">Программа</button>
-    <button type="button" data-tab="ctl">Контроллеры</button>
+  <nav class="tabs" id="tabs" aria-label="Разделы" data-t-aria-label="tabs.aria-label">
+    <button type="button" data-tab="run" data-t="p01">Работа</button>
+    <button type="button" data-tab="move" data-t="p02">Движение</button>
+    <button type="button" data-tab="program" data-t="p03">Программа</button>
+    <button type="button" data-tab="ctl" data-t="p04">Контроллеры</button>
   </nav>
   <div class="stage" id="stage">
-      <canvas id="view" aria-label="Трёхмерная модель руки в её текущем положении"></canvas>
-      <div class="stage-note">Сплошная рука — где она сейчас. Полупрозрачная — куда ей приказано.</div>
+      <canvas id="view" aria-label="Трёхмерная модель руки в её текущем положении" data-t-aria-label="view.aria-label"></canvas>
+      <div class="stage-note" data-t="p05">Сплошная рука — где она сейчас. Полупрозрачная — куда ей приказано.</div>
       <div class="replay-note" id="replay-note" hidden></div>
       <div class="dim" id="dim-x"></div>
       <div class="dim" id="dim-y"></div>
       <div class="dim" id="dim-z"></div>
-      <div class="cube-wrap" aria-label="Виды по осям">
+      <div class="cube-wrap" aria-label="Виды по осям" data-t-aria-label="p51.aria-label">
         <div class="cube" id="cube"></div>
       </div>
-    <div class="fail" id="fail">Не удалось показать модель: нет трёхмерной графики или не загрузился файл с деталями.</div>
+    <div class="fail" id="fail" data-t="fail">Не удалось показать модель: нет трёхмерной графики или не загрузился файл с деталями.</div>
   </div>
-  <table class="tele" id="mon" aria-label="Оси сейчас"><thead id="tele-head"></thead><tbody id="tele-rows"></tbody>
+  <table class="tele" id="mon" aria-label="Оси сейчас" data-t-aria-label="mon.aria-label"><thead id="tele-head"></thead><tbody id="tele-rows"></tbody>
     <tfoot><tr><td id="tele-line" colspan="10"></td></tr></tfoot></table>
-  <aside class="panel" id="jog" aria-label="Движение вручную">
-    <p class="sub" id="sub">Рука станции Zone Inspect.</p>
+  <aside class="panel" id="jog" aria-label="Движение вручную" data-t-aria-label="jog.aria-label">
+    <p class="sub" id="sub" data-t="sub">Рука станции Zone Inspect.</p>
     <section>
-      <p class="label">Объектив над столом</p>
+      <p class="label" data-t="p06">Объектив над столом</p>
         <div class="joints">
-          <div class="joint"><span class="id">X</span><label class="nm" for="cx">Вдоль, от оси J1</label><output id="cx-out" for="cx"></output>
+          <div class="joint"><span class="id">X</span><label class="nm" for="cx" data-t="p07">Вдоль, от оси J1</label><output id="cx-out" for="cx"></output>
             <input type="range" id="cx" min="280" max="580" step="1"></div>
-          <div class="joint"><span class="id">Y</span><label class="nm" for="cy">Поперёк</label><output id="cy-out" for="cy"></output>
+          <div class="joint"><span class="id">Y</span><label class="nm" for="cy" data-t="p08">Поперёк</label><output id="cy-out" for="cy"></output>
             <input type="range" id="cy" min="-150" max="150" step="1"></div>
-          <div class="joint"><span class="id">Z</span><label class="nm" for="cz">Высота</label><output id="cz-out" for="cz"></output>
+          <div class="joint"><span class="id">Z</span><label class="nm" for="cz" data-t="p09">Высота</label><output id="cz-out" for="cz"></output>
             <input type="range" id="cz" min="111" max="260" step="1"></div>
         </div>
     </section>
     <section>
-      <p class="label">Углы осей</p>
+      <p class="label" data-t="p10">Углы осей</p>
       <div class="joints" id="joints"></div>
     </section>
     <section>
       <div class="nums">
-        <div class="wide"><span>Кадр на столе, мм</span><b id="fr">0</b></div>
-        <div class="wide"><span>Поворот кадра</span><b id="yaw">0</b></div>
+        <div class="wide"><span data-t="p11">Кадр на столе, мм</span><b id="fr">0</b></div>
+        <div class="wide"><span data-t="p12">Поворот кадра</span><b id="yaw">0</b></div>
       </div>
     </section>
     <div class="actions">
-      <button type="button" id="btn-tour">Обход поля</button>
-      <button type="button" id="btn-view">Сбросить вид</button>
-      <label class="check"><input type="checkbox" id="v-ref" checked> Моторы, платы, телефон</label>
-      <label class="check"><input type="checkbox" id="v-hw" checked> Подшипники и болты</label>
+      <button type="button" id="btn-tour" data-t="btn-tour">Обход поля</button>
+      <button type="button" id="btn-view" data-t="btn-view">Сбросить вид</button>
+      <label class="check"><input type="checkbox" id="v-ref" checked><span data-t="p13">Моторы, платы, телефон</span></label>
+      <label class="check"><input type="checkbox" id="v-hw" checked><span data-t="p14">Подшипники и болты</span></label>
     </div>
   </aside>
-  <section class="dock" id="dock" aria-label="Программа">
+  <section class="dock" id="dock" aria-label="Программа" data-t-aria-label="dock.aria-label">
       <div class="bar">
-        <select id="prog" aria-label="Программа"></select>
-        <input type="text" class="edit" id="pnote" placeholder="Примечание: изделие, оснастка" autocomplete="off" aria-label="Примечание">
+        <select id="prog" aria-label="Программа" data-t-aria-label="prog.aria-label"></select>
+        <input type="text" class="edit" id="pnote" placeholder="Примечание: изделие, оснастка" autocomplete="off" aria-label="Примечание" data-t-placeholder="pnote.placeholder" data-t-aria-label="pnote.aria-label">
         <span class="meta" id="pmeta"></span>
-        <input type="text" class="edit" id="pnew" placeholder="Новая: имя рецепта Zone Inspect" autocomplete="off" aria-label="Имя новой программы">
-        <button type="button" class="edit" id="btn-pnew">Создать</button>
-        <button type="button" class="edit" id="btn-pcopy" title="Новая программа с шагами выбранной">Копия</button>
-        <button type="button" class="edit" id="btn-pdel" title="Удалить программу">Удалить</button>
+        <input type="text" class="edit" id="pnew" placeholder="Новая: имя рецепта Zone Inspect" autocomplete="off" aria-label="Имя новой программы" data-t-placeholder="pnew.placeholder" data-t-aria-label="pnew.aria-label">
+        <button type="button" class="edit" id="btn-pnew" data-t="btn-pnew">Создать</button>
+        <button type="button" class="edit" id="btn-pcopy" title="Новая программа с шагами выбранной" data-t="btn-pcopy" data-t-title="btn-pcopy.title">Копия</button>
+        <button type="button" class="edit" id="btn-pdel" title="Удалить программу" data-t="btn-pdel" data-t-title="btn-pdel.title">Удалить</button>
       </div>
       <div class="fold-body">
         <div class="bar">
-          <button type="button" class="go oper" id="btn-inspect" title="Выполнить программу целиком и проверить плату в Zone Inspect">▶ Проверить плату</button>
-          <button type="button" id="btn-run" title="Выполнить программу без проверки: рука едет, кадры не снимаются">Прогон</button>
-          <button type="button" class="edit" id="btn-step" title="Выполнить выбранный шаг и перейти к следующему">Шаг</button>
-          <button type="button" class="edit" id="btn-from" title="Выполнить от выбранного шага до конца">С выбранного</button>
-          <button type="button" class="oper" id="btn-cam" title="Телефон — камера станции: ссылка и QR-код">Камера</button>
+          <button type="button" class="go oper" id="btn-inspect" title="Выполнить программу целиком и проверить плату в Zone Inspect" data-t="btn-inspect" data-t-title="btn-inspect.title">▶ Проверить плату</button>
+          <button type="button" id="btn-run" title="Выполнить программу без проверки: рука едет, кадры не снимаются" data-t="btn-run" data-t-title="btn-run.title">Прогон</button>
+          <button type="button" class="edit" id="btn-step" title="Выполнить выбранный шаг и перейти к следующему" data-t="btn-step" data-t-title="btn-step.title">Шаг</button>
+          <button type="button" class="edit" id="btn-from" title="Выполнить от выбранного шага до конца" data-t="btn-from" data-t-title="btn-from.title">С выбранного</button>
+          <button type="button" class="oper" id="btn-cam" title="Телефон — камера станции: ссылка и QR-код" data-t="btn-cam" data-t-title="btn-cam.title">Камера</button>
           <span class="board" id="board"></span>
           <span class="gap"></span>
-          <button type="button" class="edit" id="add-move" title="Точка там, где объектив сейчас">+ Точка здесь</button>
-          <button type="button" class="edit" id="add-shot">+ Кадр</button>
-          <button type="button" class="edit" id="add-wait">+ Пауза</button>
-          <button type="button" class="edit" id="add-park">+ Парковка</button>
+          <button type="button" class="edit" id="add-move" title="Точка там, где объектив сейчас" data-t="add-move" data-t-title="add-move.title">+ Точка здесь</button>
+          <button type="button" class="edit" id="add-shot" data-t="add-shot">+ Кадр</button>
+          <button type="button" class="edit" id="add-wait" data-t="add-wait">+ Пауза</button>
+          <button type="button" class="edit" id="add-park" data-t="add-park">+ Парковка</button>
         </div>
         <div class="pair" id="pair" hidden>
-          <canvas id="pair-qr" width="148" height="148" aria-label="QR-код ссылки для телефона"></canvas>
+          <canvas id="pair-qr" width="148" height="148" aria-label="QR-код ссылки для телефона" data-t-aria-label="pair-qr.aria-label"></canvas>
           <div>
             <p><b id="pair-state"></b></p>
-            <p class="note">Откройте ссылку на телефоне, нажмите Start camera и оставьте страницу открытой.</p>
+            <p class="note" data-t="p15">Откройте ссылку на телефоне, нажмите Start camera и оставьте страницу открытой.</p>
             <p><a id="pair-url" target="_blank" rel="noopener"></a></p>
-            <p><button type="button" id="pair-new" title="Старая ссылка перестанет работать">Новая ссылка</button>
-              <button type="button" id="pair-close">Закрыть</button></p>
+            <p><button type="button" id="pair-new" title="Старая ссылка перестанет работать" data-t="pair-new" data-t-title="pair-new.title">Новая ссылка</button>
+              <button type="button" id="pair-close" data-t="pair-close">Закрыть</button></p>
           </div>
         </div>
         <div class="table-wrap">
           <table class="steps">
-            <thead><tr><th>№</th><th>Действие</th><th>Метка / зона</th><th>X, мм</th><th>Y, мм</th><th>Z, мм</th><th>Результат</th><th></th></tr></thead>
+            <thead><tr><th>№</th><th data-t="p16">Действие</th><th data-t="p17">Метка / зона</th><th data-t="p18">X, мм</th><th data-t="p19">Y, мм</th><th data-t="p20">Z, мм</th><th data-t="p21">Результат</th><th></th></tr></thead>
             <tbody id="steps"></tbody>
           </table>
           <p class="note" id="steps-empty"></p>
         </div>
       </div>
   </section>
-  <section class="ctl" id="ctl" aria-label="Контроллеры">
-      <h2>Контроллеры moteus</h2>
+  <section class="ctl" id="ctl" aria-label="Контроллеры" data-t-aria-label="ctl.aria-label">
+      <h2 data-t="p22">Контроллеры moteus</h2>
       <table>
-        <thead><tr><th>Ось</th><th class="num">id</th><th class="num">Порт pi3hat</th><th class="num">Ответы</th><th>Режим</th>
-          <th>Код контроллера</th><th class="num">Питание</th><th class="num">Плата</th><th class="num">Момент</th>
-          <th class="num">Обороты</th><th class="num">Угол</th></tr></thead>
+        <thead><tr><th data-t="p23">Ось</th><th class="num">id</th><th class="num" data-t="p24">Порт pi3hat</th><th class="num" data-t="p25">Ответы</th><th data-t="p26">Режим</th>
+          <th data-t="p27">Код контроллера</th><th class="num" data-t="p28">Питание</th><th class="num" data-t="p29">Плата</th><th class="num" data-t="p30">Момент</th>
+          <th class="num" data-t="p31">Обороты</th><th class="num" data-t="p32">Угол</th></tr></thead>
         <tbody id="ctl-rows"></tbody>
       </table>
-      <h2>pi3hat и цикл команд</h2>
+      <h2 data-t="p33">pi3hat и цикл команд</h2>
       <dl class="facts">
-        <dt>Связь</dt><dd id="ctl-link"></dd>
-        <dt>Цикл</dt><dd id="ctl-cycle"></dd>
+        <dt data-t="p34">Связь</dt><dd id="ctl-link"></dd>
+        <dt data-t="p35">Цикл</dt><dd id="ctl-cycle"></dd>
       </dl>
-      <p><button type="button" id="ctl-recount" title="Обнулить счёт ответов и самую длинную паузу">Считать заново</button></p>
-      <p class="note">Ничего на этой закладке руку не двигает. «Ответы» — сколько раз контроллер
+      <p><button type="button" id="ctl-recount" title="Обнулить счёт ответов и самую длинную паузу" data-t="ctl-recount" data-t-title="ctl-recount.title">Считать заново</button></p>
+      <p class="note" data-t="p36">Ничего на этой закладке руку не двигает. «Ответы» — сколько раз контроллер
         ответил из числа опросов; потерянные ответы означают кабель, терминатор шины или два одинаковых id.
         Ошибка контроллера снимается сама, когда моторы выключены. Номера id задаются программой производителя.</p>
-      <h2>Настройки в контроллерах</h2>
-      <p><button type="button" id="conf-read" title="Спросить у каждого контроллера его настройки">Прочитать из контроллеров</button></p>
+      <h2 data-t="p37">Настройки в контроллерах</h2>
+      <p><button type="button" id="conf-read" title="Спросить у каждого контроллера его настройки" data-t="conf-read" data-t-title="conf-read.title">Прочитать из контроллеров</button></p>
       <table class="conf"><thead id="conf-head"></thead><tbody id="conf-rows"></tbody><tfoot id="conf-actions"></tfoot></table>
-      <p class="note">В поле — значение из arm.json, рядом — то, что сейчас в контроллере; расхождение подсвечено. Число, введённое
+      <p class="note" data-t="p38">В поле — значение из arm.json, рядом — то, что сейчас в контроллере; расхождение подсвечено. Число, введённое
         в поле, сохраняется в arm.json; в контроллер оно попадает кнопкой «Записать в контроллер», при выключенном моторе этой оси.
         Последняя строка подсвечена, если ход оси на странице шире, чем пускает контроллер: там ось встанет, а включение за пределом даст отказ 39.</p>
-      <h2>Скорость и ускорение осей</h2>
-      <table class="pace"><thead><tr><th>Ось</th><th class="num">Скорость, град/с</th><th class="num">Ускорение, град/с²</th>
-        <th>Скорость по времени на ходе <input type="number" id="pace-travel" value="45" min="1" max="340" aria-label="Ход для графика, градусы">°</th>
-        <th class="num">Время хода</th></tr></thead><tbody id="pace-rows"></tbody></table>
+      <h2 data-t="p39">Скорость и ускорение осей</h2>
+      <table class="pace"><thead><tr><th data-t="p40">Ось</th><th class="num" data-t="p41">Скорость, град/с</th><th class="num" data-t="p42">Ускорение, град/с²</th>
+        <th><span data-t="p43">Скорость по времени на ходе</span> <input type="number" id="pace-travel" value="45" min="1" max="340" aria-label="Ход для графика, градусы" data-t-aria-label="pace-travel.aria-label">°</th>
+        <th class="num" data-t="p44">Время хода</th></tr></thead><tbody id="pace-rows"></tbody></table>
       <template id="pace-shape"><svg viewBox="0 0 320 57" width="320" height="57" role="img"><polyline/></svg></template>
-      <p class="note">Свои пределы каждой оси: они сохраняются в arm.json и действуют со следующего хода. График — ход одной оси на
+      <p class="note" data-t="p45">Свои пределы каждой оси: они сохраняются в arm.json и действуют со следующего хода. График — ход одной оси на
         заданный угол: чем меньше ускорение, тем положе края. Когда едут несколько осей, быстрые придерживаются, чтобы прийти вместе.</p>
   </section>
-  <aside class="panel" id="service" aria-label="Наладка и журнал движения">
+  <aside class="panel" id="service" aria-label="Наладка и журнал движения" data-t-aria-label="service.aria-label">
         <details class="setup" id="setup">
-          <summary class="label">Наладка осей</summary>
-          <p class="note">Делается один раз после сборки, моторы выключены. Поставьте руку, как на схеме (вид сверху) и как
-            полупрозрачная рука на модели. Эта поза — 0° каждой оси; закрашенный сектор — ход оси в обе стороны от нуля.
-            <span id="setup-pose"></span> «Принять за нули» записывает ноль и в контроллер. Ось считает не в ту сторону — «↔».</p>
-          <svg id="setup-sketch" role="img" aria-label="Нулевая поза, вид сверху"><rect/><polyline/><rect x="-39" y="-80" width="78" height="160"/></svg>
+          <summary class="label" data-t="p46">Наладка осей</summary>
+          <p class="note"><span data-t="p47">Делается один раз после сборки, моторы выключены. Поставьте руку, как на схеме (вид сверху) и как
+            полупрозрачная рука на модели. Эта поза — 0° каждой оси; закрашенный сектор — ход оси в обе стороны от нуля.</span>
+            <span id="setup-pose"></span> <span data-t="p48">«Принять за нули» записывает ноль и в контроллер. Ось считает не в ту сторону — «↔».</span></p>
+          <svg id="setup-sketch" role="img" aria-label="Нулевая поза, вид сверху" data-t-aria-label="setup-sketch.aria-label"><rect/><polyline/><rect x="-39" y="-80" width="78" height="160"/></svg>
           <div id="setup-rows"></div>
-          <p><button type="button" id="setup-all">Принять эту позу за нули всех осей</button></p>
+          <p><button type="button" id="setup-all" data-t="setup-all">Принять эту позу за нули всех осей</button></p>
           <p class="note" id="setup-note"></p>
         </details>
         <details class="setup" id="journal">
-          <summary class="label">Журнал движения</summary>
-          <p class="note">Последние две минуты движения записываются всегда. Запись сохраняется сама при сбое
+          <summary class="label" data-t="p49">Журнал движения</summary>
+          <p class="note" data-t="p50">Последние две минуты движения записываются всегда. Запись сохраняется сама при сбое
             и по кнопке; её можно проиграть на модели.</p>
-          <p><button type="button" id="journal-save">Сохранить последние 2 минуты</button></p>
+          <p><button type="button" id="journal-save" data-t="journal-save">Сохранить последние 2 минуты</button></p>
           <div id="journal-list"></div>
           <div id="replay" hidden>
-            <input type="range" id="replay-at" min="0" max="0" step="1" aria-label="Момент записи">
+            <input type="range" id="replay-at" min="0" max="0" step="1" aria-label="Момент записи" data-t-aria-label="replay-at.aria-label">
             <p><button type="button" id="replay-play">▶</button>
               <output id="replay-time"></output>
-              <button type="button" id="replay-exit">Вернуться к руке</button></p>
+              <button type="button" id="replay-exit" data-t="replay-exit">Вернуться к руке</button></p>
             <p class="note" id="replay-events"></p>
           </div>
         </details>
   </aside>
-  <aside class="now" id="now" aria-label="Сейчас: шаг программы и плата">
+  <aside class="now" id="now" aria-label="Сейчас: шаг программы и плата" data-t-aria-label="now.aria-label">
     <p class="big" id="now-step"></p>
     <p id="now-act"></p>
     <p class="big" id="now-board"></p>
     <p id="now-zones"></p>
   </aside>
-  <section class="logbar" id="logbar" aria-label="Журнал событий">
-    <p class="label"><button type="button" id="log-fold" aria-expanded="true">Журнал событий</button><button type="button" id="log-clear">Очистить</button></p>
+  <section class="logbar" id="logbar" aria-label="Журнал событий" data-t-aria-label="logbar.aria-label">
+    <p class="label"><button type="button" id="log-fold" aria-expanded="true" data-t="log-fold">Журнал событий</button><button type="button" id="log-clear" data-t="log-clear">Очистить</button></p>
     <div class="log" id="log" role="log"></div>
   </section>
 </div>

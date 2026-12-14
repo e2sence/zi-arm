@@ -467,3 +467,32 @@ picture or the last frame there; the process never sees a frame (the phone sends
 Inspect, whose answer to the station carries no picture), so that waits (docs/DEBT.md, 18).
 Looked at on the simulated arm in a desktop browser, all four tabs; not on the station, not in
 the Pi's browser, not on a phone.
+
+## D40. Three languages: Russian, English, Chinese (2026-12-14)
+
+Asked for by the owner. The process already speaks in codes (D7), so languages are the page's
+matter alone: nothing changed in the process or the protocol.
+
+Every word is in `web/js/lang/`, three files per language: the protocol's and the controllers'
+codes in words, what the modules put on the screen, and the standing words of index.html by keys
+(`data-t`, `data-t-title` and the like). index.html itself stays written in Russian and is the
+Russian dictionary of those keys: the page reads right before any script runs, and the two other
+languages are laid over it. `texts.js` holds the chosen language; modules read it when they draw.
+
+The language is chosen in the top bar and remembered by the browser; the first time it is the
+browser's own if it is one of the three, else Russian. Choosing another reloads the page:
+re-drawing every module in place would need each of them to know how, for something done once
+per operator. The link to the process is cut for that second; the arm does not notice (commands
+come from the process, not the page).
+
+Numbers: a comma as the decimal mark in Russian, a dot in English and Chinese. Units are SI
+letters in English and Chinese (mm, ms, V, N·m). Names of joints, programs, zones and what Zone
+Inspect answers in its own words are shown as they come.
+
+Tests hold the three together: same names and keys in every language, every key of index.html
+translated, every protocol code worded in every language.
+The same day, at his word, the page stopped stating the rate of the command cycle ("50 Hz",
+"50 times a second"): it showed a constant; the longest gap and the lost answers stay.
+Not proven: the Chinese was written by the assistant and read by no native speaker or anyone of
+the trade; the English likewise by no native speaker. Looked at in a desktop browser on the
+simulated arm in all three; not on the station.

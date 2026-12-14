@@ -3,7 +3,7 @@
 import { createArm } from './armview.js';
 import { createCamera } from './camera.js';
 import { createControllers } from './controllers.js';
-import { $ } from './dom.js';
+import { $, el, remember } from './dom.js';
 import { createLink, oncePer } from './link.js';
 import { createJournal } from './journal.js';
 import { ghostPose, replayFrame, sceneKey } from './logic.js';
@@ -18,7 +18,7 @@ import { createSetup } from './setup.js';
 import { createStatus } from './status.js';
 import { createTabs } from './tabs.js';
 import { createTuning } from './tuning.js';
-import * as texts from './texts.js';
+import { chosen, LANGUAGES, setLanguage, texts, wordPage } from './texts.js';
 
 const S = {
   live: false,       // the event stream is open
@@ -41,7 +41,7 @@ function fail() {
 
 async function start() {
   const app = { S, render: () => {}, send: null, link: null };
-  const scene = createScene($('view'), $('stage'), $('cube'));
+  const scene = createScene($('view'), $('stage'), $('cube'), texts.VIEWS);
   const meshes = await (await fetch('meshes.json')).json();
   const arm = createArm(scene, meshes);
   let overlay = null, lastKey = '';
@@ -129,4 +129,16 @@ async function start() {
   app.render();
 }
 
+// The operator's language: the one chosen here before, else the browser's. Another choice reloads
+// the page, so that every module draws its words anew.
+function language() {
+  setLanguage(chosen(remember('zi_lang'), navigator.language));
+  wordPage(document);
+  const pick = $('lang');
+  Object.entries(LANGUAGES).forEach(([code, name]) => { pick.append(el('option', '', name)); pick.lastChild.value = code; });
+  pick.value = texts.language;
+  pick.addEventListener('change', () => { remember('zi_lang', pick.value); location.reload(); });
+}
+
+language();
 if (window.THREE) start().catch(fail); else fail();

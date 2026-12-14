@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { alarming, changes, clock, liveRow, nowView } from '../js/events.js';
-import * as texts from '../js/texts.js';
+import { texts } from '../js/texts.js';
 
 const joint = (over) => ({ name: 'J1', mode: 'position', fault: 0, torque: 0.12, voltage: 48.1, temperature: 26, heard: 100, ...over });
 const state = (over) => ({ q: [10, -20], target: [10.5, null], pose: [430, 0, 185.4, 0], joints: [joint(), joint({ name: 'J2', mode: 'off' })],

@@ -1,7 +1,7 @@
 // Pairing the phone that is the station's camera: the link, its QR code, and whether the phone
 // is connected. The box is asked for again every two seconds while it is open.
 import { $ } from './dom.js';
-import { refusal } from './texts.js';
+import { texts } from './texts.js';
 
 const POLL_MS = 2000;
 
@@ -25,11 +25,11 @@ export function createCamera(app) {
 
   async function ask(fresh) {
     const r = await app.link.command(fresh ? { op: 'camera', new: true } : { op: 'camera' });
-    if (!r.ok) { close(); app.S.refused = refusal(r.error); app.render(); return; }
+    if (!r.ok) { close(); app.S.refused = texts.refusal(r.error); app.render(); return; }
     drawQr($('pair-qr'), r.qr || []);
-    link.textContent = r.url || 'имитация: телефон не нужен';
+    link.textContent = r.url || texts.CAMERA_FAKE;
     if (r.url) link.href = r.url; else link.removeAttribute('href');
-    stateEl.textContent = r.online ? 'Телефон на связи' : 'Телефон не подключён';
+    stateEl.textContent = texts.phone(r.online);
   }
 
   function close() {

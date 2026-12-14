@@ -6,7 +6,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 const SMALL = 420;                                   // a stage lower than this many pixels is the small view
 
-export function createScene(canvas, stage, cubeEl) {
+export function createScene(canvas, stage, cubeEl, faces) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   const scene = new T.Scene();
@@ -108,13 +108,14 @@ export function createScene(canvas, stage, cubeEl) {
     view.dist = clamp(view.dist * Math.exp(ev.deltaY * 0.001), 250, 4500);
     draw();
   }, { passive: false });
-  // The view cube's faces: [name, azimuth, elevation, how the face is put on the cube].
-  [['Спереди', 0, 0, ''], ['Сзади', 180, 0, 'rotateY(180deg)'], ['Справа', 90, 0, 'rotateY(90deg)'],
-    ['Слева', -90, 0, 'rotateY(-90deg)'], ['Сверху', 0, 89.4, 'rotateX(90deg)'], ['Снизу', 0, -89.4, 'rotateX(-90deg)']]
-    .forEach(([name, az, el, turn]) => {
+  // The view cube's faces: [azimuth, elevation, how the face is put on the cube]; faces: their names.
+  // front, back, right, left, top, bottom
+  [[0, 0, ''], [180, 0, 'rotateY(180deg)'], [90, 0, 'rotateY(90deg)'],
+    [-90, 0, 'rotateY(-90deg)'], [0, 89.4, 'rotateX(90deg)'], [0, -89.4, 'rotateX(-90deg)']]
+    .forEach(([az, el, turn], face) => {
       const b = cubeEl.appendChild(document.createElement('button'));
       b.type = 'button';
-      b.textContent = name;
+      b.textContent = faces[face];
       b.style.transform = turn + ' translateZ(28px)';
       b.addEventListener('click', () => goView(az * Math.PI / 180, el * Math.PI / 180, view.dist));
     });

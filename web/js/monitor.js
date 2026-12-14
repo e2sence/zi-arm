@@ -2,7 +2,7 @@
 // what happens, each line with its time of day.
 import { $, el } from './dom.js';
 import { alarming, changes, clock, liveRow } from './events.js';
-import * as texts from './texts.js';
+import { texts } from './texts.js';
 
 const KEEP = 400;                                      // lines of the log kept on the page
 
@@ -45,7 +45,7 @@ export function createMonitor(app) {
         texts.liveCells(hello.joints[i].name, row).forEach((text, k) => { r.cells[k].textContent = text; });
         r.tr.classList.toggle('bad', row.mode === 'fault' || row.mode === 'timeout' || row.lost > 0);
       });
-      $('tele-line').textContent = texts.liveLine(st, hello);
+      $('tele-line').textContent = texts.liveLine(st);
     },
   };
 }

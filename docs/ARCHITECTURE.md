@@ -91,7 +91,8 @@ packages. three.js is vendored as one file. The same 200-line rule applies, chec
 | `js/monitor.js` | the monitor: the live table of the joints (Move tab) and the event log under every tab |
 | `js/now.js` | the Work tab's right side: the step in hand and the board, in large |
 | `js/tabs.js` | the tabs (Work, Move, Program, Controllers) and the fold of the event log; what a tab shows is in `css/layout.css` |
-| `js/texts.js` | every word shown: the code-to-text tables |
+| `js/texts.js` | the operator's language: chooses one of the dictionaries, words the page's standing text |
+| `js/lang/` | every word shown, per language: `<lang>.js` codes in words, `<lang>.ui.js` what modules say, `<lang>.page.js` the standing words of index.html |
 | `js/scene.js`, `js/armview.js`, `js/overlay.js` | the 3D view, the arm and its ghost, field and camera cone |
 | `js/status.js`, `js/manual.js` | the side panel: status, stop, hand control |
 | `js/programs.js`, `js/steps.js` | the program dock under the 3D view: toolbar and the table of steps |
@@ -124,7 +125,7 @@ Programs store poses, not joint angles, so they survive re-zeroing a joint.
 - A command: a handler in the fitting `app` module, its name in that module's `COMMANDS`,
   a row in docs/PROTOCOL.md, a test in `tests/test_commands.py`.
 - A refusal or note code: `domain/errors.py` CODES or `app/session.py` NOTES, a row in
-  docs/PROTOCOL.md, a line in `web/js/texts.js`. The tests fail until all three agree.
+  docs/PROTOCOL.md, a line in each `web/js/lang/<lang>.js`. The tests fail until all three agree.
 - A step type: `domain/steps.py` (shape), `app/runner.py` (what it does), tests for both.
 - A bus: a class in `drivers/` that satisfies `Bus`, a subclass of `BusContract` in the tests,
   one line in `build_bus` in `__main__.py`.

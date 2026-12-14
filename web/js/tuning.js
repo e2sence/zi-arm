@@ -3,7 +3,7 @@
 // "take" puts the controller into arm.json. Nothing here moves the arm.
 import { $, btn, el, numberInput } from './dom.js';
 import { settingState } from './logic.js';
-import * as texts from './texts.js';
+import { texts } from './texts.js';
 
 export function createTuning(app) {
   const head = $('conf-head'), body = $('conf-rows'), foot = $('conf-actions');
@@ -22,7 +22,7 @@ export function createTuning(app) {
     const td = el('td', 'num');
     if (joint.absent) { td.textContent = '—'; return td; }
     const state = settingState(setting.want, setting.have);
-    const want = numberInput(setting.want === null ? '' : setting.want, `${joint.name}: ${setting.name}, в arm.json`,
+    const want = numberInput(setting.want === null ? '' : setting.want, texts.wantLabel(joint.name, setting.name),
       () => { if (want.value !== '') ask({ op: 'conf_want', joint: index, name: setting.name, value: +want.value }); }, 'any');
     want.placeholder = '—';
     td.append(want, el('span', 'have', texts.setting(setting.have)));
@@ -35,7 +35,7 @@ export function createTuning(app) {
     head.replaceChildren(); body.replaceChildren(); foot.replaceChildren();
     if (!controllers) return;
     const top = head.appendChild(el('tr'));
-    top.append(el('th', '', 'Настройка'), ...controllers.map((c) => el('th', 'num', c.name + ': в arm.json · в контроллере')));
+    top.append(el('th', '', texts.CONF.setting), ...controllers.map((c) => el('th', 'num', texts.confColumn(c.name))));
     const names = (controllers.find((c) => !c.absent) || { settings: [] }).settings.map((s) => s.name);
     names.forEach((name, k) => {
       const tr = body.appendChild(el('tr'));
@@ -55,9 +55,9 @@ export function createTuning(app) {
       const td = actions.appendChild(el('td', 'num'));
       if (c.absent) { td.textContent = texts.ABSENT; return; }
       td.append(
-        btn('Записать в контроллер', 'Записать значения из arm.json в контроллер и сохранить в нём. Мотор этой оси должен быть выключен',
+        btn(texts.CONF.apply, texts.CONF.applyTitle,
           () => ask({ op: 'conf_apply', joint: i })),
-        btn('Взять из контроллера', 'Принять то, что сейчас в контроллере, как значения arm.json',
+        btn(texts.CONF.take, texts.CONF.takeTitle,
           () => ask({ op: 'conf_take', joint: i })));
     });
   }
