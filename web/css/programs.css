@@ -1,4 +1,4 @@
-/* The program dock under the 3D view: a toolbar, run and add buttons, the table of steps. */
+/* The program, on the Work and Program tabs: a toolbar, run and add buttons, the table of steps. */
 .dock { background: var(--panel); border-top: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
 .bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 12px; font-size: 13px; }
 .bar + .fold-body .bar { padding-top: 0; }
@@ -23,7 +23,8 @@
 .bar button.fold[aria-expanded="false"]::before { content: "\25B8  "; }
 .fold-body { display: flex; flex-direction: column; min-height: 0; }
 .fold-body[hidden] { display: none; }
-.table-wrap { height: 30vh; min-height: 150px; overflow-y: auto; border-top: 1px solid var(--line); }
+.fold-body, .table-wrap { flex: 1; }
+.table-wrap { min-height: 150px; overflow-y: auto; border-top: 1px solid var(--line); }
 
 table.steps { width: 100%; border-collapse: collapse; font-size: 13px; }
 .steps th {

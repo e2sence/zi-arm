@@ -1,0 +1,52 @@
+/* Where each block stands. Always there: the bar at the top (state, stop, motors) and the event log
+   at the bottom. Between them one tab at a time (docs/DECISIONS.md, D39):
+     run      the program as the operator runs it, across the whole width
+     move     the model with the joints' live table under it; the sliders at the right
+     program  the program being taught; at the right a small model over the sliders
+     ctl      the controllers; at the right a small model over set-up and the motion journal */
+.app { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 392px;
+  grid-template-rows: auto auto 232px minmax(0, 1fr) auto; }
+.app > * { min-width: 0; min-height: 0; }
+.top, .tabs, .logbar { grid-column: 1 / -1; }
+.app[data-tab="run"] > :is(#stage, #mon, #jog, #ctl, #service),
+.app[data-tab="move"] > :is(#dock, #ctl, #service),
+.app[data-tab="program"] > :is(#mon, #ctl, #service),
+.app[data-tab="ctl"] > :is(#mon, #jog, #dock) { display: none; }
+#dock, #ctl { grid-area: 3 / 1 / 5 / 2; }
+.app[data-tab="run"] > #dock { grid-column: 1 / -1; }
+#stage { grid-area: 3 / 2 / 4 / 3; border-left: 1px solid var(--line); }
+#jog, #service { grid-area: 4 / 2 / 5 / 3; border-top: 1px solid var(--line); }
+.app[data-tab="move"] { grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
+.app[data-tab="move"] > #stage { grid-area: 3 / 1 / 4 / 2; border-left: 0; }
+.app[data-tab="move"] > #mon { grid-area: 4 / 1 / 5 / 2; }
+.app[data-tab="move"] > #jog { grid-area: 3 / 2 / 5 / 3; border-top: 0; }
+.app:not([data-tab="move"]) :is(.stage-note, .cube-wrap, .dim) { display: none; }   /* the small model: the arm alone */
+
+/* teaching tools on the Program tab only, inspection on the Work tab only */
+.app[data-tab="run"] :is(.edit, .steps th:last-child), .app[data-tab="program"] .oper { display: none; }
+
+.top { display: flex; align-items: center; gap: 12px; padding: 6px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.top .state { flex: 1; min-width: 0; margin: 0; display: flex; gap: 12px; align-items: baseline; }
+.top .state small { margin: 0; min-height: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top .cycle { font: 400 12px var(--font-mono); color: var(--muted); white-space: nowrap; }
+.top .cycle.bad { color: var(--accent); }
+.top .actions { margin: 0; flex-wrap: nowrap; }
+.top .actions button.stop { flex: none; padding: 7px 28px; font-size: 14px; }
+.top .actions button[hidden] { display: none; }
+
+.logbar { display: flex; flex-direction: column; height: 150px; background: var(--panel); border-top: 1px solid var(--line); }
+.logbar.folded { height: auto; }
+.logbar.folded .log, .logbar.folded #log-clear { display: none; }
+.logbar .label { display: flex; justify-content: space-between; margin: 0; padding: 2px 8px; border-bottom: 1px solid var(--line); }
+.logbar .label button { border: 0; background: transparent; color: var(--muted); cursor: pointer; font: inherit; letter-spacing: inherit;
+  text-transform: inherit; padding: 2px 4px; }
+.logbar .label button:hover { color: var(--accent); }
+#log-fold::before { content: "\25BE  "; }
+#log-fold[aria-expanded="false"]::before { content: "\25B8  "; }
+
+@media (max-width: 900px) {
+  .app, .app[data-tab="move"] { display: block; height: auto; }
+  #stage { height: 240px; border-left: 0; }
+  .top { flex-wrap: wrap; }
+  .top .actions { flex-wrap: wrap; }
+}

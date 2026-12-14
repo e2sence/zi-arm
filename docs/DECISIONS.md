@@ -440,3 +440,27 @@ The log is the page's own: it starts empty when the page is loaded and holds 400
 happened before, or while no page was open, is in the motion journal and in `journalctl`.
 Lost: the model as the first thing seen.
 First version, shown to the owner on the simulated arm; not on the station.
+
+## D39. Four tabs under a permanent bar, the log under all of them (2026-12-14)
+
+D38 put everything on one working screen. The owner then asked for programs on a tab of their
+own and for the screen to be looked at against what robot makers do. Read: Universal Robots'
+PolyScope X overview in full; ABB OmniCore FlexPendant and Mecademic MecaPortal only as excerpts
+(their manuals refused to be fetched). Common to the three: state, stop and speed belong to no
+screen but to a bar that is always there; running a program and editing one are separate (UR's
+operator screen, ABB's Code application); moving by hand is at hand beside the editor (UR's Move
+panel is independent of the main screen); the 3D view is one panel among others; the log is
+reached from every screen.
+
+So: a bar at the top with the state, the cycle, the motor buttons and STOP; the event log at the
+bottom, folding; and four tabs. Work is the operator's: choose, inspect, dry run, results; the
+steps cannot be changed there. Move has the model, the live table and the sliders. Program is
+teaching, with a small model and the same sliders at its right, so a point is taught without
+leaving the tab. Controllers keeps what it had and takes joint set-up and the motion journal,
+which need the model beside them. The right-hand panel as a permanent column is gone.
+
+One block exists once in the page and the tab decides where it stands (`css/layout.css`), so the
+sliders of Move and of Program are the same sliders. Lost: seeing the model while a program runs
+on the Work tab; "Model large" of D38.
+Looked at on the simulated arm in a desktop browser, all four tabs; not on the station, not in
+the Pi's browser, not on a phone.

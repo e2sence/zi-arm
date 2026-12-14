@@ -8,17 +8,116 @@
 <link rel="stylesheet" href="css/controls.css">
 <link rel="stylesheet" href="css/programs.css">
 <link rel="stylesheet" href="css/controllers.css">
+<link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/monitor.css">
 </head>
 <body>
-<div class="app">
-  <div class="work">
-    <nav class="tabs" aria-label="Разделы">
-      <button type="button" id="tab-work" aria-pressed="true">Работа</button>
-      <button type="button" id="tab-ctl" aria-pressed="false">Контроллеры</button>
-      <button type="button" id="tab-model" aria-pressed="false" title="Модель во всю высоту вместо таблицы программы">Модель крупно</button>
-    </nav>
-    <section class="ctl" id="ctl" hidden aria-label="Контроллеры">
+<div class="app" data-tab="run">
+  <header class="top">
+    <h1>THE ROBOT <span class="conn" id="conn">нет связи</span></h1>
+    <p class="state" id="state">Подключение…<small id="note"></small></p>
+    <span class="cycle" id="top-cycle" title="Самая длинная пауза цикла команд и потерянные ответы контроллеров"></span>
+    <div class="actions">
+      <button type="button" id="btn-limp">Отпустить моторы</button>
+      <button type="button" id="btn-power">Включить моторы</button>
+      <button type="button" id="btn-park">Опустить подъём</button>
+      <button type="button" class="stop" id="btn-stop">СТОП</button>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Разделы">
+    <button type="button" data-tab="run">Работа</button>
+    <button type="button" data-tab="move">Движение</button>
+    <button type="button" data-tab="program">Программа</button>
+    <button type="button" data-tab="ctl">Контроллеры</button>
+  </nav>
+  <div class="stage" id="stage">
+      <canvas id="view" aria-label="Трёхмерная модель руки в её текущем положении"></canvas>
+      <div class="stage-note">Сплошная рука — где она сейчас. Полупрозрачная — куда ей приказано.</div>
+      <div class="replay-note" id="replay-note" hidden></div>
+      <div class="dim" id="dim-x"></div>
+      <div class="dim" id="dim-y"></div>
+      <div class="dim" id="dim-z"></div>
+      <div class="cube-wrap" aria-label="Виды по осям">
+        <div class="cube" id="cube"></div>
+      </div>
+    <div class="fail" id="fail">Не удалось показать модель: нет трёхмерной графики или не загрузился файл с деталями.</div>
+  </div>
+  <table class="tele" id="mon" aria-label="Оси сейчас"><thead id="tele-head"></thead><tbody id="tele-rows"></tbody>
+    <tfoot><tr><td id="tele-line" colspan="10"></td></tr></tfoot></table>
+  <aside class="panel" id="jog" aria-label="Движение вручную">
+    <p class="sub" id="sub">Рука станции Zone Inspect.</p>
+    <section>
+      <p class="label">Объектив над столом</p>
+        <div class="joints">
+          <div class="joint"><span class="id">X</span><label class="nm" for="cx">Вдоль, от оси J1</label><output id="cx-out" for="cx"></output>
+            <input type="range" id="cx" min="280" max="580" step="1"></div>
+          <div class="joint"><span class="id">Y</span><label class="nm" for="cy">Поперёк</label><output id="cy-out" for="cy"></output>
+            <input type="range" id="cy" min="-150" max="150" step="1"></div>
+          <div class="joint"><span class="id">Z</span><label class="nm" for="cz">Высота</label><output id="cz-out" for="cz"></output>
+            <input type="range" id="cz" min="111" max="260" step="1"></div>
+        </div>
+    </section>
+    <section>
+      <p class="label">Углы осей</p>
+      <div class="joints" id="joints"></div>
+    </section>
+    <section>
+      <div class="nums">
+        <div class="wide"><span>Кадр на столе, мм</span><b id="fr">0</b></div>
+        <div class="wide"><span>Поворот кадра</span><b id="yaw">0</b></div>
+      </div>
+    </section>
+    <div class="actions">
+      <button type="button" id="btn-tour">Обход поля</button>
+      <button type="button" id="btn-view">Сбросить вид</button>
+      <label class="check"><input type="checkbox" id="v-ref" checked> Моторы, платы, телефон</label>
+      <label class="check"><input type="checkbox" id="v-hw" checked> Подшипники и болты</label>
+    </div>
+  </aside>
+  <section class="dock" id="dock" aria-label="Программа">
+      <div class="bar">
+        <select id="prog" aria-label="Программа"></select>
+        <input type="text" class="edit" id="pnote" placeholder="Примечание: изделие, оснастка" autocomplete="off" aria-label="Примечание">
+        <span class="meta" id="pmeta"></span>
+        <input type="text" class="edit" id="pnew" placeholder="Новая: имя рецепта Zone Inspect" autocomplete="off" aria-label="Имя новой программы">
+        <button type="button" class="edit" id="btn-pnew">Создать</button>
+        <button type="button" class="edit" id="btn-pcopy" title="Новая программа с шагами выбранной">Копия</button>
+        <button type="button" class="edit" id="btn-pdel" title="Удалить программу">Удалить</button>
+      </div>
+      <div class="fold-body">
+        <div class="bar">
+          <button type="button" class="go oper" id="btn-inspect" title="Выполнить программу целиком и проверить плату в Zone Inspect">▶ Проверить плату</button>
+          <button type="button" id="btn-run" title="Выполнить программу без проверки: рука едет, кадры не снимаются">Прогон</button>
+          <button type="button" class="edit" id="btn-step" title="Выполнить выбранный шаг и перейти к следующему">Шаг</button>
+          <button type="button" class="edit" id="btn-from" title="Выполнить от выбранного шага до конца">С выбранного</button>
+          <button type="button" class="oper" id="btn-cam" title="Телефон — камера станции: ссылка и QR-код">Камера</button>
+          <span class="board" id="board"></span>
+          <span class="gap"></span>
+          <button type="button" class="edit" id="add-move" title="Точка там, где объектив сейчас">+ Точка здесь</button>
+          <button type="button" class="edit" id="add-shot">+ Кадр</button>
+          <button type="button" class="edit" id="add-wait">+ Пауза</button>
+          <button type="button" class="edit" id="add-park">+ Парковка</button>
+        </div>
+        <div class="pair" id="pair" hidden>
+          <canvas id="pair-qr" width="148" height="148" aria-label="QR-код ссылки для телефона"></canvas>
+          <div>
+            <p><b id="pair-state"></b></p>
+            <p class="note">Откройте ссылку на телефоне, нажмите Start camera и оставьте страницу открытой.</p>
+            <p><a id="pair-url" target="_blank" rel="noopener"></a></p>
+            <p><button type="button" id="pair-new" title="Старая ссылка перестанет работать">Новая ссылка</button>
+              <button type="button" id="pair-close">Закрыть</button></p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="steps">
+            <thead><tr><th>№</th><th>Действие</th><th>Метка / зона</th><th>X, мм</th><th>Y, мм</th><th>Z, мм</th><th>Результат</th><th></th></tr></thead>
+            <tbody id="steps"></tbody>
+          </table>
+          <p class="note" id="steps-empty"></p>
+        </div>
+      </div>
+  </section>
+  <section class="ctl" id="ctl" aria-label="Контроллеры">
       <h2>Контроллеры moteus</h2>
       <table>
         <thead><tr><th>Ось</th><th class="num">id</th><th class="num">Порт pi3hat</th><th class="num">Ответы</th><th>Режим</th>
@@ -48,115 +147,8 @@
       <template id="pace-shape"><svg viewBox="0 0 320 57" width="320" height="57" role="img"><polyline/></svg></template>
       <p class="note">Свои пределы каждой оси: они сохраняются в arm.json и действуют со следующего хода. График — ход одной оси на
         заданный угол: чем меньше ускорение, тем положе края. Когда едут несколько осей, быстрые придерживаются, чтобы прийти вместе.</p>
-    </section>
-    <div class="desk" id="desk">
-    <div class="stage" id="stage">
-      <canvas id="view" aria-label="Трёхмерная модель руки в её текущем положении"></canvas>
-      <div class="stage-note">Сплошная рука — где она сейчас. Полупрозрачная — куда ей приказано.</div>
-      <div class="replay-note" id="replay-note" hidden></div>
-      <div class="dim" id="dim-x"></div>
-      <div class="dim" id="dim-y"></div>
-      <div class="dim" id="dim-z"></div>
-      <div class="cube-wrap" aria-label="Виды по осям">
-        <div class="cube" id="cube"></div>
-      </div>
-      <div class="fail" id="fail">Не удалось показать модель: нет трёхмерной графики или не загрузился файл с деталями.</div>
-    </div>
-    <section class="mon" aria-label="Оси сейчас и журнал событий">
-      <table class="tele"><thead id="tele-head"></thead><tbody id="tele-rows"></tbody></table>
-      <p class="tele-line"><span id="tele-line"></span></p>
-      <div class="log" id="log" role="log" aria-label="Журнал событий"></div>
-    </section>
-    </div>
-
-    <section class="dock" id="dock" aria-label="Программа">
-      <div class="bar">
-        <button type="button" class="fold" id="btn-fold" aria-expanded="true" title="Свернуть или развернуть программу">Программа</button>
-        <select id="prog" aria-label="Программа"></select>
-        <input type="text" id="pnote" placeholder="Примечание: изделие, оснастка" autocomplete="off" aria-label="Примечание">
-        <span class="meta" id="pmeta"></span>
-        <input type="text" id="pnew" placeholder="Новая: имя рецепта Zone Inspect" autocomplete="off" aria-label="Имя новой программы">
-        <button type="button" id="btn-pnew">Создать</button>
-        <button type="button" id="btn-pcopy" title="Новая программа с шагами выбранной">Копия</button>
-        <button type="button" id="btn-pdel" title="Удалить программу">Удалить</button>
-      </div>
-      <div class="fold-body" id="dock-body">
-        <div class="bar">
-          <button type="button" class="go" id="btn-inspect" title="Выполнить программу целиком и проверить плату в Zone Inspect">▶ Проверить плату</button>
-          <button type="button" id="btn-run" title="Выполнить программу без проверки: рука едет, кадры не снимаются">Прогон</button>
-          <button type="button" id="btn-step" title="Выполнить выбранный шаг и перейти к следующему">Шаг</button>
-          <button type="button" id="btn-from" title="Выполнить от выбранного шага до конца">С выбранного</button>
-          <button type="button" id="btn-cam" title="Телефон — камера станции: ссылка и QR-код">Камера</button>
-          <span class="board" id="board"></span>
-          <span class="gap"></span>
-          <button type="button" id="add-move" title="Точка там, где объектив сейчас">+ Точка здесь</button>
-          <button type="button" id="add-shot">+ Кадр</button>
-          <button type="button" id="add-wait">+ Пауза</button>
-          <button type="button" id="add-park">+ Парковка</button>
-        </div>
-        <div class="pair" id="pair" hidden>
-          <canvas id="pair-qr" width="148" height="148" aria-label="QR-код ссылки для телефона"></canvas>
-          <div>
-            <p><b id="pair-state"></b></p>
-            <p class="note">Откройте ссылку на телефоне, нажмите Start camera и оставьте страницу открытой.</p>
-            <p><a id="pair-url" target="_blank" rel="noopener"></a></p>
-            <p><button type="button" id="pair-new" title="Старая ссылка перестанет работать">Новая ссылка</button>
-              <button type="button" id="pair-close">Закрыть</button></p>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table class="steps">
-            <thead><tr><th>№</th><th>Действие</th><th>Метка / зона</th><th>X, мм</th><th>Y, мм</th><th>Z, мм</th><th>Результат</th><th></th></tr></thead>
-            <tbody id="steps"></tbody>
-          </table>
-          <p class="note" id="steps-empty"></p>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <aside class="panel">
-    <header>
-      <h1>THE ROBOT <span class="conn" id="conn">нет связи</span></h1>
-      <p class="sub" id="sub">Рука станции Zone Inspect.</p>
-    </header>
-
-    <section>
-      <p class="state" id="state">Подключение…<small id="note"></small></p>
-    </section>
-
-    <div class="actions">
-      <button type="button" class="stop" id="btn-stop">СТОП</button>
-      <button type="button" id="btn-limp">Отпустить моторы</button>
-      <button type="button" id="btn-power">Включить моторы</button>
-      <button type="button" id="btn-park">Опустить подъём</button>
-      <button type="button" id="btn-tour">Обход поля</button>
-      <button type="button" id="btn-view">Сбросить вид</button>
-    </div>
-
-      <section>
-        <p class="label">Объектив над столом</p>
-        <div class="joints">
-          <div class="joint"><span class="id">X</span><label class="nm" for="cx">Вдоль, от оси J1</label><output id="cx-out" for="cx"></output>
-            <input type="range" id="cx" min="280" max="580" step="1"></div>
-          <div class="joint"><span class="id">Y</span><label class="nm" for="cy">Поперёк</label><output id="cy-out" for="cy"></output>
-            <input type="range" id="cy" min="-150" max="150" step="1"></div>
-          <div class="joint"><span class="id">Z</span><label class="nm" for="cz">Высота</label><output id="cz-out" for="cz"></output>
-            <input type="range" id="cz" min="111" max="260" step="1"></div>
-        </div>
-      </section>
-      <section>
-        <p class="label">Углы осей</p>
-        <div class="joints" id="joints"></div>
-      </section>
-      <section>
-        <p class="label">Кадр</p>
-        <div class="nums">
-          <div class="wide"><span>Кадр на столе, мм</span><b id="fr">0</b></div>
-          <div class="wide"><span>Поворот кадра</span><b id="yaw">0</b></div>
-        </div>
-      </section>
-      <section>
+  </section>
+  <aside class="panel" id="service" aria-label="Наладка и журнал движения">
         <details class="setup" id="setup">
           <summary class="label">Наладка осей</summary>
           <p class="note">Делается один раз после сборки, моторы выключены. Поставьте руку, как на схеме (вид сверху) и как
@@ -167,8 +159,6 @@
           <p><button type="button" id="setup-all">Принять эту позу за нули всех осей</button></p>
           <p class="note" id="setup-note"></p>
         </details>
-      </section>
-      <section>
         <details class="setup" id="journal">
           <summary class="label">Журнал движения</summary>
           <p class="note">Последние две минуты движения записываются всегда. Запись сохраняется сама при сбое
@@ -183,13 +173,11 @@
             <p class="note" id="replay-events"></p>
           </div>
         </details>
-      </section>
-      <section>
-        <p class="label">Показать</p>
-        <label class="check"><input type="checkbox" id="v-ref" checked> Моторы, платы, телефон</label>
-        <label class="check"><input type="checkbox" id="v-hw" checked> Подшипники и болты</label>
-      </section>
   </aside>
+  <section class="logbar" id="logbar" aria-label="Журнал событий">
+    <p class="label"><button type="button" id="log-fold" aria-expanded="true">Журнал событий</button><button type="button" id="log-clear">Очистить</button></p>
+    <div class="log" id="log" role="log"></div>
+  </section>
 </div>
 <script src="three.min.js"></script>
 <script type="module" src="js/main.js"></script>

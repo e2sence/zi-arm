@@ -10,16 +10,6 @@ export function createControllers(app) {
   const body = $('ctl-rows'), rows = [];
   let hello = null;
 
-  function show(tab) {
-    const ctl = tab === 'ctl';
-    $('desk').hidden = $('dock').hidden = ctl;
-    $('ctl').hidden = !ctl;
-    $('tab-work').setAttribute('aria-pressed', String(!ctl));
-    $('tab-ctl').setAttribute('aria-pressed', String(ctl));
-    app.render();
-  }
-  $('tab-work').addEventListener('click', () => show('work'));
-  $('tab-ctl').addEventListener('click', () => show('ctl'));
   $('ctl-recount').addEventListener('click', () => app.send({ op: 'recount' }));
 
   return {
@@ -39,7 +29,7 @@ export function createControllers(app) {
       });
     },
     render() {
-      if ($('ctl').hidden || !hello) return;
+      if (app.S.tab !== 'ctl' || !hello) return;
       const st = app.S.live ? app.S.st : null;
       rows.forEach((r, i) => {
         // a joint that is not installed has no controller to report: its row stays empty

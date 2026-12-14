@@ -1,4 +1,4 @@
-/* Layout: one-screen tool. 3D viewport fills the left, a fixed control column sits on the right; stacks on phones. */
+/* Colours, type and the parts every screen shares. Where each block stands: layout.css. */
 :root {
   --bg: #e9ecef;
   --panel: #ffffff;
@@ -59,11 +59,6 @@ body {
   font-size: 15px;
   line-height: 1.4;
 }
-.app {
-  height: 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 350px;
-}
 .stage { position: relative; min-width: 0; min-height: 0; }
 #view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 #view:active { cursor: grabbing; }
@@ -88,11 +83,6 @@ h1 { font-size: 18px; font-weight: 600; margin: 0; text-wrap: balance; }
 .label {
   font-size: 12px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase;
   color: var(--muted); margin: 0 0 7px;
-}
-@media (max-width: 760px) {
-  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: 44% minmax(0, 1fr); }
-  .panel { border-left: 0; border-top: 1px solid var(--line); padding: 16px; }
-  .hint { min-height: 0; }
 }
 .parts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
 .parts li { display: flex; align-items: center; gap: 8px; padding: 3px 8px; }
@@ -121,12 +111,9 @@ details summary { cursor: pointer; font-size: 13px; }
   backface-visibility: hidden;
 }
 .cube button:hover { border-color: var(--accent); color: var(--accent); }
-@media (min-width: 761px) { .app { grid-template-columns: minmax(0, 1fr) 392px; } }
 .panel > * { flex: none; }
 .replay-note {
   position: absolute; left: 16px; top: 14px; padding: 6px 10px; border-radius: 6px;
   background: var(--accent); color: var(--accent-ink); font-size: 13px; font-weight: 600;
 }
 .replay-note[hidden] { display: none; }
-/* the left column: the 3D view above, the program below */
-.work { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; }

@@ -186,13 +186,25 @@ the events near the moment are named under the slider. The live arm is not affec
 STOP keeps working. A recording is a JSON file (docs/PROTOCOL.md) and can be copied off the
 station and replayed on a development machine by putting it into that machine's `journal` folder.
 
-## The working screen
+## The page
 
-On the Work tab, left to right: a small model of the arm; a table of the joints as they are now
-(angle, target, error, torque, mode, controller code, supply, temperature, lost answers) with a line
-of the lens pose and the command cycle under it; a log of events with the time of day, where what
-went wrong is in the accent colour. The log is this page's own: it begins when the page is loaded.
-The program is below. "Model large" in the tab row gives the model the height instead.
+Always on the screen: the bar at the top (simulated or real arm, what the arm is doing and how the
+last command ended, the longest gap of the command cycle and answers lost, the motor buttons and
+STOP) and the event log at the bottom: every command sent and its refusal, the process's messages,
+a joint changing mode, a lost answer, a new longest gap, each with the time of day. What went
+wrong is in the accent colour. The log is this page's own: it begins when the page is loaded. Its
+title folds it.
+
+Between them, one tab:
+
+- **Work**: choose a program, inspect a board or make a dry run, the camera link; the steps and
+  the board's results. Nothing can be changed here.
+- **Move**: the model, the joints as they are now (angle, target, error, torque, mode, controller
+  code, supply, temperature, lost answers), the sliders of the lens and of each joint.
+- **Program**: teaching: programs made, copied and deleted, steps added and changed, a step or
+  the rest run without inspection; at the right a small model and the same sliders.
+- **Controllers**: what the controllers report and keep; at the right joint set-up and the
+  motion journal with a small model.
 
 ## When something goes wrong
 

@@ -1,6 +1,6 @@
-// The working screen's monitor: the joints' live numbers in a table and a log of what happens,
-// each line with its time of day. The 3D model stays small beside it unless asked to be large.
-import { $, btn, el, remember } from './dom.js';
+// The monitor: the joints' live numbers in a table (Move tab) and, under every tab, a log of
+// what happens, each line with its time of day.
+import { $, el } from './dom.js';
 import { alarming, changes, clock, liveRow } from './events.js';
 import * as texts from './texts.js';
 
@@ -20,15 +20,7 @@ export function createMonitor(app) {
     if (follow) logEl.scrollTop = logEl.scrollHeight;
   }
 
-  const big = $('tab-model');
-  function size(large) {
-    big.setAttribute('aria-pressed', String(large));
-    big.closest('.work').classList.toggle('big', large);
-    remember('model-large', large ? '1' : '');
-  }
-  big.addEventListener('click', () => size(big.getAttribute('aria-pressed') !== 'true'));
-  size(remember('model-large') === '1');
-  $('tele-line').after(btn('×', texts.LOG_CLEAR, () => logEl.replaceChildren()));
+  $('log-clear').addEventListener('click', () => logEl.replaceChildren());
 
   return {
     say,

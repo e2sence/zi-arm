@@ -1,4 +1,4 @@
-// The table of a program's steps: one row per action, edited in place.
+// The table of a program's steps: one row per action, edited in place on the Program tab.
 import { btn, el, numberInput, textInput } from './dom.js';
 import { STEPS, ZONES } from './texts.js';
 
@@ -25,8 +25,9 @@ function fields(step, i, api) {
   return [cell(''), cell('num'), cell('num'), cell('num')];
 }
 
-// api: {select(i), set(i, patch), run(i), move(i, to), remove(i)}
-export function renderSteps(body, steps, api) {
+// api: {select(i), set(i, patch), run(i), move(i, to), remove(i)}; editable: the steps may be changed
+// (the Program tab), otherwise the table only shows them (the Work tab).
+export function renderSteps(body, steps, api, editable = true) {
   body.textContent = '';
   steps.forEach((step, i) => {
     const row = el('tr');
@@ -42,9 +43,10 @@ export function renderSteps(body, steps, api) {
     const result = cell('res');
     if (step.type === 'shot') result.dataset.zone = step.zone;
     row.append(cell('n', btn(String(i + 1), 'Выбрать шаг', () => api.select(i))),
-      cell('act', (STEPS[step.type] || step.type) + unit), ...fields(step, i, api), result, cell('tools', ...tools));
+      cell('act', (STEPS[step.type] || step.type) + unit), ...fields(step, i, api), result, cell('tools edit', ...tools));
     // a click anywhere on the row that is not a control selects it
     row.addEventListener('click', (ev) => { if (!ev.target.closest('button, input')) api.select(i); });
+    if (!editable) row.querySelectorAll('input').forEach((input) => { input.disabled = true; });
     body.appendChild(row);
   });
 }

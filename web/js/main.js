@@ -15,6 +15,7 @@ import { createPrograms } from './programs.js';
 import { createScene } from './scene.js';
 import { createSetup } from './setup.js';
 import { createStatus } from './status.js';
+import { createTabs } from './tabs.js';
 import { createTuning } from './tuning.js';
 import * as texts from './texts.js';
 
@@ -29,6 +30,7 @@ const S = {
   refused: '',       // why the last command was refused, in words
   replay: null,      // {recording, index} while a recording is shown instead of the live arm
   mismatch: false,   // the process answers, but speaks another version of the protocol
+  tab: 'run',        // the tab shown: 'run', 'move', 'program' or 'ctl'
 };
 
 function fail() {
@@ -68,6 +70,7 @@ async function start() {
   const setup = createSetup(app);
   const journal = createJournal(app), controllers = createControllers(app), tuning = createTuning(app);
   const pace = createPace(app);
+  const tabs = createTabs(app, () => { programs_.render(true); app.render(); });
   ['v-ref', 'v-hw'].forEach((id) => $(id).addEventListener('change', () => app.render()));
 
   app.render = () => {
@@ -96,6 +99,7 @@ async function start() {
     scene.redraw();
   };
 
+  tabs.start();
   scene.start();
   // The process may not be up yet: keep asking until it answers.
   for (;;) {

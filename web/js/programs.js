@@ -1,4 +1,4 @@
-// The program dock under the 3D view: choose, create, copy and delete programs; add steps; run.
+// The program: choose and run it (Work tab); create, copy, delete, add and change steps (Program tab).
 import { $, el, remember } from './dom.js';
 import { nextZone, programNames } from './logic.js';
 import { markSteps, renderSteps } from './steps.js';
@@ -64,7 +64,7 @@ export function createPrograms(app) {
     $('steps-empty').textContent = !p ? 'Создайте программу: её имя должно совпадать с именем рецепта в Zone Inspect.'
       : p.steps.length ? '' : 'Шагов нет. Наведите объектив и нажмите «+ Точка здесь».';
     const typing = stepsEl.contains(document.activeElement) && document.activeElement.tagName === 'INPUT';
-    if (force || !typing) renderSteps(stepsEl, p ? p.steps : [], steps);
+    if (force || !typing) renderSteps(stepsEl, p ? p.steps : [], steps, S.tab === 'program');
     mark();
   }
 
@@ -113,16 +113,6 @@ export function createPrograms(app) {
     P.selected = (i + 1) % p.steps.length;
     mark();
   });
-
-  // The dock folds down to its title bar to give the model the whole height.
-  const fold = $('btn-fold'), body = $('dock-body');
-  function setFolded(folded) {
-    body.hidden = folded;
-    fold.setAttribute('aria-expanded', folded ? 'false' : 'true');
-    remember('zi_dock', folded ? 'folded' : 'open');
-  }
-  fold.addEventListener('click', () => setFolded(!body.hidden));
-  setFolded(remember('zi_dock') === 'folded');
 
   return { render, mark };
 }

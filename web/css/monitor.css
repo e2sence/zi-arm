@@ -1,17 +1,15 @@
-/* The working screen: a small model beside the joints' live numbers and the event log, the program
-   below with the room that is left. "Model large" gives the model the height back. Loaded last:
-   it also makes the whole page plainer and denser. */
-.work { grid-template-rows: auto auto minmax(0, 1fr); }
-.desk { display: grid; grid-template-columns: 360px minmax(0, 1fr); height: clamp(292px, 42vh, 416px); min-height: 0; }
-.work.big { grid-template-rows: auto minmax(0, 1fr) auto; }
-.work.big .desk { height: auto; grid-template-columns: minmax(0, 1fr) 470px; }
-.work:not(.big) .stage-note, .work:not(.big) .cube-wrap, .work:not(.big) .dim { display: none; }
-.work:not(.big) .fold-body, .work:not(.big) .table-wrap { flex: 1; height: auto; }
-.tabs #tab-model { margin-left: auto; }
-
-.mon { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; background: var(--panel);
-  border-left: 1px solid var(--line); font: 400 12px/1.35 var(--font-mono); font-variant-numeric: tabular-nums; }
-.tele { border-collapse: collapse; width: 100%; }
+/* The joints' live table (Move tab) and the event log's lines; and, loaded last, what makes the
+   whole page plainer and denser. */
+.tele, .log { background: var(--panel); font: 400 12px/1.35 var(--font-mono); font-variant-numeric: tabular-nums; }
+.tele { border-collapse: collapse; width: 100%; border-top: 1px solid var(--line); }
+.tele th { font: 500 10px var(--font-body); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.tele th, .tele td { padding: 3px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tele th:first-child, .tele td:first-child, .tele th:nth-child(6), .tele td:nth-child(6) { text-align: left; }
+.tele td:first-child { font-weight: 500; }
+.tele tr.bad td { color: var(--accent); }
+.tele tfoot td { text-align: left; color: var(--muted); white-space: pre; border-bottom: 0; }
+.log { background: var(--panel); font: 400 12px/1.35 var(--font-mono); font-variant-numeric: tabular-nums; }
+.tele { border-collapse: collapse; width: 100%; border-top: 1px solid var(--line); }
 .tele th { font: 500 10px var(--font-body); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
 .tele th, .tele td { padding: 3px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .tele th:first-child, .tele td:first-child, .tele th:nth-child(6), .tele td:nth-child(6) { text-align: left; }
@@ -29,16 +27,10 @@
 /* plainer and denser everywhere */
 body { font-size: 13px; }
 .app button, .app input, .app select, .app .state, .app .nums div, .app .joint, .app .dim, .app .conn { border-radius: 2px; }
-.panel { padding: 12px 14px; gap: 10px; }
+.panel { padding: 10px 14px; gap: 10px; border-left: 1px solid var(--line); }
+.panel .sub { margin: 0; }
 .joint { padding: 3px 6px; }
 .actions { gap: 5px; }
 .actions button { padding: 6px 9px; }
 .bar { padding: 6px 10px; }
 h1 { font-size: 15px; letter-spacing: .04em; }
-
-@media (max-width: 1100px) { .desk { grid-template-columns: 260px minmax(0, 1fr); } }
-@media (max-width: 760px) {
-  .desk, .work.big .desk { grid-template-columns: minmax(0, 1fr); height: auto; }
-  .desk .stage { height: 220px; }
-  .mon { border-left: 0; border-top: 1px solid var(--line); max-height: 260px; }
-}

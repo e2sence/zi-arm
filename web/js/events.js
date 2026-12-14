@@ -11,7 +11,8 @@ export function changes(prev, st, periodMs = 20) {
   const out = [];
   if (st.note && !same(st.note, prev.note)) out.push({ kind: 'note', note: st.note });
   if (st.fault && !same(st.fault, prev.fault)) out.push({ kind: 'fault', error: st.fault });
-  if (st.run && !same(st.run, prev.run)) out.push({ kind: 'step', name: st.run.name, step: st.run.step });
+  const at = (run) => (run && run.active !== false ? run.name + ' ' + run.step : '');     // a finished run names its last step still
+  if (at(st.run) && at(st.run) !== at(prev.run)) out.push({ kind: 'step', name: st.run.name, step: st.run.step });
   st.joints.forEach((j, i) => {
     const was = prev.joints[i];
     if (j.mode !== was.mode) out.push({ kind: 'mode', joint: j.name, mode: j.mode, fault: j.fault });

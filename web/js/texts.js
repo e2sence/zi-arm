@@ -181,3 +181,5 @@ const EVENTS = {
 };
 export const event = (e) => EVENTS[e.kind](e);
 export const LOG_CLEAR = 'Очистить журнал';
+// The command cycle in the top bar: its longest gap, and answers lost by all controllers together.
+export const cycleShort = (st) => `цикл до ${st.cycle_ms} мс · потеряно ${st.joints.reduce((n, j) => n + Math.max(0, st.asked - j.heard), 0)}`;

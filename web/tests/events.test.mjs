@@ -19,6 +19,8 @@ test('a new note, a fault and a step of a program are events', () => {
   assert.deepEqual(changes(state({ note }), state({ note })), []);
   assert.deepEqual(changes(state(), state({ fault })), [{ kind: 'fault', error: fault }]);
   assert.deepEqual(changes(state(), state({ run: { name: 'A', step: 2 } })), [{ kind: 'step', name: 'A', step: 2 }]);
+  const on = { name: 'A', step: 2, active: true };
+  assert.deepEqual(changes(state({ run: on }), state({ run: { ...on, active: false } })), []);       // the run ended on that step
 });
 
 test('a joint that changes mode or loses an answer is an event', () => {

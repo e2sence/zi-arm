@@ -1,4 +1,4 @@
-/* The tabs over the left column and the "Controllers" tab: what the drives report, and their settings. */
+/* The tabs and the "Controllers" tab: what the drives report, and their settings. */
 .tabs { display: flex; gap: 4px; padding: 8px 12px 0; border-bottom: 1px solid var(--line); background: var(--panel); }
 .tabs button {
   font: 600 12px var(--font-body); letter-spacing: .04em; text-transform: uppercase; padding: 8px 14px;
@@ -7,7 +7,6 @@
 }
 .tabs button:hover { color: var(--ink); }
 .tabs button[aria-pressed="true"] { color: var(--ink); border-color: var(--line); background: var(--bg); }
-.work > [hidden] { display: none; }
 .ctl { background: var(--panel); padding: 14px 16px; overflow: auto; min-height: 0; font-size: 13px; }
 .ctl h2 { font-size: 12px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 18px 0 8px; }
 .ctl h2:first-child { margin-top: 0; }
