@@ -112,5 +112,7 @@ export default {
   'replay-at.aria-label': 'Moment of the recording',
   'now.aria-label': 'Now: the program\'s step and the board',
   'logbar.aria-label': 'Event log',
+  'btn-frame': 'Frame',
+  'btn-frame.title': 'What the phone sees now: nothing is checked or kept',
   'lang.aria-label': 'Language',
 };

@@ -29,6 +29,7 @@ const REFUSALS = {
   inspection_off: () => 'Zone Inspect is not connected: no inspect.json file',
   inspection_unreachable: () => 'Zone Inspect does not answer',
   inspection_refused: (p) => 'Zone Inspect: ' + (INSPECT[p.reason] || p.text || p.reason),
+  no_picture: () => 'This picture is no longer kept: take the frame again',
   link_down: () => 'No link to the control process',
 };
 
@@ -43,6 +44,8 @@ const INSPECT = {
   no_board: 'no board started: the program has no serial number frame before the zones',
   no_zones: 'no zone has been checked',
   zone_not_found: 'the recipe has no zone with this number',
+  api_old: 'the Zone Inspect service is of an old version: it has no zone try and no pictures',
+  image_gone: 'Zone Inspect no longer keeps this picture',
 };
 
 const NOTES = {

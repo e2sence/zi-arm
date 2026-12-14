@@ -5,11 +5,12 @@
                          {"ok": false, "error": {"code", "params"}}
     GET  /api/events     event stream: "programs" when they change, "state" as it changes
     POST /api/recording  {"name"}: a recording of the motion journal, as it was written
+    POST /api/picture    {"picture"}: a picture the camera took, JPEG or PNG
 """
 import asyncio
 import json
 
-from ..app import commands, journal
+from ..app import commands, journal, pictures
 from ..domain.errors import Refusal
 
 STATE_PERIOD_S = 0.05                                  # the state is offered 20 times a second
@@ -23,7 +24,8 @@ class Api:
 
     def routes(self):
         return {("GET", "/api/hello"): self.hello, ("POST", "/api/command"): self.command,
-                ("POST", "/api/recording"): self.recording}
+                ("POST", "/api/recording"): self.recording,
+                ("POST", "/api/picture"): self.picture}
 
     def streams(self):
         return {"/api/events": self.events}
@@ -49,6 +51,16 @@ class Api:
         try:
             msg = json.loads(body.decode("utf-8"))
             return 200, await journal.recording(self.session, msg if isinstance(msg, dict) else {})
+        except ValueError:
+            return 400, {"ok": False, "error": Refusal("bad_command", field="json").as_dict()}
+        except Refusal as r:
+            return (400 if r.code == "bad_command" else 409), {"ok": False, "error": r.as_dict()}
+
+    async def picture(self, body):
+        """The reply is the picture itself, with the type its first bytes show."""
+        try:
+            data = await pictures.picture(self.session, json.loads(body.decode("utf-8")))
+            return 200, data, "image/png" if data.startswith(b"\x89PNG") else "image/jpeg"
         except ValueError:
             return 400, {"ok": False, "error": Refusal("bad_command", field="json").as_dict()}
         except Refusal as r:

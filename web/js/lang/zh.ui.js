@@ -1,6 +1,6 @@
 // Chinese: the words the page's modules put on the screen themselves: labels, units, the lines of
 // the tables and of the event log. The page's standing words in Chinese are in zh.page.js.
-import { fault, note, refusal, VERDICTS } from './zh.js';
+import { fault, note, refusal, VERDICTS, ZONES } from './zh.js';
 
 const round = (v) => Math.round(v);
 export const MODES = { off: '关闭', position: '保持', fault: '故障', timeout: '超时' };
@@ -105,10 +105,18 @@ export const SETUP = { saved: '已写入 arm.json。', here: '此处为 0°',
 export const zeroTitle = (n) => `J${n} 轴现在位于零点`;
 export const flipTitle = (n) => `J${n} 轴计数方向相反：反向`;
 export const VIEWS = ['前', '后', '右', '左', '上', '下'];
-export const STEP = { label: '点的标签', labelHint: '标签', zone: '检测区', pause: '暂停，秒', seconds: '，秒', here: '取当前',
+export const STEP = { try: '试拍', tryTitle: '拍摄一帧并与配方的该检测区比对：不写入电路板记录', label: '点的标签', labelHint: '标签', zone: '检测区', pause: '暂停，秒', seconds: '，秒', here: '取当前',
   hereTitle: '把镜头当前位置写入该步骤', run: '只执行这一步', up: '上移', down: '下移',
   remove: '删除步骤', select: '选择步骤' };
 export const CONF = { setting: '参数', apply: '写入', take: '取回', columns: 'arm.json · 控制器',
   applyTitle: '把 arm.json 中的值写入控制器并保存在其中。该轴电机必须关闭',
   takeTitle: '把控制器中当前的值作为 arm.json 的值' };
 export const wantLabel = (joint, name) => `${joint}：${name}，arm.json`;
+// A frame looked at and a zone tried while a program is taught (look.js).
+export const LOOK = { frame: '画面', zone: '画面中的检测区', reference: '基准图', close: '关闭',
+  now: '手机拍摄的画面：未做任何检测。' };
+export const tryLine = (r) => `试拍检测区 ${r.zone}${r.label ? ' ' + r.label : ''}：${ZONES[r.status] || r.status}` + (r.verdict ? `（${r.verdict}）` : '') + '。未写入电路板记录。';
+const aside = (v, plus, minus) => (Math.abs(v) < 0.005 ? null : `${v > 0 ? plus : minus} ${round(Math.abs(v) * 100)} %`);
+export const fitLine = (f) => (!f ? '检测区在画面中的位置未知。' : !f.aligned ? '画面中未找到电路板。'
+  : `检测区有 ${round(f.coverage * 100)} % 在画面内 · 检测区中心${[aside(f.offset[0], '偏右', '偏左'), aside(f.offset[1], '偏下', '偏上')].filter(Boolean).join('，') || '位于画面中心'}`
+    + ` · 旋转 ${fixed(f.rotation_deg, 1)}°` + (f.view_deviation_deg == null ? '' : ` · 视角偏差 ${fixed(f.view_deviation_deg, 1)}°`));

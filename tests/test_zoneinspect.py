@@ -45,6 +45,7 @@ class Service:
 
 
 SESSION = (200, {"session": "S1", "zones": [{"n": 1, "label": "XP1", "box": [0, 0, 1, 1]}, {"n": 2, "label": "XP2"}]})
+SESSION2 = (200, {"session": "S2", "api": 2, "zones": []})
 CAMERA = (200, {"token": "tok", "url": "https://zi/mobile/station?token=tok", "qr": ["10", "01"], "online": True})
 BOARD = (200, {"serial": "SN9", "type": "QR", "previous": {"count": 3}})
 
@@ -71,8 +72,9 @@ class Adapter(unittest.TestCase):
             return (await c.open("INT38(2)"), await c.board(), await c.zone(2), await c.finish())
         (zones, board, zone, result), seen = self.talk(script, body)
         self.assertEqual(zones, [{"n": 1, "label": "XP1"}, {"n": 2, "label": "XP2"}])
-        self.assertEqual(board, {"serial": "SN9", "previous": 3})
-        self.assertEqual(zone, {"zone": 2, "label": "XP2", "status": "defect", "verdict": "missing part"})
+        self.assertEqual(board, {"serial": "SN9", "previous": 3, "image": ""})        # a service of API 1 names no pictures
+        self.assertEqual(zone, {"zone": 2, "label": "XP2", "status": "defect", "verdict": "missing part",
+                                "image": "", "zone_image": ""})
         self.assertEqual(result, {"serial": "SN9", "verdict": "fail", "reason": "defect", "url": "https://zi/r/7"})
         self.assertEqual([(m, p) for m, p, _, _ in seen],
                          [("POST", "/api/v1/station/session"), ("POST", "/api/v1/station/camera"),
@@ -82,6 +84,47 @@ class Adapter(unittest.TestCase):
         self.assertEqual(json.loads(seen[0][3]), {"recipe": "INT38(2)", "station": "robot-1"})
         self.assertEqual(seen[2][3], "camera=tok")      # the service takes the phone's frame itself
         self.assertEqual(seen[3][3], "camera=tok")
+
+    def test_pictures_and_a_zone_tried_without_a_board(self):
+        fit = {"aligned": True, "coverage": 0.97, "offset": [0.02, -0.03], "rotation_deg": -1.8}
+        tried = {"zone": 2, "label": "XP2", "status": "not_matched", "fit": fit, "image": "%s/api/v1/station/S2/image/17.jpg"}
+        script = {("POST", "/api/v1/station/session"): [SESSION2], ("POST", "/api/v1/station/camera"): [CAMERA],
+                  ("POST", "/api/v1/station/S2/board"): [(200, dict(BOARD[1], image="%s/api/v1/station/S2/image/16.jpg"))],
+                  ("POST", "/api/v1/station/S2/zone/2/try"): [(404, {"error": "session_not_found"}), (200, tried)],
+                  ("GET", "/api/v1/station/S2/zone/2/reference.jpg"): [(200, b"\xff\xd8reference")],
+                  ("GET", "/api/v1/station/S2/image/17.jpg"): [(200, b"\xff\xd8seventeen")],
+                  ("POST", "/api/v1/station/camera/tok/shot?timeout=10&max=1280"): [(200, b"\xff\xd8now")]}
+
+        async def body(c):
+            t = await c.try_zone("R", 2)                # opens the session itself, and again when it is lost
+            board = await c.board()
+            with self.assertRaises(Refusal) as elsewhere:
+                await c.picture("https://elsewhere/api/v1/station/S2/image/17.jpg")
+            return (t, board["image"], await c.reference("R", 2), await c.picture(c.url + t["image"][2:]), await c.frame(),
+                    elsewhere.exception.code)
+        (t, board_image, reference, picture, frame, elsewhere), seen = self.talk(script, body)
+        self.assertEqual((t["status"], t["fit"], t["zone_image"]), ("not_matched", fit, ""))
+        self.assertEqual((reference, picture, frame), (b"\xff\xd8reference", b"\xff\xd8seventeen", b"\xff\xd8now"))
+        self.assertEqual(elsewhere, "no_picture")       # the key is sent to the service only
+        self.assertEqual([p.split("/station/")[1] for _, p, _, _ in seen],
+                         ["session", "camera", "S2/zone/2/try", "session", "S2/zone/2/try", "S2/board",
+                          "S2/zone/2/reference.jpg", "S2/image/17.jpg", "camera/tok/shot?timeout=10&max=1280"])
+        self.assertTrue(all(key == "apk_test" for _, _, key, _ in seen))
+
+    def test_an_old_service_and_a_refused_frame(self):
+        script = {("POST", "/api/v1/station/session"): [SESSION], ("POST", "/api/v1/station/camera"): [CAMERA],
+                  ("POST", "/api/v1/station/S1/board"): [(422, {"error": "code_not_found", "message": "No code", "image": "u"})]}
+
+        async def body(c):
+            with self.assertRaises(Refusal) as old:
+                await c.try_zone("R", 1)
+            with self.assertRaises(Refusal) as unread:
+                await c.board()
+            return old.exception.params, unread.exception.params
+        (old, unread), seen = self.talk(script, body)
+        self.assertEqual(old, {"reason": "api_old", "text": "station API 1"})
+        self.assertEqual(unread, {"reason": "code_not_found", "text": "No code", "image": "u"})
+        self.assertEqual(len(seen), 3)                  # the try was not sent to a service that has none
 
     def test_camera_pairing(self):
         async def body(c):

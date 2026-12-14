@@ -1,7 +1,7 @@
 // Run: node --test web/tests   (test.sh does it when Node is installed)
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { profilePoints, controllerRow, cycleMargin, eventsNear, ghostPose, isLimp, nextZone, programNames, recordingTitle, releaseOf, replayFrame, sceneKey, settingState, sliderPose, typed,
+import { profilePoints, controllerRow, lookFigures, cycleMargin, eventsNear, ghostPose, isLimp, nextZone, programNames, recordingTitle, releaseOf, replayFrame, sceneKey, settingState, sliderPose, typed,
   statusKey, wrap } from '../js/logic.js';
 import { latestOnly, oncePer } from '../js/link.js';
 import { texts } from '../js/texts.js';
@@ -186,4 +186,9 @@ test('oncePer: states that arrive between two frames are drawn once, and drawing
   assert.equal(frames.length, 1);
   frames.shift()();
   assert.equal(drawn, 2);
+});
+
+test('the pictures of a zone tried: the frame, the zone cut out of it, the reference; what is missing is left out', () => {
+  assert.deepEqual(lookFigures({ picture: 2, zone_picture: 3, reference: 4 }), [['frame', 2], ['zone', 3], ['reference', 4]]);
+  assert.deepEqual(lookFigures({ picture: 2, zone_picture: null, reference: 4 }), [['frame', 2], ['reference', 4]]);
 });

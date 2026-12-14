@@ -29,6 +29,7 @@ const REFUSALS = {
   inspection_off: () => 'Zone Inspect 未连接：没有 inspect.json 文件',
   inspection_unreachable: () => 'Zone Inspect 无应答',
   inspection_refused: (p) => 'Zone Inspect：' + (INSPECT[p.reason] || p.text || p.reason),
+  no_picture: () => '该图像已不再保存：请重新拍摄',
   link_down: () => '与控制进程的连接中断',
 };
 
@@ -43,6 +44,8 @@ const INSPECT = {
   no_board: '电路板尚未开始：程序中检测区之前没有序列号拍摄步骤',
   no_zones: '没有任何检测区被检查',
   zone_not_found: '配方中没有该编号的检测区',
+  api_old: 'Zone Inspect 服务版本过旧：没有检测区试拍和图像',
+  image_gone: 'Zone Inspect 已不再保存该图像',
 };
 
 const NOTES = {

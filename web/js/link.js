@@ -1,5 +1,5 @@
-// The link to the control process: docs/PROTOCOL.md, version 4.
-export const PROTOCOL = 5;
+// The link to the control process: docs/PROTOCOL.md.
+export const PROTOCOL = 6;
 
 export function createLink({ onState, onPrograms, onUp, onDown }) {
   async function hello() {
@@ -31,6 +31,16 @@ export function createLink({ onState, onPrograms, onUp, onDown }) {
     }
   }
 
+  // A picture the camera took, by its number: an address the page can show, or null.
+  async function picture(number) {
+    try {
+      const r = await fetch('/api/picture', { method: 'POST', body: JSON.stringify({ picture: number }) });
+      return r.ok ? URL.createObjectURL(await r.blob()) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
   // The event stream. The browser reconnects it by itself after a break.
   function listen() {
     const es = new EventSource('/api/events');
@@ -41,7 +51,7 @@ export function createLink({ onState, onPrograms, onUp, onDown }) {
     return es;
   }
 
-  return { hello, command, recording, listen };
+  return { hello, command, recording, picture, listen };
 }
 
 // Calls of an async function where only the latest answer matters (previews while dragging):

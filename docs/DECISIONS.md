@@ -496,3 +496,27 @@ The same day, at his word, the page stopped stating the rate of the command cycl
 Not proven: the Chinese was written by the assistant and read by no native speaker or anyone of
 the trade; the English likewise by no native speaker. Looked at in a desktop browser on the
 simulated arm in all three; not on the station.
+
+## D41. The page sees what the camera saw; a zone is tried while a program is taught (2026-12-14, protocol 6)
+
+The owner asked for the picture on the page, "also while a program is put together". Until now a
+point was taught blind: whether the frame showed the zone was learnt at the inspection of a board.
+Zone Inspect gained what was asked of it the same day (its station API 2: pictures in the answers,
+a try of a zone without a board, the zone's reference, a small frame from the phone).
+
+- The station's key stays in the process, so the page never asks the service: a picture is a
+  number in a reply or in the state, and the page fetches it from the process
+  (`POST /api/picture`, like a recording, D33). The process keeps the newest 12 in memory.
+- A picture the service names in an answer is fetched when the page first asks for it. A board's
+  inspection therefore takes no longer than before, with or without a page open.
+- `frame` and `zone_try` are refused while the arm moves: the phone has one frame at a time, and
+  a board in work must not wait for someone looking.
+- A try is the service's own check of the zone, so "matched" on the page means what it will mean
+  at the inspection. How the frame sits on the zone (`fit`) is passed on as the service gives it
+  and said in words. Nothing corrects the arm by it: that is the operator's hand for now.
+- The simulated station's stand-in draws its pictures (PNG, standard library), so the page can be
+  looked at with no service; the type of a picture is told by its first bytes.
+- A frame the service refused (a code not read) is kept as the board's picture: the reason is
+  usually visible in it. Its address is taken out of the refusal before the page sees it.
+
+Not live video: a frame comes when asked for. Proven against stand-ins only (docs/DEBT.md, 18).

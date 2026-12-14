@@ -82,6 +82,9 @@ export function cycleMargin(cycleMs, watchdogMs) {
   return cycleMs >= watchdogMs ? 'over' : cycleMs >= watchdogMs / 2 ? 'near' : 'ok';
 }
 
+// The pictures of a zone tried, in the order they are shown: [kind, number]; a kind the answer lacks is left out.
+export const lookFigures = (r) => [['frame', r.picture], ['zone', r.zone_picture], ['reference', r.reference]].filter(([, n]) => n);
+
 export const programNames = (programs) => Object.keys(programs).sort((a, b) => a.localeCompare(b));
 
 // One moment of a recording (docs/PROTOCOL.md, the motion journal) in the shape of a state,

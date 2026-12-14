@@ -62,3 +62,13 @@ table.steps { width: 100%; border-collapse: collapse; font-size: 13px; }
 #steps-empty { padding: 10px 12px; margin: 0; }
 #steps-empty:empty { display: none; }
 @media (max-width: 760px) { .table-wrap { height: auto; max-height: 50vh; } }
+/* What the camera saw, under the steps: the pictures in a row, the words beside them. */
+.look { display: flex; gap: 14px; padding: 10px 12px; border-top: 1px solid var(--line); font-size: 13px; flex: none; }
+.look[hidden] { display: none; }
+.look .figures { display: flex; gap: 10px; min-width: 0; }
+.look figure { margin: 0; min-width: 0; }
+.look img { display: block; max-width: 100%; height: 240px; object-fit: contain; background: var(--bg); border: 1px solid var(--line); }
+.look figcaption { color: var(--muted); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; margin-top: 3px; }
+.look .words { flex: 1 1 200px; min-width: 160px; }
+.look .words p { margin: 0 0 8px; }
+.look button { font: 500 12px var(--font-body); padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }

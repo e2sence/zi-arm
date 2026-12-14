@@ -5,6 +5,7 @@ import { createCamera } from './camera.js';
 import { createControllers } from './controllers.js';
 import { $, el, remember } from './dom.js';
 import { createLink, oncePer } from './link.js';
+import { createLook } from './look.js';
 import { createJournal } from './journal.js';
 import { ghostPose, replayFrame, sceneKey } from './logic.js';
 import { createManual } from './manual.js';
@@ -66,6 +67,7 @@ async function start() {
   };
 
   const monitor = createMonitor(app);
+  app.look = createLook(app);
   const status = createStatus(app, scene), manual = createManual(app), programs_ = createPrograms(app);
   createCamera(app);
   const setup = createSetup(app);

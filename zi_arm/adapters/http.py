@@ -4,7 +4,8 @@ It serves three things: JSON routes, event streams (Server-Sent Events) and stat
 One request per connection. It is not hardened for the open internet and must not be exposed
 to it. If it stops fitting in this one module, replace it with a library (docs/DECISIONS.md, D2).
 
-    routes   {("GET" | "POST", "/path"): async handler(body: bytes) -> (status, dict)}
+    routes   {("GET" | "POST", "/path"): async handler(body: bytes) -> (status, dict)}, or
+             (status, bytes, content type) for an answer that is not JSON
     streams  {"/path": async handler(send)}, where `await send(event, dict)` writes one event;
              the handler runs until it returns or the client goes away
 """
@@ -82,7 +83,9 @@ class Server:
             await self._json(writer, 413, {"ok": False})
             return await self._swallow(reader, length)
         body = await reader.readexactly(length) if length else b""
-        status, reply = await handler(body)
+        status, reply, *kind = await handler(body)
+        if kind:
+            return await self._send(writer, status, kind[0], reply)
         await self._json(writer, status, reply)
 
     async def _swallow(self, reader, length):

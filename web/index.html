@@ -92,6 +92,7 @@
           <button type="button" class="edit" id="btn-step" title="Выполнить выбранный шаг и перейти к следующему" data-t="btn-step" data-t-title="btn-step.title">Шаг</button>
           <button type="button" class="edit" id="btn-from" title="Выполнить от выбранного шага до конца" data-t="btn-from" data-t-title="btn-from.title">С выбранного</button>
           <button type="button" class="oper" id="btn-cam" title="Телефон — камера станции: ссылка и QR-код" data-t="btn-cam" data-t-title="btn-cam.title">Камера</button>
+          <button type="button" id="btn-frame" title="Что телефон видит сейчас: ничего не проверяется и не сохраняется" data-t="btn-frame" data-t-title="btn-frame.title">Кадр</button>
           <span class="board" id="board"></span>
           <span class="gap"></span>
           <button type="button" class="edit" id="add-move" title="Точка там, где объектив сейчас" data-t="add-move" data-t-title="add-move.title">+ Точка здесь</button>
@@ -116,6 +117,7 @@
           </table>
           <p class="note" id="steps-empty"></p>
         </div>
+        <div class="look" id="look" hidden></div>
       </div>
   </section>
   <section class="ctl" id="ctl" aria-label="Контроллеры" data-t-aria-label="ctl.aria-label">
@@ -180,6 +182,7 @@
     <p id="now-act"></p>
     <p class="big" id="now-board"></p>
     <p id="now-zones"></p>
+    <img id="now-picture" alt="" hidden>
   </aside>
   <section class="logbar" id="logbar" aria-label="Журнал событий" data-t-aria-label="logbar.aria-label">
     <p class="label"><button type="button" id="log-fold" aria-expanded="true" data-t="log-fold">Журнал событий</button><button type="button" id="log-clear" data-t="log-clear">Очистить</button></p>

@@ -37,11 +37,28 @@ class Scripted:
 
     async def board(self):
         self._did("board")
-        return {"serial": "SN123", "previous": 2}
+        return {"serial": "SN123", "previous": 2, "image": "ref board"}
 
     async def zone(self, n):
         self._did("zone %d" % n)
-        return {"zone": n, "label": "Z%d" % n, "status": self.zones[n], "verdict": "bad" if self.zones[n] != "ok" else ""}
+        return {"zone": n, "label": "Z%d" % n, "status": self.zones[n], "verdict": "bad" if self.zones[n] != "ok" else "",
+                "image": "ref zone %d" % n, "zone_image": "ref cut %d" % n}
+
+    async def try_zone(self, recipe, n):
+        self._did("try %s %d" % (recipe, n))
+        return dict(await self.zone(n), fit={"aligned": True, "coverage": 0.9})
+
+    async def reference(self, recipe, n):
+        self._did("reference %s %d" % (recipe, n))
+        return b"\xff\xd8 reference"
+
+    async def frame(self):
+        self._did("frame")
+        return b"\xff\xd8 frame"
+
+    async def picture(self, ref):
+        self._did("picture " + ref)
+        return b"\xff\xd8 " + ref.encode()
 
     async def finish(self):
         self._did("finish")
@@ -80,7 +97,7 @@ class Inspection(unittest.TestCase):
         board, note, kind = station(insp, body)
         self.assertEqual(insp.calls, ["open R", "board", "zone 1", "zone 2", "finish"])
         self.assertEqual(board, {"recipe": "R", "serial": "SN123", "verdict": "fail", "reason": "defect",
-                                 "url": "https://x/r/1", "active": False,
+                                 "url": "https://x/r/1", "active": False, "picture": 3,
                                  "zones": {"1": {"status": "ok", "verdict": "", "label": "Z1"},
                                            "2": {"status": "defect", "verdict": "bad", "label": "Z2"}}})
         self.assertEqual(note, {"kind": "done", "code": "board_done", "params": {"serial": "SN123", "verdict": "fail"}})

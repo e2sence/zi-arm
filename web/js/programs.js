@@ -18,6 +18,7 @@ export function createPrograms(app) {
   const steps = {
     select: (i) => { P.selected = P.selected === i ? -1 : i; mark(); },
     set: (i, patch) => send('step_set', { i, step: { ...current().steps[i], ...patch } }),
+    try: (i) => { P.selected = i; mark(); app.look.tryZone(P.name, +current().steps[i].zone); },
     run: (i) => { P.selected = i; send('prog_run', { from: i, single: true }); },
     move: (i, to) => { if (to >= 0 && to < current().steps.length) { send('step_move', { i, to }); if (P.selected === i) P.selected = to; } },
     remove: (i) => { send('step_del', { i }); if (P.selected === i) P.selected = -1; },
@@ -32,7 +33,7 @@ export function createPrograms(app) {
     ['add-move', 'add-shot', 'add-wait', 'add-park', 'btn-run', 'btn-step', 'btn-from', 'btn-pdel', 'btn-pcopy']
       .forEach((id) => { $(id).disabled = !usable; });
     $('btn-inspect').disabled = !usable || S.inspection === 'off';
-    $('btn-cam').disabled = !S.live || S.inspection === 'off';
+    ['btn-cam', 'btn-frame'].forEach((id) => { $(id).disabled = !S.live || S.inspection === 'off'; });
     $('btn-pnew').disabled = !S.live;
   }
 

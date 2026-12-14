@@ -29,6 +29,7 @@ const REFUSALS = {
   inspection_off: () => 'Zone Inspect не подключён: нет файла inspect.json',
   inspection_unreachable: () => 'Zone Inspect не отвечает',
   inspection_refused: (p) => 'Zone Inspect: ' + (INSPECT[p.reason] || p.text || p.reason),
+  no_picture: () => 'Этой картинки уже нет: снимите кадр заново',
   link_down: () => 'Нет связи с процессом управления',
 };
 
@@ -43,6 +44,8 @@ const INSPECT = {
   no_board: 'плата не начата: в программе нет кадра серийного номера перед зонами',
   no_zones: 'ни одна зона не проверена',
   zone_not_found: 'в рецепте нет зоны с таким номером',
+  api_old: 'сервис Zone Inspect старой версии: примерки зон и картинок в нём нет',
+  image_gone: 'картинка в Zone Inspect уже не хранится',
 };
 
 const NOTES = {

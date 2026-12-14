@@ -7,9 +7,10 @@ refused changes nothing, the motion in progress included.
 """
 import asyncio
 
+from .pictures import Pictures
 from ..domain.errors import Refusal
 
-PROTOCOL = 5
+PROTOCOL = 6
 # every note code a state may carry besides refusal codes; the page must have words for each
 NOTES = ("arrived", "lift_done", "parked", "stopped", "powered", "limp", "tour_done", "program_done",
          "tour_point", "shot", "board_started", "zone_checked", "board_done")
@@ -23,6 +24,7 @@ class Session:
         self.inspector = inspector         # the Inspector port, or None when no service is set up
         self.inspection = inspection       # "live", "fake" or "off": told to the page
         self.board = None                  # the board last inspected, or in work (app/inspection.py)
+        self.pictures = Pictures()         # what the camera saw, kept for the page (app/pictures.py)
         self.settings = settings           # Store of arm.json, or None when the settings are not to be written
         self.recorder = None               # the motion journal (app/journal.py), set by the composition root
         self.note = None

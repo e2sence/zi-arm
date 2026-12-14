@@ -74,3 +74,18 @@ test('the page is worded in the chosen language and left as written in Russian',
   assert.deepEqual([root.documentElement.lang, text.textContent, titled.set.title],
     ['en', 'STOP', 'The longest gap of the command cycle and the controllers\' lost answers']);
 });
+
+test('a zone tried is said in words: the status, and how the frame sits on the zone', () => {
+  const fit = { aligned: true, coverage: 0.97, offset: [0.02, -0.03], rotation_deg: -1.8, view_deviation_deg: 4 };
+  setLanguage('ru');
+  assert.equal(texts.tryLine({ zone: 3, label: 'C1', status: 'not_matched', verdict: '' }), 'Примерка зоны 3 C1: кадр не совпал. В плату ничего не записано.');
+  assert.equal(texts.fitLine(fit), 'Зона в кадре на 97 % · центр зоны правее на 2 %, выше на 3 % · повёрнута на -1,8° · ракурс отличается на 4,0°');
+  assert.equal(texts.fitLine({ ...fit, offset: [0, 0.001], view_deviation_deg: null }), 'Зона в кадре на 97 % · центр зоны в центре кадра · повёрнута на -1,8°');
+  assert.equal(texts.fitLine(null), 'Положение зоны в кадре неизвестно.');
+  assert.equal(texts.fitLine({ aligned: false, coverage: null, offset: null }), 'Плата в кадре не найдена.');
+  for (const code of others) {
+    const w = words(code), said = w.tryLine({ zone: 3, label: '', status: 'ok', verdict: 'fine' }) + w.fitLine(fit) + w.fitLine(null) + w.fitLine({ aligned: false });
+    assert.doesNotMatch(said, /[а-яё]|undefined|NaN/i, code);
+    assert.match(w.fitLine(fit), /97 %.*2 %.*3 %.*1\.8°.*4\.0°/, code);
+  }
+});

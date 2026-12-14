@@ -112,5 +112,7 @@ export default {
   'replay-at.aria-label': '记录的时刻',
   'now.aria-label': '当前：程序步骤和电路板',
   'logbar.aria-label': '事件日志',
+  'btn-frame': '画面',
+  'btn-frame.title': '手机现在看到的画面：不检测，不保存',
   'lang.aria-label': '语言',
 };

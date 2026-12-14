@@ -89,9 +89,12 @@ recorded hardware run.
     lens over a point of the table, the frame square), and what error in it does to the frames.
     The collision study's head turns (`travel.clear`, D5) are counted from the straight arm and
     must be moved by `zero_pose` by hand when it is set; nothing checks that.
-18. **The Work tab shows no picture from the camera.** Asked for by the owner (live video or the
-    last frame under the model). The frame goes from the phone to Zone Inspect and its answers to
-    the station (`/api/v1/station/...`) carry no picture or address of one; it needs an addition
-    on the Zone Inspect side first.
+18. **Pictures from the camera (D41) have run against stand-ins only.** The adapter is tested
+    against a scripted server written from Zone Inspect's client and document (station API 2), the
+    page against drawings of the simulated station. Not done: one request to the real service,
+    with the station's key and the phone. Not known: how long `frame` takes on the phone (the
+    service's author has not measured it either), whether a try of several seconds is bearable
+    when teaching, how the pictures look in the Pi's browser. No live video: a frame is asked for
+    by a button. `fit` is shown in words only; nothing moves the arm by it.
 19. **The Chinese and English words of the page are unchecked.** Written by the assistant (D40);
     no native speaker and no one who works with robots in those languages has read them.

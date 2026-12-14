@@ -37,6 +37,9 @@ Version 4 (2026-12-07): a recording of the motion journal is asked for with
 Version 5 (2026-12-14): `hello` gained `zero`; joint angles everywhere are counted from the zero
 pose of the settings, which need not be the straight arm (D37).
 
+Version 6 (2026-12-14): pictures. The commands `frame` and `zone_try` and `POST /api/picture` are
+new; the state's `board` gained `picture` (D41).
+
 ## POST /api/command
 
 Body: `{"op": "<name>", ...}`. Reply `200 {"ok": true, ...}`, or a refusal:
@@ -105,6 +108,34 @@ If a step fails or the operator stops, the service is told to drop the board. Wi
 
 `camera` replies with the link the phone must open and its QR code as rows of `0` and `1`
 (`1` is a dark module).
+
+### Looking through the camera
+
+For teaching a program's points. Both commands are refused with `busy` while the arm moves, with
+`inspection_off` when no service is set up, and with the service's own refusals. Neither starts
+a board or writes anything anywhere. A picture is named by a number and fetched with
+`POST /api/picture`; the process keeps the newest 12.
+
+| op | fields | effect |
+|---|---|---|
+| `frame` | | what the phone sees now, a small frame: replies `{"picture": n}` |
+| `zone_try` | `name zone` | the frame checked against zone `zone` of the recipe named as program `name`: replies `{"zone", "label", "status", "verdict", "fit", "picture", "zone_picture", "reference"}` |
+
+In the reply of `zone_try`, `status` and `verdict` are those of a real check of the zone.
+`picture` is the frame with the zone outlined, `zone_picture` the zone cut out of it and laid as
+the reference is (null when the frame did not match), `reference` the same zone of the recipe's
+reference. `fit` says how the frame sits on the zone, as Zone Inspect gives it (its station API,
+version 2), or is null when the service cannot tell:
+
+    {"aligned": true, "coverage": 0.97, "center": [0.52, 0.47], "offset": [0.02, -0.03],
+     "size": [0.61, 0.44], "rotation_deg": -1.8, "view_deviation_deg": 4.0 | null,
+     "quad": [[0.21, 0.25], [0.82, 0.24], [0.83, 0.69], [0.22, 0.70]]}
+
+Coordinates are fractions of the frame, x to the right, y down. `aligned` false: the board was
+not found in the frame and the other fields are null. `coverage` is the share of the zone that
+is in the frame; `offset` the zone's centre minus the frame's; `rotation_deg` how the zone is
+turned against the reference, clockwise plus; `quad` the zone's corners in the frame, clockwise
+from the reference's top left.
 
 ### Setting up the joints
 
@@ -180,6 +211,15 @@ it was written (the document above, with no `ok` beside it): the process passes 
 and does not read into it. A name that is not there is refused with status 409 and
 `{"ok": false, "error": {"code": "no_recording", ...}}`; a body without a name with 400.
 
+## POST /api/picture
+
+The body is `{"picture": n}`, a number from `frame`, `zone_try` or the state's `board`. The reply
+is the picture itself, `image/jpeg` (`image/png` from the simulated station's stand-in). A
+picture the service named in an answer is fetched from it when first asked for here, so the
+reply may take a second. A number no longer kept, or a picture the service has dropped
+(it keeps them for ten minutes), is refused with status 409 and `no_picture` or
+`inspection_refused`; a body without a whole number with 400.
+
 ## GET /api/events
 
 Server-Sent Events. Two event types.
@@ -197,7 +237,8 @@ Server-Sent Events. Two event types.
      "note": null | {"kind": "done|info|refused", "code", "params"},
      "run": null | {"name", "step", "active"}, "seq": 12,
      "board": null | {"recipe", "serial", "zones": {"1": {"status", "verdict", "label"}},
-                      "verdict": null | "pass" | "fail", "reason", "url", "active"}}
+                      "verdict": null | "pass" | "fail", "reason", "url", "active",
+                      "picture": null | n}}
 
 `seq` counts accepted commands. `run` is the program step in hand, or the last one done.
 `target_pose` is where the commanded angles put the lens; null while any motor is off.
@@ -208,7 +249,8 @@ exchanges and `heard` the answers of each controller since the start or the last
 `cycle_ms` is the longest time between two command exchanges since the start; if it nears
 `watchdog_s` in arm.json the controllers will time out.
 `board` is the board in work or the last one inspected; a zone's `status` is `ok`, `warn`,
-`defect` or `not_matched`.
+`defect` or `not_matched`; `picture` is the number of the last frame the service looked at
+for this board, also a frame it refused (a code not read), for `POST /api/picture`.
 
 ## Codes
 
@@ -240,7 +282,8 @@ Refusals (`error.code`, `fault.code`, `note.code` with kind `refused`):
 | `not_at_rest` | `seconds` | the arm did not stop shaking |
 | `inspection_off` | | no inspection service is set up (no inspect.json) |
 | `inspection_unreachable` | `url` | Zone Inspect did not answer after retries |
-| `inspection_refused` | `reason text` | Zone Inspect said no; `reason` is its own code (`code_not_found`, `wrong_board`, `camera_offline`, `recipe_not_found`, `no_board`, ...), `text` its message |
+| `inspection_refused` | `reason text` | Zone Inspect said no; `reason` is its own code (`code_not_found`, `wrong_board`, `camera_offline`, `recipe_not_found`, `no_board`, ...; `api_old` is the process's own: the service has no pictures and no try), `text` its message |
+| `no_picture` | | the picture asked for is not kept any more, or is not this service's |
 
 Notes of kind `done`: `arrived`, `lift_done`, `parked`, `stopped`, `powered`, `limp`,
 `tour_done`, `program_done` (`name`), `board_done` (`serial verdict`). Of kind `info`:

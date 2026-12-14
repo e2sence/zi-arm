@@ -97,6 +97,7 @@ packages. three.js is vendored as one file. The same 200-line rule applies, chec
 | `js/status.js`, `js/manual.js` | the side panel: status, stop, hand control |
 | `js/programs.js`, `js/steps.js` | the program dock under the 3D view: toolbar and the table of steps |
 | `js/camera.js` | pairing the phone that is the station's camera |
+| `js/look.js` | what the camera sees: a frame on request, a zone tried, any picture by its number |
 | `js/setup.js` | joint set-up: zeros and directions |
 | `js/journal.js` | the motion journal: save, list, replay on the model |
 | `js/controllers.js` | the tabs and the Controllers tab: what the drives report |

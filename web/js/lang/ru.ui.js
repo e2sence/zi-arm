@@ -1,6 +1,6 @@
 // Russian: the words the page's modules put on the screen themselves: labels, units, the lines of
 // the tables and of the event log. The page's standing words in Russian are in index.html.
-import { fault, note, refusal, VERDICTS } from './ru.js';
+import { fault, note, refusal, VERDICTS, ZONES } from './ru.js';
 
 const round = (v) => Math.round(v);
 export const MODES = { off: 'выкл', position: 'держит', fault: 'ОШИБКА', timeout: 'ТАЙМАУТ' };
@@ -105,10 +105,18 @@ export const SETUP = { saved: 'Записано в arm.json.', here: '0° зде
 export const zeroTitle = (n) => `Ось J${n} сейчас стоит в нуле`;
 export const flipTitle = (n) => `Ось J${n} считает в обратную сторону: развернуть`;
 export const VIEWS = ['Спереди', 'Сзади', 'Справа', 'Слева', 'Сверху', 'Снизу'];
-export const STEP = { label: 'Метка точки', labelHint: 'метка', zone: 'Зона', pause: 'Пауза, секунд', seconds: ', с', here: 'Сюда',
+export const STEP = { try: 'Примерить', tryTitle: 'Снять кадр и сравнить с этой зоной рецепта: в плату ничего не пишется', label: 'Метка точки', labelHint: 'метка', zone: 'Зона', pause: 'Пауза, секунд', seconds: ', с', here: 'Сюда',
   hereTitle: 'Записать в шаг текущее положение объектива', run: 'Выполнить только этот шаг', up: 'Выше', down: 'Ниже',
   remove: 'Удалить шаг', select: 'Выбрать шаг' };
 export const CONF = { setting: 'Настройка', apply: 'Записать', take: 'Взять', columns: 'arm.json · контроллер',
   applyTitle: 'Записать значения из arm.json в контроллер и сохранить в нём. Мотор этой оси должен быть выключен',
   takeTitle: 'Принять то, что сейчас в контроллере, как значения arm.json' };
 export const wantLabel = (joint, name) => `${joint}: ${name}, в arm.json`;
+// A frame looked at and a zone tried while a program is taught (look.js).
+export const LOOK = { frame: 'Кадр', zone: 'Зона в кадре', reference: 'Эталон', close: 'Закрыть',
+  now: 'Кадр с телефона: ничего не проверялось.' };
+export const tryLine = (r) => `Примерка зоны ${r.zone}${r.label ? ' ' + r.label : ''}: ${ZONES[r.status] || r.status}` + (r.verdict ? ` (${r.verdict})` : '') + '. В плату ничего не записано.';
+const aside = (v, plus, minus) => (Math.abs(v) < 0.005 ? null : `${v > 0 ? plus : minus} на ${round(Math.abs(v) * 100)} %`);
+export const fitLine = (f) => (!f ? 'Положение зоны в кадре неизвестно.' : !f.aligned ? 'Плата в кадре не найдена.'
+  : `Зона в кадре на ${round(f.coverage * 100)} % · центр зоны ${[aside(f.offset[0], 'правее', 'левее'), aside(f.offset[1], 'ниже', 'выше')].filter(Boolean).join(', ') || 'в центре кадра'}`
+    + ` · повёрнута на ${comma(f.rotation_deg, 1)}°` + (f.view_deviation_deg == null ? '' : ` · ракурс отличается на ${comma(f.view_deviation_deg, 1)}°`));

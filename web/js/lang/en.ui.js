@@ -1,6 +1,6 @@
 // English: the words the page's modules put on the screen themselves: labels, units, the lines of
 // the tables and of the event log. The page's standing words in English are in en.page.js.
-import { fault, note, refusal, VERDICTS } from './en.js';
+import { fault, note, refusal, VERDICTS, ZONES } from './en.js';
 
 const round = (v) => Math.round(v);
 export const MODES = { off: 'off', position: 'holding', fault: 'FAULT', timeout: 'TIMEOUT' };
@@ -105,10 +105,18 @@ export const SETUP = { saved: 'Written to arm.json.', here: '0° here',
 export const zeroTitle = (n) => `Joint J${n} is at its zero now`;
 export const flipTitle = (n) => `Joint J${n} counts the wrong way: reverse it`;
 export const VIEWS = ['Front', 'Back', 'Right', 'Left', 'Top', 'Bottom'];
-export const STEP = { label: 'Point label', labelHint: 'label', zone: 'Zone', pause: 'Pause, seconds', seconds: ', s', here: 'Here',
+export const STEP = { try: 'Try', tryTitle: 'Take a frame and check it against this zone of the recipe: nothing is written to a board', label: 'Point label', labelHint: 'label', zone: 'Zone', pause: 'Pause, seconds', seconds: ', s', here: 'Here',
   hereTitle: 'Write the lens\'s current position into the step', run: 'Run only this step', up: 'Up', down: 'Down',
   remove: 'Delete the step', select: 'Select the step' };
 export const CONF = { setting: 'Setting', apply: 'Write', take: 'Take', columns: 'arm.json · controller',
   applyTitle: 'Write the values of arm.json into the controller and save them there. This joint\'s motor must be off',
   takeTitle: 'Take what the controller has now as the values of arm.json' };
 export const wantLabel = (joint, name) => `${joint}: ${name}, in arm.json`;
+// A frame looked at and a zone tried while a program is taught (look.js).
+export const LOOK = { frame: 'Frame', zone: 'Zone in the frame', reference: 'Reference', close: 'Close',
+  now: 'A frame from the phone: nothing was checked.' };
+export const tryLine = (r) => `Zone ${r.zone}${r.label ? ' ' + r.label : ''} tried: ${ZONES[r.status] || r.status}` + (r.verdict ? ` (${r.verdict})` : '') + '. Nothing was written to a board.';
+const aside = (v, plus, minus) => (Math.abs(v) < 0.005 ? null : `${round(Math.abs(v) * 100)} % ${v > 0 ? plus : minus}`);
+export const fitLine = (f) => (!f ? 'Where the zone is in the frame is not known.' : !f.aligned ? 'The board was not found in the frame.'
+  : `${round(f.coverage * 100)} % of the zone is in the frame · zone centre ${[aside(f.offset[0], 'to the right', 'to the left'), aside(f.offset[1], 'below', 'above')].filter(Boolean).join(', ') || 'at the frame centre'}`
+    + ` · turned by ${fixed(f.rotation_deg, 1)}°` + (f.view_deviation_deg == null ? '' : ` · viewpoint off by ${fixed(f.view_deviation_deg, 1)}°`));

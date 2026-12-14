@@ -71,6 +71,14 @@ The phone is the camera. "Camera" on the page shows a link and its QR code; open
 phone, press Start camera and leave the page open and the phone on power. The link belongs
 to the station's name and survives restarts; "New link" replaces it.
 
+"Frame" shows what the phone sees now, under the steps; nothing is checked. On the Program tab a
+step that takes a zone's frame has "Try": the frame is checked against that zone of the recipe
+as in a real inspection, and beside the frame stand the zone cut out of it and the same zone of
+the recipe's reference, with how much of the zone is in the frame, where its centre is and how it
+is turned. Move the lens, try again. No board is started and nothing is saved. While a board is
+inspected the Work tab shows the last frame under the board's number. All of this needs Zone
+Inspect with station API 2; after the service is updated, open the camera page on the phone again.
+
 ## Inspecting a board
 
 A program must take the serial number first, then the zones: a `shot` of zone `serial`, then

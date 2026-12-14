@@ -34,6 +34,7 @@ export function renderSteps(body, steps, api, editable = true) {
     row.dataset.i = i;
     const tools = [];
     if (step.type === 'move') tools.push(btn(texts.STEP.here, texts.STEP.hereTitle, () => api.set(i, { here: true })));
+    if (step.type === 'shot' && step.zone !== 'serial') tools.push(btn(texts.STEP.try, texts.STEP.tryTitle, () => api.try(i)));
     tools.push(
       btn('▶', texts.STEP.run, () => api.run(i)),
       btn('↑', texts.STEP.up, () => api.move(i, i - 1)),
