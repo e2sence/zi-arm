@@ -131,6 +131,13 @@ ilimit. Not curable by settings: direct drive (2 N at the end of the arm turns J
 the links' own sag, which the journal cannot see. Copies of arm.json on the station before these:
 `~/arm.json.before-damping`, `~/arm.json.before-integral`.
 
+2026-12-14, after the owner rebuilt part of the arm: J4's controller answers on no pi3hat port and
+under no id from 1 to 8 (J1..J3 answer on JC5), so the service would not start (`no_answer`). Its wiring
+is to be checked by the owner. Until then J4 is `absent` in the station's arm.json at his word (copy
+before: `~/arm.json.before-j4-absent`) and the service runs with three joints. The rebuild moved the
+zeros: J1 reads 137 and J3 -112 degrees of the page, both outside the page's range and J1 outside its
+controller's limits. Zeros of J1 and J3 are to be declared again.
+
 Next, in order:
 
 1. The rest of docs/FIRST_RUN.md when J3 and J4 are installed: ids, calibration before the
