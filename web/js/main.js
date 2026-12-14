@@ -8,6 +8,7 @@ import { createLink, oncePer } from './link.js';
 import { createJournal } from './journal.js';
 import { ghostPose, replayFrame, sceneKey } from './logic.js';
 import { createManual } from './manual.js';
+import { createMonitor } from './monitor.js';
 import { createOverlay } from './overlay.js';
 import { createPace } from './pace.js';
 import { createPrograms } from './programs.js';
@@ -48,17 +49,20 @@ async function start() {
   app.link = createLink({
     onState: (st) => { S.st = st; S.live = true; drawSoon(); },
     onPrograms: (programs) => { S.programs = programs; programs_.render(true); },
-    onUp: () => { S.live = true; app.render(); },
-    onDown: () => { S.live = false; S.st = null; app.render(); },
+    onUp: () => { S.live = true; monitor.say({ kind: 'up' }); app.render(); },
+    onDown: () => { if (S.live) monitor.say({ kind: 'down' }); S.live = false; S.st = null; app.render(); },
   });
   // A command from the panel: a refusal is shown in words until the next command.
   app.send = async (msg, ask = app.link.command) => {
+    monitor.say({ kind: 'sent', text: JSON.stringify(msg) });
     const reply = await ask(msg);
     S.refused = reply.ok ? '' : texts.refusal(reply.error);
+    if (!reply.ok) monitor.say({ kind: 'refused', error: reply.error });
     app.render();
     return reply;
   };
 
+  const monitor = createMonitor(app);
   const status = createStatus(app, scene), manual = createManual(app), programs_ = createPrograms(app);
   createCamera(app);
   const setup = createSetup(app);
@@ -68,6 +72,7 @@ async function start() {
 
   app.render = () => {
     status.render();
+    monitor.render();
     manual.render();
     programs_.mark();
     setup.render();
@@ -100,6 +105,7 @@ async function start() {
       S.sim = hello.sim;
       S.inspection = hello.inspection;
       manual.limits(hello);
+      monitor.limits(hello);
       setup.limits(hello);
       arm.zero(hello.geometry.zero_pose);
       controllers.limits(hello);

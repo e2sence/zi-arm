@@ -186,6 +186,14 @@ the events near the moment are named under the slider. The live arm is not affec
 STOP keeps working. A recording is a JSON file (docs/PROTOCOL.md) and can be copied off the
 station and replayed on a development machine by putting it into that machine's `journal` folder.
 
+## The working screen
+
+On the Work tab, left to right: a small model of the arm; a table of the joints as they are now
+(angle, target, error, torque, mode, controller code, supply, temperature, lost answers) with a line
+of the lens pose and the command cycle under it; a log of events with the time of day, where what
+went wrong is in the accent colour. The log is this page's own: it begins when the page is loaded.
+The program is below. "Model large" in the tab row gives the model the height instead.
+
 ## When something goes wrong
 
 | What the page shows | Meaning | Do |

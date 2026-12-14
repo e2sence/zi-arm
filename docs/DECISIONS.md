@@ -422,3 +422,21 @@ the lens over a named point, at a named height, the frame square. How well that 
 hand on the station is not known (docs/DEBT.md, 17).
 When `zero_pose` is changed, everything counted in joint angles changes meaning with it: `min`,
 `max`, `park`, `travel` in arm.json, joint steps in programs.json; the zeros are declared again.
+
+## D38. The working screen is numbers and a log; the model is small (2026-12-14)
+
+The owner: an engineer's view, minimal; the model should not have most of the screen while
+working; more logs, more immediacy. So on the Work tab the model is a small view at the left of
+a monitor: a table of every joint's angle, target, error, torque, mode, controller code, supply,
+temperature and lost answers, drawn with every state; one line with the lens pose, the cycle
+and its longest gap; and a log with the time of day to the millisecond. The log takes what the
+state stream already carries (notes, refusals, faults, a joint changing mode, a lost answer, a new
+longest gap of the cycle, a program's step) and what this page does (each command as it is sent,
+its refusal, the link coming and going). The program has the rest of the height. "Model large"
+gives the old proportions back and is remembered by the browser. Corners are square and spacing
+tighter everywhere.
+
+The log is the page's own: it starts empty when the page is loaded and holds 400 lines. What
+happened before, or while no page was open, is in the motion journal and in `journalctl`.
+Lost: the model as the first thing seen.
+First version, shown to the owner on the simulated arm; not on the station.

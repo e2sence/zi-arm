@@ -12,7 +12,7 @@ export function createControllers(app) {
 
   function show(tab) {
     const ctl = tab === 'ctl';
-    $('stage').hidden = $('dock').hidden = ctl;
+    $('desk').hidden = $('dock').hidden = ctl;
     $('ctl').hidden = !ctl;
     $('tab-work').setAttribute('aria-pressed', String(!ctl));
     $('tab-ctl').setAttribute('aria-pressed', String(ctl));

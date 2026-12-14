@@ -160,3 +160,24 @@ export const travel = (j) => `ход ${signed(j.min)}…${signed(j.max)}°`;
 // Where the lens is in the zero pose, to check the arm against the table.
 export const zeroPose = ([x, y, z, yaw]) => `В этой позе объектив над точкой X ${Math.round(x)}, Y ${Math.round(y)} мм стола, `
   + `на высоте ${Math.round(z)} мм, кадр повёрнут на ${Math.round(yaw)}°.`;
+// The working screen's monitor: the live table's columns and the lines of the event log (events.js).
+export const LIVE = ['Ось', 'Угол', 'Цель', 'Ошибка', 'Момент', 'Режим', 'Код', 'В', '°C', 'Потери'];
+const num = (v, digits) => (v === null ? '—' : comma(v, digits));
+export const liveCells = (name, r) => [name, num(r.angle, 2), num(r.target, 2), num(r.error, 2), num(r.torque, 2),
+  MODES[r.mode] || r.mode, r.fault || '', comma(r.voltage, 1), r.temperature, r.lost || ''];
+export const liveLine = (st, hello) => `X ${num(st.pose[0], 1)}  Y ${num(st.pose[1], 1)}  Z ${num(st.pose[2], 1)} мм  `
+  + `кадр ${num(st.pose[3], 1)}°  ·  цикл ${hello.rate_hz} Гц, пауза до ${st.cycle_ms} мс  ·  опросов ${st.asked}`;
+const EVENTS = {
+  note: (e) => note(e.note),
+  fault: (e) => 'Ошибка: ' + refusal(e.error),
+  step: (e) => `Программа «${e.name}»: шаг ${e.step + 1}`,
+  mode: (e) => `${e.joint}: ${MODES[e.mode] || e.mode}` + (e.fault ? `, код ${fault(e.fault)}` : ''),
+  lost: (e) => `${e.joint}: ответ потерян, всего ${e.lost} из ${e.asked}`,
+  cycle: (e) => `Цикл команд: пауза ${e.ms} мс`,
+  sent: (e) => '→ ' + e.text,
+  refused: (e) => '✗ ' + refusal(e.error),
+  up: () => 'Связь с процессом управления есть',
+  down: () => 'Связь с процессом управления потеряна',
+};
+export const event = (e) => EVENTS[e.kind](e);
+export const LOG_CLEAR = 'Очистить журнал';

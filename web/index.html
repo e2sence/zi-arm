@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="css/controls.css">
 <link rel="stylesheet" href="css/programs.css">
 <link rel="stylesheet" href="css/controllers.css">
+<link rel="stylesheet" href="css/monitor.css">
 </head>
 <body>
 <div class="app">
@@ -15,6 +16,7 @@
     <nav class="tabs" aria-label="Разделы">
       <button type="button" id="tab-work" aria-pressed="true">Работа</button>
       <button type="button" id="tab-ctl" aria-pressed="false">Контроллеры</button>
+      <button type="button" id="tab-model" aria-pressed="false" title="Модель во всю высоту вместо таблицы программы">Модель крупно</button>
     </nav>
     <section class="ctl" id="ctl" hidden aria-label="Контроллеры">
       <h2>Контроллеры moteus</h2>
@@ -47,6 +49,7 @@
       <p class="note">Свои пределы каждой оси: они сохраняются в arm.json и действуют со следующего хода. График — ход одной оси на
         заданный угол: чем меньше ускорение, тем положе края. Когда едут несколько осей, быстрые придерживаются, чтобы прийти вместе.</p>
     </section>
+    <div class="desk" id="desk">
     <div class="stage" id="stage">
       <canvas id="view" aria-label="Трёхмерная модель руки в её текущем положении"></canvas>
       <div class="stage-note">Сплошная рука — где она сейчас. Полупрозрачная — куда ей приказано.</div>
@@ -55,16 +58,15 @@
       <div class="dim" id="dim-y"></div>
       <div class="dim" id="dim-z"></div>
       <div class="cube-wrap" aria-label="Виды по осям">
-        <div class="cube" id="cube">
-          <button type="button" data-az="0" data-el="0" style="transform: translateZ(28px)">Спереди</button>
-          <button type="button" data-az="180" data-el="0" style="transform: rotateY(180deg) translateZ(28px)">Сзади</button>
-          <button type="button" data-az="90" data-el="0" style="transform: rotateY(90deg) translateZ(28px)">Справа</button>
-          <button type="button" data-az="-90" data-el="0" style="transform: rotateY(-90deg) translateZ(28px)">Слева</button>
-          <button type="button" data-az="0" data-el="89.4" style="transform: rotateX(90deg) translateZ(28px)">Сверху</button>
-          <button type="button" data-az="0" data-el="-89.4" style="transform: rotateX(-90deg) translateZ(28px)">Снизу</button>
-        </div>
+        <div class="cube" id="cube"></div>
       </div>
       <div class="fail" id="fail">Не удалось показать модель: нет трёхмерной графики или не загрузился файл с деталями.</div>
+    </div>
+    <section class="mon" aria-label="Оси сейчас и журнал событий">
+      <table class="tele"><thead id="tele-head"></thead><tbody id="tele-rows"></tbody></table>
+      <p class="tele-line"><span id="tele-line"></span></p>
+      <div class="log" id="log" role="log" aria-label="Журнал событий"></div>
+    </section>
     </div>
 
     <section class="dock" id="dock" aria-label="Программа">

@@ -31,7 +31,7 @@ Conventions:
 ## How a change is made
 
 1. A branch off `main`.
-2. Code and its tests together. For the page: pure logic goes into `web/js/logic.js` or
+2. Code and its tests together. For the page: pure logic goes into `web/js/logic.js`, `events.js` or
    `texts.js` and is tested in `web/tests/`; then look at the page in a real browser.
 3. `./test.sh` on every Python at hand (the suite is kept clean on 3.11, 3.13 and 3.15, with
    ResourceWarning as an error) and `node --test web/tests/*.test.mjs`.
