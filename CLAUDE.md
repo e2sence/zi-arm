@@ -175,6 +175,13 @@ integral term as sized on 12-08 does not suit an unloaded joint; with the link o
 and try it before trusting it. The owner had by then set from the page: J1 kd 10 and ilimit 0
 (were 40 and 0.3), J2 kp 50, ki 50, kd 1 (were 100, 100, 3). The integral is off on both.
 
+Later that day J3 is back: it answers (`--check`, 50 of 50), is not `absent` any more (copy before:
+`~/arm.json.before-j3-back`), and its `ilimit` is 0 in the controller and in arm.json. Its zero is
+wrong and it must not be switched on as it is: while it was `absent` a zero was declared from the
+page for the stand-in (`zero` 0.330556 in arm.json), and the real controller reads 0.3607 turn,
+past its own limit of 0.264 (fault 39 on switching on). The owner declares J3's zero in joint
+set-up, which also zeroes the controller (D35). Only J4 is `absent`.
+
 Next, in order:
 
 1. The rest of docs/FIRST_RUN.md when J3 and J4 are installed: ids, calibration before the
