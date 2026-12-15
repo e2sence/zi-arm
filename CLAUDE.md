@@ -153,13 +153,16 @@ the field then needs J1 and J3 -63..72 and J2 -42..85 degrees), set `min`, `max`
 and the controllers' limits to it, declare the zeros in that pose. Not known: whether the elbow
 folds to the 161 degrees from straight that the near edge of the field needs.
 
-On branches, not on `main` and not on the station, waiting for the owner's look at the page
-(each branch is on top of the one before): `ui-engineer` (D38, D39: four tabs, the event log),
-`i18n` (D40: Russian, English, Chinese), `conf-compact` (the settings table fits the tab),
-`pictures` (D41, protocol 6: the page shows what the camera saw; "Frame" and "Try" for teaching
-points), `marks` (D42: a program fitted to the board by marks; the owner's answers: boards in a
-fixture, marks are zones of the recipe, tolerance 1 mm; unproven on the station, docs/DEBT.md, 20). Zone Inspect's station API 2, which `pictures` needs, is on its production server since
-2026-12-14; nothing of D41 has been run against it (docs/DEBT.md, 18).
+2026-12-15: at the owner's word `main` took D38..D42 (four tabs and the event log, three languages,
+the compact settings table, pictures from the camera, fitting a program by marks; protocol 6) and
+was deployed to the station. J3 and J4 are out for service: J3 did not answer (the service had
+failed with `no_answer` since the evening before), so J3 is `absent` in the station's arm.json
+beside J4 (copy before: `~/arm.json.before-j3-absent`), and the process stands in for both. J1 and
+J2 answer (48 V, motors off, longest gap 22 ms at start). Not on the station: `inspect.json` (so
+the page says inspection is off: no "Frame", "Try" or fit there yet), `programs.json`, a
+`zero_pose`. Nothing was moved. Still unproven there: D35..D37 in use, the pictures against the
+real service (docs/DEBT.md, 18), the fit by marks (20), the settings of 2026-12-08 in motion.
+When J3 and J4 return: remove `absent`, check them with `sudo ./run.sh --check` (service stopped).
 
 Next, in order:
 
