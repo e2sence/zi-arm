@@ -164,6 +164,17 @@ the page says inspection is off: no "Frame", "Try" or fit there yet), `programs.
 real service (docs/DEBT.md, 18), the fit by marks (20), the settings of 2026-12-08 in motion.
 When J3 and J4 return: remove `absent`, check them with `sudo ./run.sh --check` (service stopped).
 
+The same day, first drive with the integral term of 2026-12-08: J2, a bare rotor that day, beat
+about its target while holding (about 1.7 degrees either way, torque 0.58 N*m changing sign at
+almost every sample, against 0.03..0.18 in the recordings of 12-07, 08 and 14), and every move
+ended in `not_at_rest`. Nothing that commands the motors had changed in the deploy. At the owner's
+word J2's `ilimit` is 0, in the controller and in arm.json (copy before:
+`~/arm.json.before-j2-no-integral`); after that J2 holds with 0.06 N*m within 0.011 degrees and
+moves end in `arrived` (recording `20261215-152635-j2_without_integral` on the station). So the
+integral term as sized on 12-08 does not suit an unloaded joint; with the link on, size it again
+and try it before trusting it. The owner had by then set from the page: J1 kd 10 and ilimit 0
+(were 40 and 0.3), J2 kp 50, ki 50, kd 1 (were 100, 100, 3). The integral is off on both.
+
 Next, in order:
 
 1. The rest of docs/FIRST_RUN.md when J3 and J4 are installed: ids, calibration before the
