@@ -7,7 +7,7 @@ import { $, el, remember } from './dom.js';
 import { createLink, oncePer } from './link.js';
 import { createLook } from './look.js';
 import { createJournal } from './journal.js';
-import { ghostPose, replayFrame, sceneKey } from './logic.js';
+import { ghostPose, replayFrame, sceneKey, showsZero } from './logic.js';
 import { createManual } from './manual.js';
 import { createMonitor } from './monitor.js';
 import { createNow } from './now.js';
@@ -90,7 +90,7 @@ async function start() {
     // the scene shows the live arm, or a moment of a recording being replayed
     const st = S.replay ? replayFrame(S.replay.recording, S.replay.index) : S.st;
     if (!st || !overlay) return;
-    const ghost = ghostPose(S.replay ? null : S.edit, st, 1.0, S.settingUp && !S.replay), shown = [$('v-ref').checked, $('v-hw').checked];
+    const ghost = ghostPose(S.replay ? null : S.edit, st, 1.0, showsZero(S.tab, S.settingUp, S.replay)), shown = [$('v-ref').checked, $('v-hw').checked];
     const key = sceneKey(st, ghost, shown);
     if (key === lastKey) return;                       // the state arrives 20 times a second; redraw only on change
     lastKey = key;

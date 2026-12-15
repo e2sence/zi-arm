@@ -20,6 +20,10 @@ export function statusKey(live, st, mismatch = false) {
 // Joint angles the ghost arm shows: the pose being dragged, else the commanded pose,
 // and only when it differs visibly from where the arm is. While the joints are being set up it
 // shows the zero pose instead, so the operator sees how the arm must stand.
+// The ghost stands in the zero pose only where the joints are set up: on the Controllers tab with
+// set-up open, and not over a recording. Elsewhere it shows where the arm is told to go.
+export const showsZero = (tab, setupOpen, replay) => tab === 'ctl' && !!setupOpen && !replay;
+
 export function ghostPose(edit, st, tolerance = 1.0, settingUp = false) {
   if (!st) return null;
   if (settingUp) return st.q.map(() => 0);             // joint set-up: the pose that is declared as the zeros

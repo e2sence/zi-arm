@@ -1,7 +1,7 @@
 // Joint set-up: the picture of the zero pose and what the model shows meanwhile.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ghostPose, zeroSketch } from '../js/logic.js';
+import { ghostPose, showsZero, zeroSketch } from '../js/logic.js';
 import { texts } from '../js/texts.js';
 
 const FIELD = { x0: 280, size: 300 };
@@ -40,6 +40,16 @@ test('while the joints are set up the ghost stands in the zero pose', () => {
   assert.deepEqual(ghostPose(null, st, 1.0, true), [0, 0, 0, 0]);
   assert.equal(ghostPose(null, st, 1.0, false), null);
   assert.equal(ghostPose(null, null, 1.0, true), null);
+});
+
+test('set-up left open does not hold the ghost in the zero pose on the other tabs', () => {
+  assert.equal(showsZero('ctl', true, null), true);
+  assert.deepEqual(['run', 'move', 'program'].map((tab) => showsZero(tab, true, null)), [false, false, false]);
+  assert.equal(showsZero('ctl', false, null), false);
+  assert.equal(showsZero('ctl', true, { index: 0 }), false);      // a recording is shown, not the arm
+  // on Move the ghost is where the arm is told to go
+  const st = { q: [0, 0, 0, 0], target: [20, 0, 0, 0] };
+  assert.deepEqual(ghostPose(null, st, 1.0, showsZero('move', true, null)), [20, 0, 0, 0]);
 });
 
 test('the lens place in the zero pose is said in words', () => {
