@@ -239,6 +239,15 @@ zero is to be declared with the bars level. The page has no way to switch the li
 keeps it holding, and set-up refuses a joint whose motor is on), so J4's zero can be declared only right
 after a start of the service: to be made.
 
+Evening of 2026-12-16: the owner declared J4's zero and made `inspect.json` on the station (the real
+service; station name `robot-1`, the example's). First meeting with the real service: the phone lost
+its link within seconds of pairing, every time. Cause and cure are D44 (on `main` and on the station):
+the service drops a waiting phone whenever the link is asked for again, and the page asked every two
+seconds. Seen on the station after the deploy: the link is asked once, its state read after that, the
+service answers both. Not yet seen: the phone staying online, a frame, a try, a fit, a board. The
+service's own fault is reported to the owner for the Zone Inspect thread; until it is cured the first
+asking after a start of the process drops a connected phone once (reload the phone's page).
+
 Next, in order:
 
 1. The rest of docs/FIRST_RUN.md when J3 and J4 are installed: ids, calibration before the
