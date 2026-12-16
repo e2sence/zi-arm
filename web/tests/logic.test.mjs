@@ -90,7 +90,7 @@ test('programs are listed in order; isLimp; sceneKey changes with the pose', () 
   assert.notEqual(a, sceneKey(state(), null, [false, true]));
 });
 
-test('latestOnly drops answers that a newer request has overtaken', async () => {
+test('latestOnly sends the newest request that waited and shows every answer that comes', async () => {
   const seen = [];
   const gates = [];
   const ask = latestOnly((n) => new Promise((resolve) => gates.push(() => resolve(n))), (n) => seen.push(n));
@@ -98,10 +98,10 @@ test('latestOnly drops answers that a newer request has overtaken', async () => 
   assert.equal(gates.length, 1);                       // one in flight
   gates.shift()();
   await new Promise((r) => setTimeout(r, 0));
-  assert.deepEqual(seen, []);                          // 1 was overtaken: its answer is not shown
+  assert.deepEqual(seen, [1]);                         // shown though 3 waits: a drag that never pauses still has a ghost
   gates.shift()();
   await new Promise((r) => setTimeout(r, 0));
-  assert.deepEqual(seen, [3]);                         // 2 was never sent
+  assert.deepEqual(seen, [1, 3]);                      // 2 was never sent
 });
 
 test('texts: refusals, notes and statuses read as sentences', () => {

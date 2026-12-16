@@ -54,15 +54,15 @@ export function createLink({ onState, onPrograms, onUp, onDown }) {
   return { hello, command, recording, picture, listen };
 }
 
-// Calls of an async function where only the latest answer matters (previews while dragging):
-// at most one request is in flight, and the newest waiting one replaces older ones.
+// Calls of an async function made faster than it answers (previews while dragging): at most one
+// request is in flight, and of those that wait only the newest is sent. Every answer that comes
+// is shown: while the hand keeps moving the picture trails by one answer instead of standing still.
 export function latestOnly(call, onResult) {
   let busy = false;
   let waiting = null;
   async function pump(arg) {
     busy = true;
-    const result = await call(arg);
-    if (waiting === null) onResult(result, arg);
+    onResult(await call(arg), arg);
     busy = false;
     if (waiting !== null) { const next = waiting; waiting = null; pump(next); }
   }

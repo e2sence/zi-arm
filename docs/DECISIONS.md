@@ -550,3 +550,17 @@ the recipe, the tolerance is 1 mm.
 Proven on the simulated arm against a scripted service whose board is moved and turned: the
 unmarked point is reached within 0.5 mm. Nothing of it has met the real service or the real arm
 (docs/DEBT.md, 20).
+
+## D43. A preview that trails is shown; a drag that never pauses still has its ghost (2026-12-16)
+
+While an X, Y or Z slider is dragged the page asks the process for the joint angles of each new
+pose (kinematics exists once, D4) and the ghost stands in the answer. Answers that a newer request
+had overtaken used to be dropped, so on the station's own browser, where a request takes longer
+than the gap between two movements of the slider, the ghost appeared only when the hand stopped.
+The owner saw it as "the ghost follows the joint sliders and not X, Y, Z". Now every answer is
+shown: still one request in flight and only the newest of the waiting ones sent, so the ghost
+trails the hand by one answer.
+
+The same complaint had a second cause, in the station's settings and not in the page: a pose that
+the joints' ranges do not reach is refused, and a refused pose has no ghost, only the words of the
+refusal. With J2 kept within -90..90 degrees that was every point nearer than 519 mm.
