@@ -182,6 +182,24 @@ page for the stand-in (`zero` 0.330556 in arm.json), and the real controller rea
 past its own limit of 0.264 (fault 39 on switching on). The owner declares J3's zero in joint
 set-up, which also zeroes the controller (D35). Only J4 is `absent`.
 
+The owner then declared J3's zero; the ghost stood at zero on every tab while set-up was left
+open, which was the page's fault and is fixed (on the station). His complaint that the joints are
+slack was read from the journals: stiffness equals the kp set (J1 0.83, J2 0.15, J3 0.06..0.09 N*m
+per degree) and J1 stood at its ceiling of 1.0 N*m; the supply's half an ampere at stall is what
+10 A in the windings costs.
+
+2026-12-16, at his word, written to the controllers and read back, motors off (copy of arm.json
+before: `~/arm.json.before-current30`): J1 and J2 `servo.max_current_A` 30 (was 10); J2 kp 100, kd
+3; J3 kp 60, kd 1.5. The process's own torque cap (`torque` in arm.json) would have hidden the
+current: J1 3.0 (was 1.5), J2 2.4 (was 0.8) N*m, my choice, told to him. All four controllers
+answer and none is `absent`. J4: its controller counts from near level now (reads -0.037 turn; who
+zeroed it is not known), its old limits 0.27..0.53 turn would have refused switching on, so they
+are -0.0972..0.0972 turn (35 degrees either way of the controller's zero), my choice, told to him;
+`zero` -0.028697 in arm.json was declared for the stand-in and means nothing: he declares J4's
+zero in set-up. J4's ki in the controller was 80 (not from here), now 20; the integral term is off
+on all four (`ilimit` 0). Not driven with any of this. Not known: what current a MAD 1005 bears
+for long; where J4's stops are after the rebuild; the sign of `gravity_nm`.
+
 Next, in order:
 
 1. The rest of docs/FIRST_RUN.md when J3 and J4 are installed: ids, calibration before the
