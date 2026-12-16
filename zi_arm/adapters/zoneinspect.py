@@ -27,6 +27,7 @@ class ZoneInspect:
         self.session = None
         self.api = 1                                    # the service's station API: 2 has pictures and try
         self.token = None                               # of the paired phone
+        self.link = None                                # {"url", "qr"} of that token, as the service gave them
 
     # ---- transport (worker thread) ---------------------------------------------
     def _send(self, method, path, body, content_type, raw):
@@ -103,9 +104,20 @@ class ZoneInspect:
         return [{"n": z["n"], "label": z.get("label", "")} for z in info["zones"]]
 
     async def camera(self, new=False):
-        c = await self._ask("POST", "/api/v1/station/camera", {"station": self.station, "new": bool(new)})
-        self.token = c["token"]
-        return {"url": c["url"], "qr": c.get("qr", []), "online": bool(c.get("online"))}
+        """The phone's link and whether the phone is there. The link is asked for once, and when a new
+        one is wanted; after that only its state is read: the service takes every asking for the link
+        as a pairing, and a phone that waits on the link is then told that the link is no more."""
+        state = None
+        if self.link is not None and not new:
+            try:
+                state = await self._ask("GET", "/api/v1/station/camera/" + self.token)
+            except Refusal as r:
+                if r.params.get("reason") != "camera_not_found":
+                    raise                               # the service forgot the link: it is asked for again
+        if state is None:
+            state = await self._ask("POST", "/api/v1/station/camera", {"station": self.station, "new": bool(new)})
+            self.token, self.link = state["token"], {"url": state["url"], "qr": state.get("qr", [])}
+        return dict(self.link, online=bool(state.get("online")))
 
     async def board(self):
         path = "/api/v1/station/%s/board"

@@ -564,3 +564,18 @@ trails the hand by one answer.
 The same complaint had a second cause, in the station's settings and not in the page: a pose that
 the joints' ranges do not reach is refused, and a refused pose has no ghost, only the words of the
 refusal. With J2 kept within -90..90 degrees that was every point nearer than 519 mm.
+
+## D44. The phone's link is asked for once; after that its state is read (2026-12-16)
+
+On the first day with the real service the phone said "link not valid" within seconds of being
+paired, every time. The service (app.py of Zone Inspect, `station_camera_pair`) writes a new record
+for the station's link at every asking, also when the link stays the same, and the phone's waiting
+request takes a changed record for a replaced link and gives up for good. The page asks for the
+link every two seconds while the camera window is open, and a frame asked for after a restart of
+the process asked for it too. The process now asks for the link when it has none, when a new one
+is wanted and when the service no longer knows it; otherwise it reads the link's state with the
+request the service has for that (`GET /api/v1/station/camera/<token>`, "changes nothing").
+
+What stays until the service is changed: the first asking after a start of the process still
+drops a phone that is waiting; the phone's page must then be loaded again (the link itself is
+still good). Reported to the owner for the Zone Inspect thread.

@@ -128,10 +128,18 @@ class Adapter(unittest.TestCase):
 
     def test_camera_pairing(self):
         async def body(c):
-            return await c.camera(), await c.camera(new=True)
-        (first, second), seen = self.talk({("POST", "/api/v1/station/camera"): [CAMERA]}, body)
-        self.assertEqual(first, {"url": "https://zi/mobile/station?token=tok", "qr": ["10", "01"], "online": True})
-        self.assertEqual([json.loads(b)["new"] for _, _, _, b in seen], [False, True])
+            return await c.camera(), await c.camera(), await c.camera(new=True), await c.camera(), await c.camera()
+        state = ("GET", "/api/v1/station/camera/tok")
+        script = {("POST", "/api/v1/station/camera"): [CAMERA],
+                  state: [(200, {"token": "tok", "online": False}), (404, {"error": "camera_not_found"})]}
+        answers, seen = self.talk(script, body)
+        link = {"url": "https://zi/mobile/station?token=tok", "qr": ["10", "01"]}
+        self.assertEqual(answers[0], dict(link, online=True))
+        self.assertEqual(answers[1], dict(link, online=False))      # the link is not asked for again: its state is read
+        # asking for the link again makes the service drop the phone that waits on it: only for a new
+        # link, and when the service no longer knows the old one
+        self.assertEqual([(m, json.loads(b)["new"] if b else None) for m, _, _, b in seen],
+                         [("POST", False), ("GET", None), ("POST", True), ("GET", None), ("POST", False), ("GET", None), ("POST", False)])
 
     def test_the_services_no_becomes_a_refusal_with_its_reason(self):
         script = {("POST", "/api/v1/station/session"): [(404, {"error": "recipe_not_found", "message": "No published recipe"})]}
