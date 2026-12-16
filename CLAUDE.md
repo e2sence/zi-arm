@@ -230,6 +230,15 @@ J3's `sign` is -1 in arm.json, its zero untouched (the straight head), its contr
 Points taught by hand before that carry a wrong place and turn of the lens: the program `inn` is to be
 taught again. In that run J3 stopped 0.8 degrees short of a joint target (kp 20, no integral): `move_timeout`.
 
+Then J4 at his word: it counted the wrong way too. `sign` -1, `gravity_nm` -0.03 (the same torque at the
+motor as before the flip), copy before: `~/arm.json.before-j4-flip`. I restarted the service for it while
+the arm was holding at zero: I had checked `busy` and not that the motors were off; the restart let the
+arm go. To be checked before any restart: `target` is all null, or his word. J4 then read 0.1128 turn,
+past its controller's 0.0972 (it will refuse to switch on, fault 39) and -51 degrees of the page: its
+zero is to be declared with the bars level. The page has no way to switch the lift's motor off (releasing
+keeps it holding, and set-up refuses a joint whose motor is on), so J4's zero can be declared only right
+after a start of the service: to be made.
+
 Next, in order:
 
 1. The rest of docs/FIRST_RUN.md when J3 and J4 are installed: ids, calibration before the
