@@ -223,6 +223,13 @@ arm.json before: `~/arm.json.before-field-limits`); `main` with D43 is on the st
   limit or `servo.max_current_A`.
 - The longest gap of the command cycle read 67..69 ms, before and after the restart (docs/DEBT.md, 10).
 
+After his first run round the field's corners with these (recording `20261216-151329-move_timeout`: all
+four corners reached, the elbow at -133 and the head at 125 degrees): he found J3 counting the wrong way.
+J3's `sign` is -1 in arm.json, its zero untouched (the straight head), its controller's limits mirrored
+(-0.3972..0.264 turn), written and read back, motors off (copy before: `~/arm.json.before-j3-flip`).
+Points taught by hand before that carry a wrong place and turn of the lens: the program `inn` is to be
+taught again. In that run J3 stopped 0.8 degrees short of a joint target (kp 20, no integral): `move_timeout`.
+
 Next, in order:
 
 1. The rest of docs/FIRST_RUN.md when J3 and J4 are installed: ids, calibration before the
