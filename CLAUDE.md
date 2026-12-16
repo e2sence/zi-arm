@@ -200,6 +200,29 @@ zero in set-up. J4's ki in the controller was 80 (not from here), now 20; the in
 on all four (`ilimit` 0). Not driven with any of this. Not known: what current a MAD 1005 bears
 for long; where J4's stops are after the rebuild; the sign of `gravity_nm`.
 
+Later on 2026-12-16, from the owner's runs with four joints (recordings `20261216-145*` on the station)
+and at his word "limits that let the arm go round the 300 x 300 field with a small margin" (copy of
+arm.json before: `~/arm.json.before-field-limits`); `main` with D43 is on the station:
+
+- The zeros of J1..J3 are the straight arm (no `zero_pose`), and from there the field needs J1 and J3
+  -4..132 and J2 -161..-35 degrees. With -90..90 every point nearer than x 519 mm was refused, which is
+  also why the ghost did not follow the X, Y, Z sliders there. Now, in arm.json and in the controllers
+  (written with motors off, read back): J1 and J3 -90..138, J2 -166..90 degrees of the page; controllers
+  5 degrees wider (J1 -0.3972..0.264, J2 -0.264..0.475, J3 -0.264..0.3972 turn). The whole field plans at
+  z 125 mm and above; lower, the collision rule (`travel`) refuses a corner of about 40 x 30 mm at
+  x 280, y -150. Not driven. Not known: whether the elbow folds to 161 degrees and the head turns to 132
+  without the parts or the cables meeting; J2's limit is 9 degrees from the half turn of its controller.
+- J4 stood 2.3..3.5 degrees above every target with 0.00..0.05 N*m, so every program step ended in
+  `move_timeout`, and each switching on took the lift 2.5 degrees higher, up to 38 (page's range: 30).
+  `gravity_nm` 0.21 was pushing it up against kp: the lift now needs about 0.03 N*m. It is 0.03 in
+  arm.json, my choice, told to him. J4's zero is still the stand-in's (-0.028697): its controller lets it
+  go -24.7..45.3 degrees of the page against the page's -30..30. He declares it in joint set-up.
+- "Fault 33 on J4" (motor driver fault in the vendor's fw/error.h) was the supply giving up: with J1 at
+  3.0, J2 at 2.4 and J3 at 0.5 N*m against his hand, the voltage on all four controllers fell from 48 to
+  11..18 V within 0.15 s. The supply does not feed 30 A in two motors at stall. Not decided: its current
+  limit or `servo.max_current_A`.
+- The longest gap of the command cycle read 67..69 ms, before and after the restart (docs/DEBT.md, 10).
+
 Next, in order:
 
 1. The rest of docs/FIRST_RUN.md when J3 and J4 are installed: ids, calibration before the
