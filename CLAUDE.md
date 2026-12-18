@@ -304,8 +304,9 @@ after that, so no move of his later drive ended badly. At his word "let the curr
 process's torque cap (`torque` in arm.json) is 5.0 N*m on J1 and J2 (were 3.0 and 2.4): 50 A at the
 0.1 N*m per ampere seen on J1 on 2026-12-08; J3's stays 0.5, my choice, told to him. Copy before:
 `~/arm.json.before-torque50`; the service was restarted for it with the motors off. Not driven with
-it. Not decided: the controllers' own limits of 133 and 60 A are above the 50 he named, and on
-2026-12-16 the supply gave up at 30 A in two motors at stall. The longest
+it. Then at his word `servo.max_current_A` is 50 in all three controllers and in arm.json, written
+through the process with the motors off and read back (copy before: `~/arm.json.before-current50`).
+On 2026-12-16 the supply gave up at 30 A in two motors at stall: with 50 it will sooner. The longest
 gap of the command cycle read 47 ms with his browser open (docs/DEBT.md, 10). arm.json was written
 by the process at 14:46; what changed then is not known. mousepad is closed. Not done: `lens_ahead`
 measured, J3's limits against link 2, `inn` taught again, the bus contract with three joints.
