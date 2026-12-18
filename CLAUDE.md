@@ -272,6 +272,17 @@ arm with the lift"; copy first as `~/arm.json.before-three-axes`), measure `lens
 rebuilt head, find where the head meets link 2 and set J3's `min` and `max` inside that
 (docs/DEBT.md, 22), teach `inn` again.
 
+Later on 2026-12-18, at his word "update the station": the branch `three-axes` (not yet on `main`) is
+on the station, and its arm.json is converted (copy before: `~/arm.json.before-three-axes`): J4 out of
+`joints` and `bus_map`, no `lift_bar`, no `travel`, `lens_height` 130, `lens_ahead` 197.4. The last is
+my choice, told to him: what the old head gives with its bars set for 130 mm, not a measurement. The
+service runs: protocol 7, J1..J3 answer on port 5, 48 V, motors off, longest gap 22 ms. Nothing was
+moved. J3 read -135 degrees of the page: outside the page's -90..138 and past its controller's limit
+(it will refuse to switch on, fault 39) until the head is turned back by hand or its zero is declared
+again. He had arm.json open in an editor on the station while it was converted: saving from there
+would bring the four-joint file back. Still to do with him: `lens_ahead` measured, J3's `min` and
+`max` against link 2 (docs/DEBT.md, 22), `inn` taught again, the bus contract with three joints.
+
 Next, in order:
 
 1. The three-joint arm on the station (the paragraph of 2026-12-18 above), then the rest of
