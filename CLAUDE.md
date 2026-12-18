@@ -296,8 +296,16 @@ arm.json and in the controller, written through the process and read back (copy 
 J3 beat about every target, 1.1 degrees either way, its torque at the process's cap of 0.5 N*m and
 changing sign at about every second sample; every move ended in `not_at_rest`. J1 and J2 held within
 0.03 degrees. So kp 60 with kd 1.5 does not suit J3: my advice was wrong. At his word, motors off, J3
-is kp 25, kd 1, written through the process and read back (copy before: `~/arm.json.before-j3-kp25`);
-not driven with them. The longest
+is kp 25, kd 1, written through the process and read back (copy before: `~/arm.json.before-j3-kp25`).
+He then set from the page, in the controllers and in arm.json: J3 kd 0.5 (kp stays 25), and
+`servo.max_current_A` 133 on J1 and 60 on J2 and J3 (were 30, 30 and 10). At 15:29 J3 refused to
+switch on twice (fault 39): the head stood at -109.5 degrees, past its controller's -95. No recording
+after that, so no move of his later drive ended badly. At his word "let the current go up to 50" the
+process's torque cap (`torque` in arm.json) is 5.0 N*m on J1 and J2 (were 3.0 and 2.4): 50 A at the
+0.1 N*m per ampere seen on J1 on 2026-12-08; J3's stays 0.5, my choice, told to him. Copy before:
+`~/arm.json.before-torque50`; the service was restarted for it with the motors off. Not driven with
+it. Not decided: the controllers' own limits of 133 and 60 A are above the 50 he named, and on
+2026-12-16 the supply gave up at 30 A in two motors at stall. The longest
 gap of the command cycle read 47 ms with his browser open (docs/DEBT.md, 10). arm.json was written
 by the process at 14:46; what changed then is not known. mousepad is closed. Not done: `lens_ahead`
 measured, J3's limits against link 2, `inn` taught again, the bus contract with three joints.
