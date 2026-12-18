@@ -1,17 +1,11 @@
 /* The joints' live table (Move tab) and the event log's lines; and, loaded last, what makes the
    whole page plainer and denser. */
 .tele, .log { background: var(--panel); font: 400 12px/1.35 var(--font-mono); font-variant-numeric: tabular-nums; }
-.tele { border-collapse: collapse; width: 100%; border-top: 1px solid var(--line); }
+/* the columns are equal and do not follow the numbers in them */
+.tele { table-layout: fixed; border-collapse: collapse; width: 100%; border-top: 1px solid var(--line); }
 .tele th { font: 500 10px var(--font-body); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
-.tele th, .tele td { padding: 3px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
-.tele th:first-child, .tele td:first-child, .tele th:nth-child(6), .tele td:nth-child(6) { text-align: left; }
-.tele td:first-child { font-weight: 500; }
-.tele tr.bad td { color: var(--accent); }
-.tele tfoot td { text-align: left; color: var(--muted); white-space: pre; border-bottom: 0; }
-.log { background: var(--panel); font: 400 12px/1.35 var(--font-mono); font-variant-numeric: tabular-nums; }
-.tele { border-collapse: collapse; width: 100%; border-top: 1px solid var(--line); }
-.tele th { font: 500 10px var(--font-body); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
-.tele th, .tele td { padding: 3px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tele th, .tele td { padding: 3px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; }
 .tele th:first-child, .tele td:first-child, .tele th:nth-child(6), .tele td:nth-child(6) { text-align: left; }
 .tele td:first-child { font-weight: 500; }
 .tele tr.bad td { color: var(--accent); }

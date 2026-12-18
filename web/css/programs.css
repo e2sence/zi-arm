@@ -26,16 +26,20 @@
 .fold-body, .table-wrap { flex: 1; }
 .table-wrap { min-height: 150px; overflow-y: auto; border-top: 1px solid var(--line); }
 
-table.steps { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.steps { table-layout: fixed; width: 100%; border-collapse: collapse; font-size: 13px; }   /* columns as set below */
 .steps th {
   position: sticky; top: 0; z-index: 1; background: var(--panel); text-align: left; font-size: 11px; font-weight: 500;
   letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line);
 }
 .steps td { padding: 3px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
-.steps th:nth-child(n+4):nth-child(-n+6), .steps td.num { width: 84px; }
-.steps td.n, .steps th:first-child { width: 44px; }
-.steps td.act { width: 150px; color: var(--muted); }
-.steps td.tools { width: 1%; white-space: nowrap; text-align: right; }
+.steps th:nth-child(4), .steps th:nth-child(5) { width: 84px; }
+.steps th:nth-child(6) { width: 150px; }
+.steps th:last-child { width: 300px; }
+.app[data-tab="program"] table.steps { min-width: 960px; }   /* narrower, the table scrolls sideways */
+.steps th:first-child { width: 44px; }
+.steps th:nth-child(2) { width: 150px; }
+.steps td.act { color: var(--muted); }
+.steps td.tools { white-space: nowrap; text-align: right; }
 .steps td.tools button { padding: 5px 8px; margin-left: 3px; }
 .steps td.n button { width: 30px; padding: 5px 0; font: 500 13px var(--font-mono); text-align: center; }
 .steps input {
@@ -50,7 +54,7 @@ table.steps { width: 100%; border-collapse: collapse; font-size: 13px; }
 .steps tr.sel td.n button { background: var(--ink); color: var(--panel); border-color: var(--ink); }
 .steps tr.run td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .steps tr.done td.n button { color: var(--accent); border-color: var(--accent); }
-.steps td.res { width: 150px; font-weight: 500; white-space: nowrap; }
+.steps td.res { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .steps td.res.bad, .bar .board.bad, .bar .meta.bad { color: var(--accent); }
 .steps button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--panel); }
 .bar .meta button { padding: 3px 7px; }

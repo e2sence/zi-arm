@@ -308,7 +308,13 @@ process's torque cap (`torque` in arm.json) is 5.0 N*m on J1 and J2 (were 3.0 an
 it. Then at his word `servo.max_current_A` is 50 in all three controllers and in arm.json, written
 through the process with the motors off and read back (copy before: `~/arm.json.before-current50`).
 On 2026-12-16 the supply gave up at 30 A in two motors at stall: with 50 it will sooner. D46 (a
-recording saved on request reaches the moment of the request) is on `main` and not on the station. The longest
+recording saved on request reaches the moment of the request) is on `main` and not on the station.
+Read at 16:45 at his word: he had driven again; one recording, `20261218-154731-fault`: on a move
+with J2 going from -30 to 90 degrees J1 took 4.5 and J2 2.4 N*m, the supply fell from 48 to 26.6 V
+on all three and J3 ended in fault 33, as on 2026-12-16. After that he set from the page:
+`servo.max_current_A` wanted 300 on all three (the controllers hold 133, their own ceiling, so the
+50 of mine is gone), velocity 1.0 turn/s on all, J1's acceleration 0.694. The motors were on and
+holding, no fault. D47 (every table keeps its columns) is on `main` and not on the station. The longest
 gap of the command cycle read 47 ms with his browser open (docs/DEBT.md, 10). arm.json was written
 by the process at 14:46; what changed then is not known. mousepad is closed. Not done: `lens_ahead`
 measured, J3's limits against link 2, `inn` taught again, the bus contract with three joints.

@@ -644,3 +644,18 @@ rows are then not all 50 ms apart: the last one can follow its neighbour sooner.
 Found because a commit of the station's state went to `main` on a failed run: the test's result
 had been piped through `tail`, which hid it from `&&`. The result of `./test.sh` is never piped
 when a commit hangs on it.
+
+## D47. Every table keeps its columns (2026-12-18)
+
+The owner: the tables twitch at every update, because the columns follow the numbers in them.
+All five tables of the page (the joints' live table, the steps, the controllers, their settings,
+speed and acceleration) have `table-layout: fixed` and widths set in the styles; a test checks
+that a table without it cannot be added. What does not fit wraps (a joint's name, the answers,
+the controller's code in words) or is cut with an ellipsis (the live table, a result of a step);
+it never widens a column. The controllers' tables are at least 1000 px wide and the steps on the
+Program tab at least 960 px: in a narrower window they scroll sideways.
+
+Seen in a browser with the simulated arm moving, in three languages at 1440 px and in Russian at
+1150 px: the widths of all columns stayed the same through four moves on every tab, and no cell
+was cut. Not seen: the Pi's own browser, and a controller's fault in words in the narrow column.
+

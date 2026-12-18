@@ -10,10 +10,23 @@
 .ctl { background: var(--panel); padding: 14px 16px; overflow: auto; min-height: 0; font-size: 13px; }
 .ctl h2 { font-size: 12px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 18px 0 8px; }
 .ctl h2:first-child { margin-top: 0; }
-.ctl table { width: 100%; border-collapse: collapse; }
+/* Every table keeps its columns: their widths are set here and do not follow what is written in them. */
+.ctl table { width: 100%; min-width: 1000px; border-collapse: collapse; }
+.drives, .conf, .pace { table-layout: fixed; }
+.ctl .drives th:nth-child(1) { width: 15%; }
+.ctl .drives th:nth-child(2) { width: 4%; }
+.ctl .drives th:nth-child(3) { width: 6%; }
+.ctl .drives th:nth-child(4) { width: 16%; }
+.ctl .drives th:nth-child(6) { width: 13%; }
+.ctl .drives th:nth-child(8) { width: 5%; }
+.ctl .drives th:nth-child(9) { width: 9%; }
+.ctl td:first-child, .ctl .drives td:nth-child(4), .ctl .drives td:nth-child(6), .ctl th { white-space: normal; }
+.ctl .conf th:first-child { width: 24%; }
+.ctl .pace th:nth-child(1) { width: 16%; }
+.ctl .pace th:nth-child(2), .ctl .pace th:nth-child(3), .ctl .pace th:nth-child(5) { width: 12%; }
 .ctl th {
   text-align: left; font-size: 11px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase;
-  color: var(--muted); padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap;
+  color: var(--muted); padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: bottom;
 }
 .ctl td { padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .ctl td.num, .ctl th.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }

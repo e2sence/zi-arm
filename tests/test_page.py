@@ -85,6 +85,17 @@ class Page(unittest.TestCase):
                 self.assertIsNone(re.search(r"https?://", read(path)), os.path.relpath(path, ROOT))
 
     @unittest.skipUnless(shutil.which("node"), "Node is not installed: the page's own tests are skipped")
+    def test_every_table_keeps_its_columns(self):
+        """A table whose columns follow its numbers twitches at every update (D47)."""
+        css = "".join(read(p) for p in page_files() if p.endswith(".css"))
+        fixed = {name for selectors in re.findall(r"([^{}]+)\{[^}]*table-layout: fixed", css)
+                 for name in re.findall(r"\.([\w-]+)\s*(?:,|$)", selectors.strip(), re.M)}
+        tables = re.findall(r"<table([^>]*)>", read(os.path.join(WEB, "index.html")))
+        self.assertEqual(len(tables), 5)
+        for attributes in tables:
+            name = re.search(r'class="([\w-]+)"', attributes)
+            self.assertTrue(name and name.group(1) in fixed, attributes)
+
     def test_the_pages_own_tests_pass(self):
         tests = sorted(os.path.join("web", "tests", n) for n in os.listdir(os.path.join(WEB, "tests")))
         done = subprocess.run(["node", "--test"] + tests, cwd=ROOT, capture_output=True, text=True, timeout=120)
