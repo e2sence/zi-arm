@@ -283,6 +283,18 @@ again. He had arm.json open in an editor on the station while it was converted: 
 would bring the four-joint file back. Still to do with him: `lens_ahead` measured, J3's `min` and
 `max` against link 2 (docs/DEBT.md, 22), `inn` taught again, the bus contract with three joints.
 
+The same afternoon, read from the station at his word after he declared J3's zero (nothing moved by me):
+J3's zero is declared and its controller zeroed (D35); before that one switching on ended in fault 39
+(recording `20261218-143759-fault`, J3 at -110 degrees). His first drive with three joints, about two
+minutes of moves from the page (recording `20261218-144309-move_timeout`): J1 went -90..138, J2
+-166..-39, J3 -90..128 degrees, about 25 moves ended in `arrived`, 48 V throughout, 34..38 degrees C,
+no fault, torque at most 2.1, 1.1 and 0.06 N*m. The last move ended in `move_timeout` and the motors
+went off: J3 stood 0.55 degrees from its target with 0.02..0.05 N*m (kp 20, no integral, arrival is
+within 0.5), the old complaint of J3. Offered again and not answered: J3 kp 60, kd 1.5. The longest
+gap of the command cycle read 47 ms with his browser open (docs/DEBT.md, 10). arm.json was written
+by the process at 14:46; what changed then is not known. mousepad is closed. Not done: `lens_ahead`
+measured, J3's limits against link 2, `inn` taught again, the bus contract with three joints.
+
 Next, in order:
 
 1. The three-joint arm on the station (the paragraph of 2026-12-18 above), then the rest of
