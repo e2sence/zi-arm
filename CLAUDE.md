@@ -295,8 +295,9 @@ arm.json and in the controller, written through the process and read back (copy 
 `~/arm.json.before-j3-kp60`). His drive with them (nine recordings `20261218-1501*`..`150203-not_at_rest`):
 J3 beat about every target, 1.1 degrees either way, its torque at the process's cap of 0.5 N*m and
 changing sign at about every second sample; every move ended in `not_at_rest`. J1 and J2 held within
-0.03 degrees. So kp 60 with kd 1.5 does not suit J3: my advice was wrong. The motors are off; the
-gains are still 60 and 1.5 until he says what to write. The longest
+0.03 degrees. So kp 60 with kd 1.5 does not suit J3: my advice was wrong. At his word, motors off, J3
+is kp 25, kd 1, written through the process and read back (copy before: `~/arm.json.before-j3-kp25`);
+not driven with them. The longest
 gap of the command cycle read 47 ms with his browser open (docs/DEBT.md, 10). arm.json was written
 by the process at 14:46; what changed then is not known. mousepad is closed. Not done: `lens_ahead`
 measured, J3's limits against link 2, `inn` taught again, the bus contract with three joints.
