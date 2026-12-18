@@ -14,7 +14,7 @@ from zi_arm.domain.errors import Refusal
 
 A, B, C, D = (430.0, -60.0), (520.0, 70.0), (440.0, 90.0), (480.0, 10.0)
 STEPS = [step for n, (x, y) in enumerate((A, B, C, D), 1)
-         for step in ({"type": "move", "x": x, "y": y, "z": 150}, {"type": "shot", "zone": n})]
+         for step in ({"type": "move", "x": x, "y": y}, {"type": "shot", "zone": n})]
 
 
 class Board(Scripted):
@@ -60,7 +60,7 @@ def station(body, marks=(1, 3, 5), **options):
         try:
             await do(op="power")
             for i in marks:                             # teaching: stand at the point, set the mark
-                await do(op="goto", x=STEPS[i - 1]["x"], y=STEPS[i - 1]["y"], z=150)
+                await do(op="goto", x=STEPS[i - 1]["x"], y=STEPS[i - 1]["y"])
                 await do(op="mark_set", name="R", i=i)
             return await body(s, do, refused, board)
         finally:
@@ -102,7 +102,7 @@ class Fitting(unittest.TestCase):
         self.assertEqual((note["code"], note["params"]["marks"], fix["marks"]), ("fitted", 3, 3))
         self.assertAlmostEqual(fix["turn"], 1.5, delta=0.05)
         self.assertLess(math.dist(there[:2], plane.apply(moved_by(4, -3, 1.5), *D)), 0.5)  # within the owner's 1 mm
-        self.assertAlmostEqual(there[3], 1.5, delta=0.1)                                   # the frame turns with the board
+        self.assertAlmostEqual(there[2], 1.5, delta=0.1)                                   # the frame turns with the board
         self.assertLess(math.dist((taken["x"], taken["y"]), D), 0.5)                        # kept as taught
         self.assertAlmostEqual(taken["yaw"], 0.0, delta=0.1)
 
@@ -125,10 +125,10 @@ class Fitting(unittest.TestCase):
             seen = []
             for change in (dict(op="step_set", name="R", i=7, step={"type": "shot", "zone": 9}),       # no mark's business
                            dict(op="step_set", name="R", i=1, step=dict(s.programs.steps("R")[1])),   # a mark, as it is
-                           dict(op="step_set", name="R", i=0, step={"type": "move", "x": 431, "y": -60, "z": 150}),
+                           dict(op="step_set", name="R", i=0, step={"type": "move", "x": 431, "y": -60}),
                            dict(op="mark_set", name="R", i=3, on=False),
                            dict(op="prog_unfix", name="R"),
-                           dict(op="limp"), dict(op="zero", at=[10, None, None, None])):
+                           dict(op="limp"), dict(op="zero", at=[10, None, None])):
                 if s.programs.fix("R") is None:
                     await do(op="power")
                     await do(op="prog_fix", name="R")
@@ -155,7 +155,7 @@ class Fitting(unittest.TestCase):
             board.warp, board.moved = 0.0, moved_by(90, 0, 0)
             await do(op="prog_fix", name="R")
             codes.append(s.note["code"])
-            await do(op="goto", x=STEPS[6]["x"], y=STEPS[6]["y"], z=150)
+            await do(op="goto", x=STEPS[6]["x"], y=STEPS[6]["y"])
             board.blind = True
             codes.append(await refused(op="mark_set", name="R", i=7))
             s.inspector = None

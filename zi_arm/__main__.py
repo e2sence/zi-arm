@@ -73,7 +73,7 @@ async def serve(cfg, sim, host, port, programs_path, started=None, inspection=No
         await asyncio.Event().wait()
     finally:
         await server.close()
-        await session.close()                          # lowers the lift and switches the motors off
+        await session.close()                          # switches the motors off
 
 
 async def until_stopped(work):

@@ -31,7 +31,7 @@ class SimBus:
                 self.pos[cid], self.vel[cid] = c.position, 0.0
             else:
                 self.pos[cid] += step
-            out[cid] = AxisState(self.pos[cid], self.vel[cid], c.feedforward, MODE_POSITION, 0, done, SUPPLY_V, BOARD_C)
+            out[cid] = AxisState(self.pos[cid], self.vel[cid], 0.0, MODE_POSITION, 0, done, SUPPLY_V, BOARD_C)
         return out
 
     def push(self, cid, turns):

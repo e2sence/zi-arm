@@ -12,7 +12,7 @@ DRY_SHOT_S = 0.4                                       # a dry run only pauses w
 async def _step(session, name, step, inspect):
     arm, kind = session.arm, step["type"]
     if kind == "move":                                  # where the program's fit to the board puts the point
-        await arm.move_to(*register.placed(session.programs.fix(name), step["x"], step["y"], step["z"], step.get("yaw", 0.0)))
+        await arm.move_to(*register.placed(session.programs.fix(name), step["x"], step["y"], step.get("yaw", 0.0)))
     elif kind == "shot":
         await arm.rest()
         if inspect:
@@ -22,8 +22,6 @@ async def _step(session, name, step, inspect):
             await asyncio.sleep(DRY_SHOT_S)
     elif kind == "wait":
         await asyncio.sleep(step["s"])
-    elif kind == "park":
-        await arm.park()
 
 
 async def _run(session, name, steps, start, single, inspect):

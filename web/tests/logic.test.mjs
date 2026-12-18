@@ -6,8 +6,8 @@ import { profilePoints, controllerRow, lookFigures, cycleMargin, eventsNear, gho
 import { latestOnly, oncePer } from '../js/link.js';
 import { texts } from '../js/texts.js';
 
-const state = (over) => ({ q: [60, -120, 60, -30], target: [60, -120, 60, -30], pose: [408, 0, 110, 0],
-  target_pose: [408, 0, 110, 0], busy: false, powered: true, fault: null, run: null, note: null, ...over });
+const state = (over) => ({ q: [60, -120, 60], target: [60, -120, 60], pose: [408, 0, 0],
+  target_pose: [408, 0, 0], busy: false, powered: true, fault: null, run: null, note: null, ...over });
 
 test('wrap keeps angles in -180..180', () => {
   assert.equal(wrap(190), -170);
@@ -23,9 +23,8 @@ test('statusKey names what the arm is doing', () => {
   assert.equal(statusKey(true, state({ busy: true })), 'moving');
   assert.equal(statusKey(true, state({ busy: true, run: { name: 'A', step: 1, active: true } })), 'program');
   assert.equal(statusKey(true, state({ busy: true, run: { name: 'A', step: 1, active: false } })), 'moving');
-  assert.equal(statusKey(true, state({ powered: false, target: [null, null, null, null] })), 'off');
-  assert.equal(statusKey(true, state({ target: [null, null, null, -30] })), 'limp');
-  assert.equal(statusKey(true, state({ target: [60, null, null, -30] })), 'partial');
+  assert.equal(statusKey(true, state({ powered: false, target: [null, null, null] })), 'off');     // released, or never switched on
+  assert.equal(statusKey(true, state({ target: [60, null, null] })), 'partial');
   assert.equal(statusKey(true, state({ fault: { code: 'fault', params: { joint: 'J1', fault: 33 } } })), 'fault');
 });
 
@@ -39,9 +38,9 @@ test('the ghost shows only a pose that differs from the arm', () => {
 });
 
 test('sliders follow the drag, then the command, then the arm', () => {
-  assert.deepEqual(sliderPose({ x: 1, y: 2, z: 3 }, state()), [1, 2, 3]);
-  assert.deepEqual(sliderPose(null, state({ target_pose: [500, 10, 200, 0] })), [500, 10, 200]);
-  assert.deepEqual(sliderPose(null, state({ target_pose: null })), [408, 0, 110]);
+  assert.deepEqual(sliderPose({ x: 1, y: 2 }, state()), [1, 2]);
+  assert.deepEqual(sliderPose(null, state({ target_pose: [500, 10, 30] })), [500, 10]);
+  assert.deepEqual(sliderPose(null, state({ target_pose: null })), [408, 0]);
   assert.equal(sliderPose(null, null), null);
 });
 
@@ -64,11 +63,10 @@ test('a typed value is a whole number inside the slider range, or nothing', () =
 });
 
 test('releasing a slider commands the arm, or on a simulated arm led by hand pushes it there', () => {
-  const d = { x: 400, y: 10, z: 150 };
-  assert.deepEqual(releaseOf(false, true, 0, d), { send: { op: 'goto', x: 400, y: 10, z: 150, yaw: 0 } });
-  assert.deepEqual(releaseOf(true, true, 2, d), { send: { op: 'lift', z: 150 } });
-  assert.deepEqual(releaseOf(true, true, 1, d), { push: d });
-  assert.deepEqual(releaseOf(true, false, 0, d), {});
+  const d = { x: 400, y: 10 };
+  assert.deepEqual(releaseOf(false, true, d), { send: { op: 'goto', x: 400, y: 10, yaw: 0 } });
+  assert.deepEqual(releaseOf(true, true, d), { push: d });
+  assert.deepEqual(releaseOf(true, false, d), {});
 });
 
 test('a new shot gets the serial number first, then the next zone', () => {
@@ -83,9 +81,9 @@ test('programs are listed in order; isLimp; sceneKey changes with the pose', () 
   assert.equal(isLimp([1, 2, 3, 4]), false);
   const a = sceneKey(state(), null, [true, true]);
   assert.equal(a, sceneKey(state({ note: { code: 'x' } }), null, [true, true]));
-  assert.notEqual(a, sceneKey(state({ q: [61, -120, 60, -30] }), null, [true, true]));
-  assert.equal(a, sceneKey(state({ q: [60.004, -120.01, 59.99, -30] }), null, [true, true]));   // a standing joint's flicker
-  assert.notEqual(a, sceneKey(state({ q: [60.2, -120, 60, -30] }), null, [true, true]));
+  assert.notEqual(a, sceneKey(state({ q: [61, -120, 60] }), null, [true, true]));
+  assert.equal(a, sceneKey(state({ q: [60.004, -120.01, 59.99] }), null, [true, true]));   // a standing joint's flicker
+  assert.notEqual(a, sceneKey(state({ q: [60.2, -120, 60] }), null, [true, true]));
   assert.notEqual(a, sceneKey(state(), [1, 2, 3, 4], [true, true]));
   assert.notEqual(a, sceneKey(state(), null, [false, true]));
 });
@@ -106,10 +104,10 @@ test('latestOnly sends the newest request that waited and shows every answer tha
 
 test('texts: refusals, notes and statuses read as sentences', () => {
   assert.match(texts.refusal({ code: 'out_of_reach', params: { x: 900, y: 0, over: 252.7 } }), /253 мм/);
-  assert.match(texts.refusal({ code: 'joint_limit', params: { joint: 4, angle: -35, min: -30, max: 30 } }), /J4/);
+  assert.match(texts.refusal({ code: 'joint_limit', params: { joint: 3, angle: -35, min: -30, max: 30 } }), /J3/);
   assert.equal(texts.refusal({ code: 'never_heard_of' }), 'Отказ: never_heard_of');
   assert.equal(texts.note(null), '');
-  assert.match(texts.note({ kind: 'refused', code: 'head_in_link', params: { min_lift: -25 } }), /^Отказ: /);
+  assert.match(texts.note({ kind: 'refused', code: 'out_of_reach', params: { x: 900, y: 0, over: 12 } }), /^Отказ: /);
   assert.equal(texts.note({ kind: 'done', code: 'program_done', params: { name: 'A' } }), 'Программа «A» выполнена');
   assert.match(texts.status('fault', state({ fault: { code: 'fault', params: { joint: 'J1', fault: 33 } } })), /J1.*33/);
   assert.equal(texts.jointLine({ mode: 'position', fault: 0, voltage: 47.94, temperature: 31 }), 'держит · 47,9 В · 31°');
@@ -140,16 +138,16 @@ test('the controllers table marks what needs attention', () => {
 test('a recording is replayed frame by frame in the shape of a state', () => {
   const rec = { name: '20261205-113214-move_timeout', period: 0.05,
     columns: ['t', 'q', 'target', 'pose', 'torque', 'mode'],
-    rows: [[-0.05, [1, 2, 3, 4], [null, null, null, null], [400, 0, 110, 0], [0, 0, 0, 0], ['off', 'off', 'off', 'off']],
-      [0, [5, 6, 7, 8], [5, 6, 7, 12], [410, 1, 120, 0], [0.1, 0, 0, 0.5], ['position', 'position', 'position', 'position']]],
+    rows: [[-0.05, [1, 2, 3], [null, null, null], [400, 0, 0], [0, 0, 0], ['off', 'off', 'off']],
+      [0, [5, 6, 7], [5, 6, 12], [410, 1, 0], [0.1, 0, 0.5], ['position', 'position', 'position']]],
     events: [{ t: -0.04, kind: 'note', value: { kind: 'done', code: 'powered' } }, { t: -30, kind: 'fault', value: { code: 'fault' } },
       { t: 0, kind: 'run', value: { name: 'A', step: 2, active: true } }] };
-  assert.deepEqual(replayFrame(rec, 1), { t: 0, q: [5, 6, 7, 8], target: [5, 6, 7, 12], pose: [410, 1, 120, 0],
-    torque: [0.1, 0, 0, 0.5], mode: ['position', 'position', 'position', 'position'] });
+  assert.deepEqual(replayFrame(rec, 1), { t: 0, q: [5, 6, 7], target: [5, 6, 12], pose: [410, 1, 0],
+    torque: [0.1, 0, 0.5], mode: ['position', 'position', 'position'] });
   assert.equal(replayFrame(rec, -5).t, -0.05);         // clamped at both ends
   assert.equal(replayFrame(rec, 99).t, 0);
   assert.deepEqual(ghostPose(null, replayFrame(rec, 0)), null);          // motors off: no ghost
-  assert.deepEqual(ghostPose(null, replayFrame(rec, 1)), [5, 6, 7, 12]);
+  assert.deepEqual(ghostPose(null, replayFrame(rec, 1)), [5, 6, 12]);
   assert.equal(recordingTitle(rec.name), '05.12 11:32:14 · move_timeout');
   assert.equal(recordingTitle('odd'), 'odd');
   assert.deepEqual(eventsNear(rec, 0), ['powered', 'step 3']);

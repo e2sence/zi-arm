@@ -50,7 +50,7 @@ class MoteusBus:
             return self._ctrl[cid].make_stop(query=True)
         return self._ctrl[cid].make_position(
             position=c.position, velocity=0.0, velocity_limit=c.velocity, accel_limit=c.accel,
-            maximum_torque=c.torque, feedforward_torque=c.feedforward,
+            maximum_torque=c.torque,
             watchdog_timeout=self._watchdog, query=True)
 
     def _state(self, values):

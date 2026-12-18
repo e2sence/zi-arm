@@ -43,7 +43,7 @@ Every later `./deploy.sh pi@<host>` updates the code and restarts the service. T
 | To | Do |
 |---|---|
 | see the log | `journalctl -u zi_arm -f` |
-| stop (lowers the lift, motors off) | `sudo systemctl stop zi_arm` |
+| stop (motors off) | `sudo systemctl stop zi_arm` |
 | run by hand instead | `sudo systemctl stop zi_arm`, then `sudo ./run.sh` |
 | not start at boot | `sudo systemctl disable zi_arm` |
 
@@ -107,13 +107,28 @@ the same steps and sends nothing.
 | `watchdog_s` | sent with every command: a controller that hears nothing for this long leaves position mode by itself (default 0.5) |
 | `tolerance_deg` | how close counts as arrived |
 | `settle_s`, `rest_dps` | the arm is at rest when no joint has moved by more than `rest_dps` deg/s times `settle_s` within the last `settle_s` (0.15 degrees in 0.3 s by default); judged by position |
-| `geometry` | `L1`, `L2` link lengths; `lift_bar` bar length; `lens_ahead` lens ahead of the bar end; `lens_height` lens height with the bars level; `elbow` -1 or 1; `zero_pose` [a1, a2, a3, a4] the pose in which every joint reads zero, as angles from the straight arm with the bars level (D37): all joint angles in this file (`min`, `max`, `park`, `travel`, `sim_start`) and on the page are counted from it; without it the straight arm |
+| `geometry` | `L1`, `L2` link lengths, mm; `lens_ahead` the lens ahead of the J3 axis, mm; `lens_height` the lens over the table, mm (no calculation uses it: the page draws it, and a recipe's pictures are taken from it); `elbow` -1 or 1; `zero_pose` [a1, a2, a3] the pose in which every joint reads zero, as angles from the straight arm (D37): all joint angles in this file (`min`, `max`, `sim_start`) and on the page are counted from it; without it the straight arm |
 | `field` | the working square: `x0` near edge, `size` |
-| `travel` | self-collision rule: `joint` lift index, `turn` head-turn index, `above` lift angle safe for any head turn, `clear` head turns safe at any lift |
-| `joints[]` | `name`, `id`; `sign` 1/-1 and `zero` (turns) map the controller to the joint; `min`, `max` degrees; `velocity`, `accel` turns/s, turns/s^2; `torque` N*m limit; `hold` the joint carries weight; `park` its rest angle; `gravity_nm` holding torque with the bars level; `sim_start` where the simulated joint wakes up; `absent` true while the joint is not installed: the process stands in for it at `sim_start` (D25); `controller` the settings its controller should hold, by the controller's own names (below) |
+| `joints[]` | exactly three: shoulder, elbow, head turn (D45). `name`, `id`; `sign` 1/-1 and `zero` (turns) map the controller to the joint; `min`, `max` degrees; `velocity`, `accel` turns/s, turns/s^2; `torque` N*m limit; `sim_start` where the simulated joint wakes up; `absent` true while the joint is not installed: the process stands in for it at `sim_start` (D25); `controller` the settings its controller should hold, by the controller's own names (below) |
 
-The numbers in `travel` come from a collision study of the CAD assembly (docs/DECISIONS.md, D5).
-If the phone sled, the head bracket or link 2 change shape, the study must be repeated.
+The arm has no lift (docs/DECISIONS.md, D45). The process does not start with another number of
+joints than three, nor with `geometry.lift_bar` in the file. `travel` and a joint's `hold`, `park`
+and `gravity_nm`, if left in a file, are ignored. Nothing in the program keeps the head from
+link 2 any more: J3's `min` and `max` must do it (docs/DEBT.md, 22).
+
+### A file of the arm with the lift
+
+To make a station's arm.json of before 2026-12-18 one for the three-joint arm, service stopped:
+
+1. Copy it first, outside the folder `deploy.sh` cleans: `cp ~/zi_arm/arm.json ~/arm.json.before-three-axes`.
+2. Remove the joint `J4` from `joints`, and its controller id from `bus_map`.
+3. Remove `geometry.lift_bar` and the whole of `travel`; if there is a `geometry.zero_pose`, drop
+   its fourth angle.
+4. Set `geometry.lens_height` to the lens's height over the table (130) and `geometry.lens_ahead`
+   to the distance from the J3 axis to the lens, measured on the rebuilt head.
+5. `sudo ./run.sh --check`, then start the service. Programs taught before are opened without
+   their heights and without the steps that lowered the lift; their points are of the old head and
+   are taught again.
 
 ## Setting up the joints (once after assembly)
 
@@ -122,16 +137,16 @@ where each joint's zero is and which way it counts. On the page: "Joint set-up" 
 
 1. Start the process. The motors are off.
 2. Direction first. Turn each joint by hand the way the page's model should turn and watch its
-   angle: J1 and J2 counter-clockwise seen from above is positive, J3 the same, J4 positive is
-   up. If a joint counts the other way, press its "↔".
+   angle: J1 and J2 counter-clockwise seen from above is positive, J3 the same.
+   If a joint counts the other way, press its "↔".
 3. Put the arm in the zero pose. It is the one given in arm.json (`geometry.zero_pose`), a working
    pose from which every joint travels little either way; without it, links 1 and 2 in one
-   straight line along the table's X axis, the phone's long side across it, the lift bars level.
+   straight line along the table's X axis, the phone's long side across it.
    While the panel is open the page shows the pose: a picture from above with the sector each
    joint may travel from its zero (`min` and `max` in arm.json), the translucent arm of the model
-   standing in it, and in words the point of the table the lens is over, its height and the turn
+   standing in it, and in words the point of the table the lens is over and the turn
    of the frame, to check the arm against the table with a rule.
-   The motors must be off, the lift's too: prop the lift, it rests on its stop otherwise.
+   The motors must be off.
 4. Press "Take this pose as the zeros of all joints", or "0° here" for one joint at a time.
 
 Each controller is told to count from its joint's zero and keeps that, so its limits of travel
@@ -139,9 +154,6 @@ lie about the same zero as the page's range (D35); `sign` goes to arm.json, wher
 0. Nothing moves during set-up. It is refused while the arm is moving and for a joint whose
 motor is on. It must be repeated if a motor, a magnet or a controller is
 remounted.
-
-After set-up, check `gravity_nm` on the lift: with the motors on and the bars level, the lift
-must hold without sagging; if it pushes down instead, the value has the wrong sign.
 
 ## The controllers' own settings
 
@@ -183,8 +195,8 @@ The program is the table under the 3D view; hand control stays in the side panel
 in sight at once.
 
 1. Create a program named exactly as the Zone Inspect recipe.
-2. "Release motors": shoulder, elbow and head go free; the lift keeps holding.
-3. Set the height with Z, lead the lens over the zone by hand.
+2. "Release motors": every joint goes free.
+3. Lead the lens over the zone by hand.
 4. "+ Point here" adds a move to where the lens is; "+ Shot" adds the frame of a zone.
    A new step goes after the selected row.
 5. "Motors on", then run the program whole, from the selected row, or one step at a time.
@@ -234,10 +246,7 @@ Between them, one tab:
 | What the page shows | Meaning | Do |
 |---|---|---|
 | `fault`, `watchdog`, `no_answer` | a controller stopped; every motor is off | find the cause (power, cable, limit), then "Motors on" |
-| `move_timeout` | the arm did not arrive: blocked, the torque limit is too low, or a joint settles short of its target; the motors are off, the lift keeps holding where it is | free it; check `torque`, the gains and `gravity_nm` |
+| `move_timeout` | the arm did not arrive: blocked, the torque limit is too low, or a joint settles short of its target; every motor is off | free it; check `torque` and the gains |
 | `not_at_rest` | the arm keeps shaking after a move | raise `settle_s` or tune the controller gains |
-| `head_in_link` | the phone would run into link 2 there | raise the lens |
 | `inspection_unreachable` | Zone Inspect did not answer | check the network and `url` in inspect.json |
 | `inspection_refused` | Zone Inspect said no; the page gives its reason | act on the reason: phone offline, code unreadable, wrong board, no such recipe |
-
-With the power cut, the lift is not held. The mechanical stop carries it.

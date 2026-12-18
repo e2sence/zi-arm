@@ -18,6 +18,8 @@ class Programs:
     def __init__(self, store):
         self._store = store
         self.data = store.load()
+        for program in self.data.values():              # kept by the arm with a lift: no height, no parking now (D45)
+            program["steps"] = [step_model.clean(s) for s in program["steps"] if s.get("type") in step_model.TYPES]
         self.version = 0                                # counts the changes: whoever shows the programs watches it
 
     def _save(self, touched=None):

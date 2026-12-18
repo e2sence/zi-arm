@@ -66,7 +66,7 @@ class Timeout(unittest.TestCase):
             try:
                 prepare(arm)
                 with self.assertRaises(Refusal) as refused:
-                    await arm.move([None, None, None, 10], timeout=0.2)
+                    await arm.move([None, None, 10], timeout=0.2)
                 await asyncio.sleep(0.05)
                 return refused.exception.code, arm.targets(), arm.angles(), arm.snapshot()["joints"]
             finally:
@@ -74,14 +74,13 @@ class Timeout(unittest.TestCase):
                 await arm.cycle.stop()
         return asyncio.run(go())
 
-    def test_a_move_that_does_not_arrive_lets_go_but_the_lift_keeps_its_place(self):
-        code, targets, angles, joints = self.run_out(lambda arm: arm.grip())
+    def test_a_move_that_does_not_arrive_lets_go_of_every_joint(self):
+        code, targets, _, joints = self.run_out(lambda arm: arm.grip())
         self.assertEqual(code, "move_timeout")
-        self.assertEqual([t is None for t in targets], [True, True, True, False])
-        self.assertAlmostEqual(targets[3], angles[3], delta=0.05)       # held where it stood, not at the old target
-        self.assertEqual([j["mode"] for j in joints], ["off", "off", "off", "position"])
+        self.assertEqual(targets, [None, None, None])                   # nothing carries weight any more (D45)
+        self.assertEqual([j["mode"] for j in joints], ["off", "off", "off"])
 
-    def test_a_lift_that_was_alone_in_holding_still_holds_after_the_timeout(self):
+    def test_the_same_when_only_the_moving_joint_was_on(self):
         code, targets, _, _ = self.run_out(lambda arm: arm.limp())
         self.assertEqual(code, "move_timeout")
-        self.assertEqual([t is None for t in targets], [True, True, True, False])
+        self.assertEqual(targets, [None, None, None])

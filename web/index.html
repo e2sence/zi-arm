@@ -21,7 +21,6 @@
     <div class="actions">
       <button type="button" id="btn-limp" data-t="btn-limp">Отпустить моторы</button>
       <button type="button" id="btn-power" data-t="btn-power">Включить моторы</button>
-      <button type="button" id="btn-park" data-t="btn-park">Опустить подъём</button>
       <button type="button" class="stop" id="btn-stop" data-t="btn-stop">СТОП</button>
     </div>
   </header>
@@ -54,8 +53,7 @@
             <input type="range" id="cx" min="280" max="580" step="1"></div>
           <div class="joint"><span class="id">Y</span><label class="nm" for="cy" data-t="p08">Поперёк</label><output id="cy-out" for="cy"></output>
             <input type="range" id="cy" min="-150" max="150" step="1"></div>
-          <div class="joint"><span class="id">Z</span><label class="nm" for="cz" data-t="p09">Высота</label><output id="cz-out" for="cz"></output>
-            <input type="range" id="cz" min="111" max="260" step="1"></div>
+          <div class="joint"><span class="id">Z</span><span class="nm" data-t="p09">Высота объектива, постоянная</span><output id="cz-out"></output></div>
         </div>
     </section>
     <section>
@@ -99,7 +97,6 @@
           <button type="button" class="edit" id="add-move" title="Точка там, где объектив сейчас" data-t="add-move" data-t-title="add-move.title">+ Точка здесь</button>
           <button type="button" class="edit" id="add-shot" data-t="add-shot">+ Кадр</button>
           <button type="button" class="edit" id="add-wait" data-t="add-wait">+ Пауза</button>
-          <button type="button" class="edit" id="add-park" data-t="add-park">+ Парковка</button>
         </div>
         <div class="pair" id="pair" hidden>
           <canvas id="pair-qr" width="148" height="148" aria-label="QR-код ссылки для телефона" data-t-aria-label="pair-qr.aria-label"></canvas>
@@ -113,7 +110,7 @@
         </div>
         <div class="table-wrap">
           <table class="steps">
-            <thead><tr><th>№</th><th data-t="p16">Действие</th><th data-t="p17">Метка / зона</th><th data-t="p18">X, мм</th><th data-t="p19">Y, мм</th><th data-t="p20">Z, мм</th><th data-t="p21">Результат</th><th></th></tr></thead>
+            <thead><tr><th>№</th><th data-t="p16">Действие</th><th data-t="p17">Метка / зона</th><th data-t="p18">X, мм</th><th data-t="p19">Y, мм</th><th data-t="p21">Результат</th><th></th></tr></thead>
             <tbody id="steps"></tbody>
           </table>
           <p class="note" id="steps-empty"></p>

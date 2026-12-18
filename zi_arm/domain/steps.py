@@ -1,15 +1,14 @@
 """A program step: one action of the arm for a board.
 
-    {"type": "move", "x": .., "y": .., "z": .., "yaw": 0, "label": ".."}    lens over a table point
+    {"type": "move", "x": .., "y": .., "yaw": 0, "label": ".."}             lens over a table point
     {"type": "shot", "zone": "serial" | 1 | 2 ...}                          take the frame of a zone
         a numbered zone may be a mark: "mark": {"offset": [dx, dy], "rotation": deg}, how the zone
         lay in the frame when the mark was set (fractions of the frame, as the service measures)
     {"type": "wait", "s": 1.5}                                              stand still
-    {"type": "park"}                                                        lower the lift
 """
 from .errors import Refusal
 
-TYPES = ("move", "shot", "wait", "park")
+TYPES = ("move", "shot", "wait")
 MAX_WAIT_S = 600.0
 
 
@@ -34,7 +33,7 @@ def marks(steps):
     found, at = [], None
     for i, step in enumerate(steps):
         if step["type"] == "move":
-            at = [step["x"], step["y"], step["z"], step.get("yaw", 0.0)]
+            at = [step["x"], step["y"], step.get("yaw", 0.0)]
         elif step["type"] == "shot" and step.get("mark") and at:
             found.append({"i": i, "zone": step["zone"], "seen": step["mark"], "at": at})
     return found
@@ -46,8 +45,7 @@ def clean(step):
         raise Refusal("bad_step", field="type")
     kind = step.get("type")
     if kind == "move":
-        out = {"type": kind, "x": round(_number(step, "x"), 1), "y": round(_number(step, "y"), 1),
-               "z": round(_number(step, "z"), 1), "yaw": round(_number(step, "yaw", 0.0), 1)}
+        out = {"type": kind, "x": round(_number(step, "x"), 1), "y": round(_number(step, "y"), 1), "yaw": round(_number(step, "yaw", 0.0), 1)}
         label = str(step.get("label", "")).strip()
         if label:
             out["label"] = label[:40]
@@ -67,6 +65,4 @@ def clean(step):
         if not 0 <= s <= MAX_WAIT_S:
             raise Refusal("bad_step", field="s")
         return {"type": kind, "s": round(s, 2)}
-    if kind == "park":
-        return {"type": kind}
     raise Refusal("bad_step", field="type")

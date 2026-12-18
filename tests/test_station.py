@@ -21,8 +21,8 @@ def unit():
 class Service(unittest.TestCase):
     def test_the_unit_stops_the_process_the_way_it_expects(self):
         u = unit()
-        self.assertEqual(u["KillSignal"], "SIGTERM")               # the process parks and switches off on SIGTERM
-        self.assertGreaterEqual(int(u["TimeoutStopSec"]), 20)      # parking the lift takes seconds
+        self.assertEqual(u["KillSignal"], "SIGTERM")               # the process switches the motors off on SIGTERM
+        self.assertGreaterEqual(int(u["TimeoutStopSec"]), 20)      # stopping the motion and closing the bus
         self.assertEqual(u["User"], "root")                        # the pi3hat needs it
         self.assertEqual(u["ExecStart"], "@DIR@/run.sh")
         self.assertEqual(u["WorkingDirectory"], "@DIR@")

@@ -13,7 +13,7 @@ class Config(unittest.TestCase):
     def test_example_settings_are_valid(self):
         cfg = config.load(sim=True) if not os.path.exists(os.path.join(config.ROOT, "arm.json")) else settings(False)
         config.check(cfg)
-        self.assertEqual(len(cfg["joints"]), 4)
+        self.assertEqual(len(cfg["joints"]), 3)
 
     def test_sim_start(self):
         start = config.sim_start({"joints": [{"id": 7, "zero": 0.1, "sign": -1, "sim_start": 90}, {"id": 8}]})
@@ -23,6 +23,10 @@ class Config(unittest.TestCase):
         good = settings(False)
         for change, word in ((lambda c: c.pop("geometry"), "geometry"),
                              (lambda c: c["geometry"].update(L1="long"), "geometry.L1"),
+                             (lambda c: c["geometry"].pop("lens_height"), "geometry.lens_height"),
+                             # a file of the arm with a lift: a fourth joint, lens_ahead counted from the bars' end
+                             (lambda c: c["joints"].append(dict(c["joints"][2], name="J4", id=4)), "3 joints"),
+                             (lambda c: c["geometry"].update(lift_bar=150.0), "lift_bar"),
                              (lambda c: c["joints"][1].update(id=c["joints"][0]["id"]), "share"),
                              (lambda c: c["joints"][0].update(sign=2), "sign"),
                              (lambda c: c["joints"][0].update(min=10, max=5), "min"),

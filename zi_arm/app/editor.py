@@ -1,5 +1,6 @@
 """Editing programs. Nothing here moves the arm, so nothing here interrupts a motion."""
 from . import fields, register
+from ..domain import kin
 from ..domain.errors import Refusal
 
 
@@ -13,13 +14,12 @@ def _checked(session, name, step, was=None):
     arm, fit = session.arm, session.programs.fix(name)
     if step.get("type") == "move":
         if step.get("here"):
-            x, y, z, yaw = arm.pose()
+            x, y, yaw = arm.pose()
             # with the head-turn motor off the head hangs anyhow: the point is taken square
-            if arm.targets()[arm.envelope.turn] is None:
+            if arm.targets()[kin.HEAD] is None:
                 yaw = 0.0
-            step = dict(step, **register.taught(fit, x, y, z, yaw))
-        arm.plan(*register.placed(fit, fields.number(step, "x"), fields.number(step, "y"), fields.number(step, "z"),
-                                  fields.number(step, "yaw", 0.0)))
+            step = dict(step, **register.taught(fit, x, y, yaw))
+        arm.plan(*register.placed(fit, fields.number(step, "x"), fields.number(step, "y"), fields.number(step, "yaw", 0.0)))
     elif step.get("type") == "shot":
         same = was and was.get("type") == "shot" and str(was["zone"]) == str(step.get("zone", "")).strip()
         step = dict(step, mark=was.get("mark") if same else None)

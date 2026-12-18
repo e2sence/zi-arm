@@ -65,11 +65,11 @@ class MoteusDriver(unittest.TestCase):
         self.assertEqual(self.bus._transport.bus_map, {1: [1, 2], 2: [3, 4]})
 
     def test_off_is_a_stop_and_a_command_is_a_position_under_limits_with_the_watchdog(self):
-        got = self.exchange({1: None, 2: Command(0.1, 0.2, 0.3, 0.8, 0.05)})
+        got = self.exchange({1: None, 2: Command(0.1, 0.2, 0.3, 0.8)})
         (kind1, _, _), (kind2, _, kw) = self.bus._transport.sent
         self.assertEqual((kind1, kind2), ("stop", "position"))
         self.assertEqual(kw, {"position": 0.1, "velocity": 0.0, "velocity_limit": 0.2, "accel_limit": 0.3,
-                              "maximum_torque": 0.8, "feedforward_torque": 0.05, "watchdog_timeout": 0.5, "query": True})
+                              "maximum_torque": 0.8, "watchdog_timeout": 0.5, "query": True})
         self.assertEqual((got[1].mode, got[1].position, got[1].voltage, got[1].temperature), (MODE_STOPPED, 0.25, 24.0, 30))
         self.assertEqual((got[2].mode, got[2].position), (MODE_POSITION, 0.1))
 

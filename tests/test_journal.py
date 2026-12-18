@@ -71,8 +71,8 @@ class Journal(unittest.TestCase):
         self.assertEqual(rec["rows"][-1][0], 0.0)
         self.assertAlmostEqual(rec["rows"][0][0], -(KEEP_S - PERIOD_S), places=2)
         t, q, target, pose, torque, mode, voltage, temperature = rec["rows"][-1]
-        self.assertEqual((len(q), target, len(pose), len(torque), mode), (4, [None] * 4, 4, 4, ["off"] * 4))
-        self.assertEqual((voltage, temperature), ([48.0] * 4, [25] * 4))
+        self.assertEqual((len(q), target, len(pose), len(torque), mode), (3, [None] * 3, 3, 3, ["off"] * 3))
+        self.assertEqual((voltage, temperature), ([48.0] * 3, [25] * 3))
         self.assertEqual((rec["reason"], rec["period"]), ("trial run", PERIOD_S))
 
     def test_what_happened_is_in_the_events(self):
@@ -80,7 +80,7 @@ class Journal(unittest.TestCase):
             tick()
             await commands.execute(s, {"op": "power"})
             tick()
-            await commands.execute(s, {"op": "goto", "x": 500, "y": 0, "z": 200})
+            await commands.execute(s, {"op": "goto", "x": 500, "y": 0})
             while s.moving():
                 await asyncio.sleep(0.01)
                 tick()
@@ -93,7 +93,7 @@ class Journal(unittest.TestCase):
         self.assertEqual(notes, ["powered", "arrived"])
         self.assertTrue(all(e["t"] <= 0 for e in rec["events"]))
         self.assertNotEqual(rec["rows"][0][1], rec["rows"][-1][1])       # the motion is in the rows
-        self.assertEqual(rec["rows"][-1][5], ["position"] * 4)
+        self.assertEqual(rec["rows"][-1][5], ["position"] * 3)
 
     def test_a_failed_motion_saves_a_recording_by_itself_a_moment_later(self):
         async def body(s, archive, tick):

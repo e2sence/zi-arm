@@ -31,7 +31,7 @@ class Tuning(unittest.TestCase):
             await s.arm.cycle.bus.write_settings(2, {KP: 40.0})
             return await do(op="conf_read")
         got = station(body)["controllers"]
-        self.assertEqual([c["name"] for c in got], ["J1", "J2", "J3", "J4"])
+        self.assertEqual([c["name"] for c in got], ["J1", "J2", "J3"])
         self.assertEqual([s["name"] for s in got[0]["settings"]], list(SETTINGS))
         self.assertEqual(by_name(got[1])[KP], (None, 40.0))             # arm.json says nothing yet
 
@@ -85,17 +85,17 @@ class Tuning(unittest.TestCase):
     def test_a_joint_that_is_not_installed_has_no_controller(self):
         async def go():
             cfg = settings()
-            cfg["joints"][3]["absent"] = True
+            cfg["joints"][2]["absent"] = True
             start = config.sim_start(cfg)
-            bus = SplitBus(SimBus({i: start[i] for i in (1, 2, 3)}), SimBus({4: start[4]}), [4])
+            bus = SplitBus(SimBus({i: start[i] for i in (1, 2)}), SimBus({3: start[3]}), [3])
             arm = Arm(cfg, bus)
             await arm.start()
             try:
                 s = Session(arm, Programs(MemoryStore()), False)
                 read = await commands.execute(s, {"op": "conf_read"})
                 with self.assertRaises(Refusal) as r:
-                    await commands.execute(s, {"op": "conf_take", "joint": 3})
-                return read["controllers"][3], r.exception.code
+                    await commands.execute(s, {"op": "conf_take", "joint": 2})
+                return read["controllers"][2], r.exception.code
             finally:
                 await arm.cycle.stop()
         row, code = asyncio.run(go())

@@ -84,7 +84,7 @@ class Looking(unittest.TestCase):
                 codes.append(r.exception.code)
             with self.assertRaises(Refusal) as r:
                 await pictures.picture(s, {"picture": 99})
-            await commands.execute(s, {"op": "goto", "x": 500, "y": -100, "z": 240})
+            await commands.execute(s, {"op": "goto", "x": 500, "y": -100})
             codes += [r.exception.code, await refused(op="frame"), await refused(op="zone_try", name="R", zone=1)]
             s.inspector = None
             await s.stop_motion()
@@ -119,9 +119,9 @@ class OverHttp(unittest.TestCase):
         async def body(port, cmd, idle, path):
             await cmd(op="power")
             await cmd(op="prog_create", name="R")
-            await cmd(op="step_add", name="R", step={"type": "move", "x": 450, "y": 20, "z": 150})
+            await cmd(op="step_add", name="R", step={"type": "move", "x": 450, "y": 20})
             await cmd(op="step_add", name="R", step={"type": "shot", "zone": 1})
-            await cmd(op="goto", x=450, y=20, z=150)
+            await cmd(op="goto", x=450, y=20)
             await idle("arrived")
             marked = await cmd(op="mark_set", name="R", i=1)
             await cmd(op="prog_fix", name="R")

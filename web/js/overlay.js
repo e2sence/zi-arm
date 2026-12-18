@@ -1,13 +1,13 @@
 // What is drawn over the arm: the working field, the camera's view cone with its frame on the
 // table, and the X, Y, Z dimension lines with their labels. All from the lens pose the process
-// reports; nothing is computed from joint angles here.
+// reports and the one height the lens is at; nothing is computed from joint angles here.
 import { texts } from './texts.js';
 
 // The phone's field of view, degrees, long and short side. Approximate: docs/DEBT.md, item 8.
 const FOV_LONG = 69, FOV_SHORT = 42;
 const LABEL_Z = 2.6;                                   // dimension lines sit just above the table
 
-export function createOverlay(scene, field, labels) {
+export function createOverlay(scene, field, labels, z) {
   const T = scene.T;
   const half = (deg) => Math.tan(deg * Math.PI / 360);
   const tanLong = half(FOV_LONG), tanShort = half(FOV_SHORT);
@@ -41,9 +41,9 @@ export function createOverlay(scene, field, labels) {
   }));
 
   return {
-    // pose: [x, y, z, yaw] of the lens. Returns the frame's size on the table, mm.
+    // pose: [x, y, yaw] of the lens. Returns the frame's size on the table, mm.
     update(pose) {
-      const [x, y, z, yaw] = pose, psi = yaw * Math.PI / 180;
+      const [x, y, yaw] = pose, psi = yaw * Math.PI / 180;
       const ahead = [Math.cos(psi), Math.sin(psi)], left = [-Math.sin(psi), Math.cos(psi)];
       const corners = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, b]) => [
         x + z * (a * tanShort * ahead[0] + b * tanLong * left[0]),
@@ -57,7 +57,7 @@ export function createOverlay(scene, field, labels) {
         [[x - 12, y, h], [x + 12, y, h]], [[x, y - 12, h], [x, y + 12, h]],
         [[x, y, h], [x, y, z]], [[x - 8, y, z], [x + 8, y, z]]]);
       anchors = [[x / 2, 0, h], [x, y / 2, h], [x, y, z / 2]];
-      ['X ', 'Y ', 'Z '].forEach((axis, k) => { labels[k].textContent = axis + texts.mm(pose[k]); });
+      ['X ', 'Y ', 'Z '].forEach((axis, k) => { labels[k].textContent = axis + texts.mm([x, y, z][k]); });
       return [2 * z * tanLong, 2 * z * tanShort];
     },
   };

@@ -3,7 +3,8 @@
 What is known to be missing or unproven. An item leaves this list only with a test or a
 recorded hardware run.
 
-1. **The moteus bus has run two joints of four.** On 2026-12-07 J1 and J2 held and moved from
+1. **The moteus bus has not run the three-joint arm.** (The arm had four joints until D45,
+   2026-12-18; what follows was written then.) On 2026-12-07 J1 and J2 held and moved from
    the page through it (42 moves in a row arrived, within 0.12 degrees; 65 700 exchanges with one
    answer late, D24), and the bus contract passed on the station twice
    (`sudo ZI_HARDWARE=1 ./test.sh -k MoteusBus`, three tests, J1 turned). Not tried: the lift,
@@ -14,7 +15,7 @@ recorded hardware run.
    3.13, moteus 1.1.3, moteus-pi3hat 1.1.0) the driver imports and the vendor's tool finds the
    controllers; the package `libraspberrypi-dev` no longer exists there and was not needed.
    First run: docs/FIRST_RUN.md, stages 3 and 5. Unknown until then: real cycle timing on the
-   Pi (`cycle_ms`), behaviour at the watchdog, the sign of `gravity_nm` on the lift.
+   Pi (`cycle_ms`), behaviour at the watchdog.
 2. **The Zone Inspect link has never met the real service or a phone.** `adapters/zoneinspect.py`
    is tested against a stand-in written from the service's source (branch `trial-publish`,
    commit `ec69b23`), not against the service. Unknown until a real run: timing of a frame
@@ -24,9 +25,9 @@ recorded hardware run.
    reversed direction each, from the page). Before that: The commands and the page exist and are
    tested on the simulated arm; the procedure in docs/OPERATIONS.md is written from the
    mechanics, not from doing it.
-4. **The lift is not held without power.** By design the mechanical stop carries it; not yet
-   verified on the built arm.
-5. **Collision numbers are from ideal CAD geometry.** At the field's near corner (280, -150)
+4. Closed 2026-12-18 (D45): the arm has no lift. Was: the lift is not held without power.
+5. Closed 2026-12-18 (D45): the rule these numbers fed is gone; what replaces the question is
+   item 22. Was: **Collision numbers are from ideal CAD geometry.** At the field's near corner (280, -150)
    the clearance at a lens height of 121 mm is 2.8 mm (`tools/model/clash.py`, 2026-12-10),
    before any sag of printed links. To verify on the built arm. The assembly file the model
    and these numbers come from is kept by the owner, not in the repository (D34).
@@ -75,20 +76,18 @@ recorded hardware run.
     setting or a program changes; the control process takes a third to a half of one processor
     core at 50 Hz with four controllers, most of it in the vendor's transport, which is asked
     four times a cycle (D24); and the Pi's own browser competes for the processor (item 10).
-15. **A timed-out move that leaves the lift holding (D30) has run on the simulated arm only.**
-    To see on the station: a lift move that cannot arrive must end with the lift standing where
-    it was and the other three joints free.
+15. Closed 2026-12-18 (D45): D30 is superseded, a timed-out move switches every motor off
+    (`tests/test_arm.py`). Was: a timed-out move that leaves the lift holding had run on the
+    simulated arm only.
 16. **Nothing stops a joint's range on the page from lying outside its controller's limits.**
     The Controllers tab shows it once the settings are read (D31). A zero declared from the page
     no longer causes it (D35); limits typed apart by hand still can. D35 has run on the simulated
-    arm and against a stand-in for the vendor's console, not on the station. It also made setting
-    up the lift awkward: its zero is declared with the motor off, so the bars are propped level
-    by hand; a way to declare the lift's zero from its lower stop at a known angle is not made.
+    arm and against a stand-in for the vendor's console, not on the station.
 17. **A zero pose that is not the straight arm (D37) has run on the simulated arm only**, and no
     `zero_pose` is set on the station. Not known: how exactly a bent pose can be put by hand (the
     lens over a point of the table, the frame square), and what error in it does to the frames.
-    The collision study's head turns (`travel.clear`, D5) are counted from the straight arm and
-    must be moved by `zero_pose` by hand when it is set; nothing checks that.
+    J3's `min` and `max`, which alone keep the head from link 2 (item 22), are counted from the
+    zero pose and must be moved by hand when `zero_pose` is set; nothing checks that.
 18. **Pictures from the camera (D41) have run against stand-ins only.** The adapter is tested
     against a scripted server written from Zone Inspect's client and document (station API 2), the
     page against drawings of the simulated station. Not done: one request to the real service,
@@ -105,5 +104,22 @@ recorded hardware run.
     zone standing still; a move of 5 mm along X and along Y against what the picture says; leaving
     and coming back. If the arm repeats worse than 1 mm the fit cannot give the owner's 1 mm, and
     no setting here will. Also open: a try takes seconds, a fit takes four or more per mark; the
-    lens's height is not corrected; the frame's own turn is not corrected; the simulated station's
+    frame's own turn is not corrected; the simulated station's
     board never moves, so on it a fit always finds a shift of zero.
+21. **The page's model is still the arm with the lift.** `web/meshes.json` comes from the CAD
+    assembly `arm_assembly_6` (D34), which has the post, the bars and the old head. The page
+    draws it with the bars at the angle that puts the lens at `geometry.lens_height` (the page
+    works that one angle out itself, `barsAngle` in `web/js/logic.js`: it is of the drawing, not
+    of the arm), and a test
+    holds the example file to it: `lens_ahead` 197.4 is what that head gives at 130 mm
+    (`tests/test_kin.py`). It is not the head the owner is building. To do when he has the new
+    assembly file: the parts table and the frames of `tools/model/build.py` for an arm without a
+    lift, the model built again, the example's `lens_ahead` from it.
+22. **The three-joint arm (D45) has run on the simulated arm only.** Not driven on the station.
+    Not measured: `lens_ahead` of the rebuilt head; whether the head and the phone clear link 2
+    at every head turn at the fixed height. The rule that kept them apart (`travel`, D5) is gone
+    with the lift, and until the clearance is measured J3's `min` and `max` are the only guard:
+    they are to be set from what is found on the arm, by hand, with the motors off. Also not
+    known: whether 130 mm suits every zone of the recipes in use (a frame from the phone is about
+    1080 pixels across), and whether anything on the table or the fixture stands higher than the
+    head passes.

@@ -13,8 +13,7 @@ export function statusKey(live, st, mismatch = false) {
   if (st.busy) return st.run && st.run.active ? 'program' : 'moving';
   if (!st.powered) return 'off';
   const off = st.target.map((v) => v === null);
-  if (off.every((v) => !v)) return 'holding';
-  return off.slice(0, 3).every((v) => v) && !off[3] ? 'limp' : 'partial';
+  return off.every((v) => !v) ? 'holding' : 'partial';
 }
 
 // Joint angles the ghost arm shows: the pose being dragged, else the commanded pose,
@@ -32,11 +31,11 @@ export function ghostPose(edit, st, tolerance = 1.0, settingUp = false) {
   return want.some((v, i) => Math.abs(wrap(v - st.q[i])) > tolerance) ? want : null;
 }
 
-// Where the X, Y, Z sliders stand: what is being dragged, else the commanded pose, else the actual one.
+// Where the X, Y sliders stand: what is being dragged, else the commanded pose, else the actual one.
 export function sliderPose(drag, st) {
-  if (drag) return [drag.x, drag.y, drag.z];
+  if (drag) return [drag.x, drag.y];
   if (!st) return null;
-  return (st.target_pose || st.pose).slice(0, 3);
+  return (st.target_pose || st.pose).slice(0, 2);
 }
 
 // A value typed next to a slider: a whole number inside the slider's range, or null when it is not a number.
@@ -54,13 +53,20 @@ export function settingState(want, have) {
   return Math.abs(want - have) <= 1e-4 * Math.max(1, Math.abs(want), Math.abs(have)) ? 'same' : 'differs';
 }
 
-// What releasing an X, Y, Z slider does. Motors on: go there. Led by hand: the height is the lift's
-// to reach; on a simulated arm X and Y are the hand, so the place of release is pushed once more,
-// because the last preview of the drag may still be on its way and is dropped at release.
-export function releaseOf(byHand, sim, axis, d) {
-  if (!byHand) return { send: { op: 'goto', x: d.x, y: d.y, z: d.z, yaw: 0 } };
-  if (axis === 2) return { send: { op: 'lift', z: d.z } };
+// What releasing an X or Y slider does. Motors on: go there. Led by hand: on a simulated arm the
+// sliders are the hand, so the place of release is pushed once more, because the last preview of
+// the drag may still be on its way and is dropped at release.
+export function releaseOf(byHand, sim, d) {
+  if (!byHand) return { send: { op: 'goto', x: d.x, y: d.y, yaw: 0 } };
   return sim ? { push: d } : {};
+}
+
+// The model is still the arm with a lift (docs/DEBT.md, 21): the angle its bars are drawn at, radians
+// from the level, so that the lens of the model is at the height the lens is fixed at. m: the
+// model's own measures (meshes.json). Nothing here is solved for the arm: the joints come from `plan`.
+export function barsAngle(m, lensHeight) {
+  const s = Math.max(-1, Math.min(1, (lensHeight - (m.Z_POST + m.ZA - m.lens_below)) / m.LP));
+  return Math.atan2(s, Math.sqrt(1 - s * s));
 }
 
 // The zone a new "shot" step gets: the serial number first, then 1, 2, 3...

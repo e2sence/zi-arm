@@ -5,7 +5,7 @@ from tests.helpers import MemoryStore
 from zi_arm.app.programs import Programs
 from zi_arm.domain.errors import Refusal
 
-MOVE = {"type": "move", "x": 450, "y": 0, "z": 160}
+MOVE = {"type": "move", "x": 450, "y": 0}
 
 
 class ProgramsTest(unittest.TestCase):
@@ -29,15 +29,28 @@ class ProgramsTest(unittest.TestCase):
 
     def test_steps_insert_replace_reorder_remove(self):
         self.assertEqual(self.p.add("A", MOVE), 0)
-        self.assertEqual(self.p.add("A", {"type": "park"}), 1)
+        self.assertEqual(self.p.add("A", {"type": "shot", "zone": "serial"}), 1)
         self.assertEqual(self.p.add("A", {"type": "shot", "zone": "1"}, at=1), 1)
-        self.assertEqual([s["type"] for s in self.p.steps("A")], ["move", "shot", "park"])
+        self.assertEqual([s.get("zone", s["type"]) for s in self.p.steps("A")], ["move", 1, "serial"])
         self.p.replace("A", 1, {"type": "wait", "s": 2})
         self.p.reorder("A", 2, 0)
-        self.assertEqual([s["type"] for s in self.p.steps("A")], ["park", "move", "wait"])
+        self.assertEqual([s["type"] for s in self.p.steps("A")], ["shot", "move", "wait"])
         self.p.remove("A", 0)
         self.assertEqual([s["type"] for s in self.p.steps("A")], ["move", "wait"])
-        self.assertEqual(self.p.add("A", {"type": "park"}, at=99), 2)   # past the end means at the end
+        self.assertEqual(self.p.add("A", {"type": "shot", "zone": 2}, at=99), 2)   # past the end means at the end
+
+    def test_programs_kept_by_the_arm_with_a_lift_are_read_without_heights_and_parking(self):
+        """D45: a stored move had "z", and a "park" step lowered the lift."""
+        old = {"inn": {"note": "", "updated": "2026-12-15 16:15", "steps": [
+            {"type": "move", "x": 484.1, "y": 141.0, "yaw": 0.0, "z": 244.0, "label": "sn"},
+            {"type": "shot", "zone": 1, "mark": {"offset": [0.1, -0.2], "rotation": 1.5}},
+            {"type": "park"}, {"type": "wait", "s": 1.0}]}}
+        p = Programs(MemoryStore(old))
+        self.assertEqual(p.steps("inn"), [
+            {"type": "move", "x": 484.1, "y": 141.0, "yaw": 0.0, "label": "sn"},
+            {"type": "shot", "zone": 1, "mark": {"offset": [0.1, -0.2], "rotation": 1.5}},
+            {"type": "wait", "s": 1.0}])
+        self.assertEqual(p.data["inn"]["updated"], "2026-12-15 16:15")        # reading is not an edit
 
     def test_copy_is_independent(self):
         self.p.add("A", MOVE)

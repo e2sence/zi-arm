@@ -26,19 +26,19 @@ NEAR_MM = 2.0                                           # a mark is set with the
 MAX_SHIFT_MM, MAX_TURN_DEG, MAX_STRETCH = 60.0, 10.0, 0.1      # a fit beyond these is a mistake, not a board
 
 
-def placed(fit, x, y, z, yaw):
+def placed(fit, x, y, yaw):
     """Where the arm stands for a taught point."""
     if not fit:
-        return x, y, z, yaw
+        return x, y, yaw
     px, py = plane.apply(fit, x, y)
-    return px, py, z, yaw + fit["turn"]
+    return px, py, yaw + fit["turn"]
 
 
-def taught(fit, x, y, z, yaw):
+def taught(fit, x, y, yaw):
     """The point to keep in a step for the arm standing here."""
     if fit:
         (x, y), yaw = plane.apply(plane.inverse(fit), x, y), yaw - fit["turn"]
-    return {"x": x, "y": y, "z": z, "yaw": yaw}
+    return {"x": x, "y": y, "yaw": yaw}
 
 
 async def _lies(inspector, name, zone):
@@ -54,10 +54,10 @@ async def _off(session, name, mark):
     return [seen["offset"][0] - mark["seen"]["offset"][0], seen["offset"][1] - mark["seen"]["offset"][1]]
 
 
-async def _find(session, name, mark, x, y, z, yaw):
+async def _find(session, name, mark, x, y, yaw):
     """The point where the mark's zone lies in the frame as it was recorded, starting from (x, y)."""
     async def at(px, py):
-        await session.arm.move_to(px, py, z, yaw)
+        await session.arm.move_to(px, py, yaw)
         await session.arm.rest()
         return await _off(session, name, mark)
     off = await at(x, y)
@@ -81,8 +81,8 @@ async def fit(session, name, marks):
     before, src, dst = session.programs.fix(name), [], []
     for mark in marks:
         session.run = {"name": name, "step": mark["i"], "active": True}
-        x, y, z, yaw = mark["at"]
-        found = await _find(session, name, mark, *placed(before, x, y, z, yaw))
+        x, y, yaw = mark["at"]
+        found = await _find(session, name, mark, *placed(before, x, y, yaw))
         session.say("info", "mark_found", zone=mark["zone"], off=round(math.hypot(found[0] - x, found[1] - y), 1))
         src.append((x, y))
         dst.append(found)
@@ -124,8 +124,8 @@ async def mark_set(session, msg):
     inspector = pictures.camera(session)
     point = next((s for s in reversed(steps[:i]) if s["type"] == "move"), None)
     here = session.arm.pose()
-    there = point and placed(session.programs.fix(name), point["x"], point["y"], point["z"], point.get("yaw", 0.0))
-    if not point or math.hypot(here[0] - there[0], here[1] - there[1]) > NEAR_MM or abs(here[2] - there[2]) > NEAR_MM:
+    there = point and placed(session.programs.fix(name), point["x"], point["y"], point.get("yaw", 0.0))
+    if not point or math.hypot(here[0] - there[0], here[1] - there[1]) > NEAR_MM:
         raise Refusal("not_at_point", step=i + 1)
     seen = await _lies(inspector, name, step["zone"])
     session.programs.replace(name, i, dict(step, mark={"offset": seen["offset"], "rotation": seen.get("rotation_deg") or 0.0}))

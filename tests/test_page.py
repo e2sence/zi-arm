@@ -7,7 +7,7 @@ import unittest
 
 from tests.helpers import ROOT
 from zi_arm.app.commands import COMMANDS
-from zi_arm.app.session import NOTES
+from zi_arm.app.session import NOTES, PROTOCOL
 from zi_arm.domain.errors import CODES
 
 WEB = os.path.join(ROOT, "web")
@@ -42,6 +42,11 @@ class Page(unittest.TestCase):
             texts = read(os.path.join(ROOT, name))
             for code in CODES + NOTES:
                 self.assertTrue(re.search(r"\b%s: \(" % code, texts), "%s has no text for '%s'" % (name, code))
+
+    def test_the_page_speaks_the_process_s_version_of_the_protocol(self):
+        """Seen in a browser on 2026-12-18: the process went to 7, the page stayed at 6 and would not link."""
+        self.assertIn("export const PROTOCOL = %d;" % PROTOCOL, read(os.path.join(WEB, "js", "link.js")))
+        self.assertEqual(read(os.path.join(ROOT, "docs", "PROTOCOL.md")).split("\n")[0], "# Protocol, version %d" % PROTOCOL)
 
     def test_the_protocol_document_lists_every_code_and_command(self):
         doc = read(os.path.join(ROOT, "docs", "PROTOCOL.md"))

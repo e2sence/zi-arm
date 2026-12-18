@@ -35,7 +35,7 @@ class Pace(unittest.TestCase):
             return await do(op="pace_read"), await do(op="pace_read", travel=5)
         long, short = station(body)
         self.assertEqual(long["travel"], 45.0)
-        self.assertEqual([p["name"] for p in long["pace"]], ["J1", "J2", "J3", "J4"])
+        self.assertEqual([p["name"] for p in long["pace"]], ["J1", "J2", "J3"])
         j1 = long["pace"][0]
         self.assertEqual((j1["velocity"], j1["accel"], j1["peak"], j1["ramp"]), (54.0, 90.0, 54.0, 0.6))
         self.assertAlmostEqual(j1["time"], 45 / 54 + 0.6, places=3)
@@ -53,7 +53,7 @@ class Pace(unittest.TestCase):
         self.assertEqual(own, (0.25, 0.5))
         self.assertEqual((store.data["joints"][1]["velocity"], store.data["joints"][1]["accel"]), (0.25, 0.5))
         before = settings(fast=False)
-        for j in (0, 2, 3):
+        for j in (0, 2):
             self.assertEqual(store.data["joints"][j], before["joints"][j])
 
     def test_values_out_of_range_and_a_missing_joint_are_refused_and_change_nothing(self):
@@ -74,7 +74,7 @@ class Pace(unittest.TestCase):
     def test_not_while_the_arm_moves(self):
         async def body(s, do):
             await do(op="power")
-            await commands.execute(s, {"op": "joints", "q": [s.state()["q"][0] + 10, None, None, None]})    # still on its way
+            await commands.execute(s, {"op": "joints", "q": [s.state()["q"][0] + 10, None, None]})    # still on its way
             try:
                 await do(op="pace_set", joint=0, velocity=54, accel=90)
             except Refusal as r:

@@ -1,4 +1,4 @@
-# Protocol, version 4
+# Protocol, version 7
 
 HTTP on the station's port (8080 by default). JSON bodies, UTF-8. Local network only: there
 is no authentication and no encryption.
@@ -7,19 +7,20 @@ is no authentication and no encryption.
 
 What does not change while the process runs.
 
-    {"protocol": 5, "sim": true, "inspection": "live", "geometry": {...}, "field": {"x0": 280, "size": 300},
-     "joints": [{"name": "J1", "min": -170, "max": 170, "id": 1, "port": 1}, ...], "z": [110.4, 260.4],
+    {"protocol": 7, "sim": true, "inspection": "live", "geometry": {...}, "field": {"x0": 280, "size": 300},
+     "joints": [{"name": "J1", "min": -170, "max": 170, "id": 1, "port": 1}, ...],
      "rate_hz": 50, "watchdog_ms": 500,
-     "zero": {"points": [[0, 0], [220, 0], [440, 0], [648, 0]], "turn": [0, 0, 0], "pose": [648, 0, 185.4, 0]}}
+     "zero": {"points": [[0, 0], [220, 0], [440, 0], [637.4, 0]], "turn": [0, 0, 0], "pose": [637.4, 0, 0]}}
 
 `zero` describes the pose in which every joint reads zero (arm.json, `geometry.zero_pose`), for the
 picture in joint set-up: `points` are the axes of J1, J2, J3 and the lens seen from above, mm;
-`turn` the directions of link 1, link 2 and the head from the X axis, degrees; `pose` the lens.
+`turn` the directions of link 1, link 2 and the head from the X axis, degrees; `pose` the lens,
+`[x, y, yaw]`.
 
 `id` is the joint's controller and `port` the pi3hat port it is wired to (arm.json, `bus_map`).
 A joint may carry `"absent": true`: it is not installed yet and the process stands in for it; what
 the state says of it (mode, voltage, answers) is the stand-in's.
-`z` is the range of lens heights. `inspection` is `live` (Zone Inspect is set up), `fake` (a
+The lens has one height over the table, `geometry.lens_height`, mm. `inspection` is `live` (Zone Inspect is set up), `fake` (a
 simulated station with a stand-in that always passes) or `off`. A client must check `protocol`
 and refuse to work with a version it was not written for.
 
@@ -41,6 +42,11 @@ Version 6 (2026-12-14): pictures. The commands `frame` and `zone_try` and `POST 
 new; the state's `board` gained `picture` (D41). A frame step may be a mark and a program may
 carry a `fix`; the commands `mark_set`, `prog_fix` and `prog_unfix` are new (D42).
 
+Version 7 (2026-12-18): three joints and one height of the lens (D45). A pose is `[x, y, yaw]`
+and `q` has three angles, everywhere; `hello` has no range of heights; a move step and the commands
+`plan`, `goto` and `tour` take no height; the commands to move the lift alone and to lower it, their
+notes, the step that lowered it and the two refusals that only a lift could cause are gone.
+
 ## POST /api/command
 
 Body: `{"op": "<name>", ...}`. Reply `200 {"ok": true, ...}`, or a refusal:
@@ -57,15 +63,13 @@ A motion command returns as soon as the motion has started. Its end shows in the
 
 | op | fields | effect |
 |---|---|---|
-| `plan` | `x y z [yaw]` | no motion; replies `{"q": [q1..q4]}` or refuses. For previews. |
-| `goto` | `x y z [yaw]` | lens over the table point at height z |
-| `joints` | `q: [q1..q4]`, `null` = leave | joint angles |
-| `lift` | `z` | only the lift moves |
-| `park` | | lower the lift to its park angle |
-| `tour` | `[z]` | corners and centre of the field |
+| `plan` | `x y [yaw]` | no motion; replies `{"q": [q1, q2, q3]}` or refuses. For previews. |
+| `goto` | `x y [yaw]` | lens over the table point, the frame turned by `yaw` |
+| `joints` | `q: [q1, q2, q3]`, `null` = leave | joint angles |
+| `tour` | | corners and centre of the field |
 | `stop` | | stop here and hold |
 | `power` | | every motor on, holding here |
-| `limp` | | motors off for leading by hand; the lift keeps holding |
+| `limp` | | every motor off, for leading by hand |
 | `push` | `q: [..]`, `null` = leave | simulated arm only: a hand moves the joints that are off |
 
 ### Programs
@@ -86,11 +90,10 @@ A program is named after the Zone Inspect recipe it serves.
 
 Steps:
 
-    {"type": "move", "x": 450, "y": 0, "z": 160, "yaw": 0, "label": "serial"}
+    {"type": "move", "x": 450, "y": 0, "yaw": 0, "label": "serial"}
     {"type": "shot", "zone": "serial"}        zone: "serial" or a number
     {"type": "shot", "zone": 3, "mark": {"offset": [0.02, -0.03], "rotation": -1.8}}     a mark
     {"type": "wait", "s": 1.5}                0..600
-    {"type": "park"}
 
 In `step_add` and `step_set` a move may carry `"here": true` instead of coordinates: the step
 takes the lens's place at that moment. Every move is checked: a pose the arm cannot stand in
@@ -232,7 +235,7 @@ A recording:
 
     {"name", "reason", "saved": "2026-12-05 11:40:02", "period": 0.05,
      "columns": ["t", "q", "target", "pose", "torque", "mode", "voltage", "temperature"],
-     "rows": [[-119.95, [..4], [..4 or null], [x, y, z, yaw], [..4], ["position", ..], [..4], [..4]], ...],
+     "rows": [[-119.95, [..3], [..3 or null], [x, y, yaw], [..3], ["position", ..], [..3], [..3]], ...],
      "events": [{"t": -3.2, "kind": "note" | "fault" | "run", "value": {...}}]}
 
 `t` is seconds before the moment of saving; the last row is at 0. `reason` is the label, or
@@ -262,8 +265,8 @@ Server-Sent Events. Two event types.
 
 `state`: on connect, on every change (at most 20 times a second), and once a second otherwise.
 
-    {"q": [..4], "target": [..4, null = motor off], "pose": [x, y, z, yaw],
-     "target_pose": null | [x, y, z, yaw],
+    {"q": [..3], "target": [..3, null = motor off], "pose": [x, y, yaw],
+     "target_pose": null | [x, y, yaw],
      "joints": [{"name", "mode": "off|position|fault|timeout", "fault": 0, "torque": 0.0,
                  "voltage": 48.0, "temperature": 25, "turns": 0.1667, "heard": 1200}],
      "cycle_ms": 21, "asked": 1200,
@@ -295,9 +298,7 @@ Refusals (`error.code`, `fault.code`, `note.code` with kind `refused`):
 | `bad_command` | `field` | the request is malformed |
 | `out_of_reach` | `x y over` | the point is `over` mm beyond full reach |
 | `too_close` | `x y` | the point is too near the J1 axis |
-| `height_out_of_range` | `z` | beyond the lift |
 | `joint_limit` | `joint angle min max` | a joint would leave its limits |
-| `head_in_link` | `min_lift` | the phone would sit in link 2; needs the lift at `min_lift` degrees or higher |
 | `bad_step` | `field` | a step is malformed |
 | `no_program` | `name` | |
 | `program_exists` | `name` | |
@@ -312,7 +313,7 @@ Refusals (`error.code`, `fault.code`, `note.code` with kind `refused`):
 | `bad_answer` | `joint`, `said` | the controller answered a question about its settings with something else: `said` is the setting and the controller's words; nothing was taken from it |
 | `fault` | `joint fault` | a controller reports a fault |
 | `watchdog` | `joint` | a controller timed out |
-| `move_timeout` | `seconds` | the arm did not arrive; its motors are off, except a joint that carries weight, which holds where it is |
+| `move_timeout` | `seconds` | the arm did not arrive; every motor is off |
 | `not_at_rest` | `seconds` | the arm did not stop shaking |
 | `inspection_off` | | no inspection service is set up (no inspect.json) |
 | `inspection_unreachable` | `url` | Zone Inspect did not answer after retries |
@@ -324,7 +325,7 @@ Refusals (`error.code`, `fault.code`, `note.code` with kind `refused`):
 | `fit_unsound` | `shift turn` | the marks were found more than 60 mm or 10 degrees away, or stretched by more than a tenth: nothing is kept |
 | `no_picture` | | the picture asked for is not kept any more, or is not this service's |
 
-Notes of kind `done`: `arrived`, `lift_done`, `parked`, `stopped`, `powered`, `limp`,
+Notes of kind `done`: `arrived`, `stopped`, `powered`, `limp`,
 `tour_done`, `program_done` (`name`), `board_done` (`serial verdict`). Of kind `info`:
 `tour_point` (`x y`), `shot` (`zone`), `board_started` (`serial previous`),
 `zone_checked` (`zone status`), `mark_found` (`zone off`). `fitted` (`name marks shift turn`) is of kind `done`.

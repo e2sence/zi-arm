@@ -57,7 +57,7 @@ class PartsTable(unittest.TestCase):
 
     def test_the_frames_agree_with_the_arm_s_geometry(self):
         g = read("arm.example.json")["geometry"]
-        self.assertEqual((self.meta["L1"], self.meta["L2"], self.meta["LP"]), (g["L1"], g["L2"], g["lift_bar"]))
+        self.assertEqual((self.meta["L1"], self.meta["L2"]), (g["L1"], g["L2"]))        # the model's lift: docs/DEBT.md, 21
 
     def test_the_tool_keeps_the_project_s_rules_where_it_can(self):
         with open(os.path.join(TOOL, "requirements.txt"), encoding="utf-8") as f:

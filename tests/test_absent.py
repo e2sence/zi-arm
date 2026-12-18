@@ -55,17 +55,17 @@ class SplitBusContract(BusContract, unittest.TestCase):
 class Absent(unittest.TestCase):
     def test_the_settings_name_the_absent_joints_and_the_wiring_of_the_rest(self):
         cfg = incomplete()
-        self.assertEqual(config.absent(cfg), [3, 4])
+        self.assertEqual(config.absent(cfg), [3])
         self.assertEqual(config.wiring(cfg), ({"1": [1, 2], "2": []}, [1, 2]))
-        self.assertEqual(config.wiring(settings()), ({"1": [1, 2], "2": [3, 4]}, [1, 2, 3, 4]))
-        cfg["joints"][3]["absent"] = "yes"
+        self.assertEqual(config.wiring(settings()), ({"1": [1, 2], "2": [3]}, [1, 2, 3]))
+        cfg["joints"][2]["absent"] = "yes"
         self.assertRaises(config.ConfigError, config.check, cfg)
 
     def test_each_command_goes_to_the_bus_that_has_its_joint(self):
         bus, installed, stand_in = split(incomplete())
-        got = asyncio.run(bus.exchange({1: None, 2: Command(0.1, 0.2, 0.3, 0.5), 3: None, 4: None}, 0.02))
-        self.assertEqual((installed.asked, stand_in.asked), ([[1, 2]], [[3, 4]]))
-        self.assertEqual(sorted(got), [1, 2, 3, 4])
+        got = asyncio.run(bus.exchange({1: None, 2: Command(0.1, 0.2, 0.3, 0.5), 3: None}, 0.02))
+        self.assertEqual((installed.asked, stand_in.asked), ([[1, 2]], [[3]]))
+        self.assertEqual(sorted(got), [1, 2, 3])
 
     def test_the_whole_arm_runs_on_it(self):
         async def go():
@@ -74,16 +74,16 @@ class Absent(unittest.TestCase):
             await arm.start()
             try:
                 arm.grip()
-                await arm.move([70.0, -110.0, 50.0, -20.0])
+                await arm.move([70.0, -110.0, 50.0])
                 hello = Session(arm, Programs(MemoryStore()), False).hello()
                 return arm.angles(), [j["absent"] for j in hello["joints"]]
             finally:
                 arm.cycle.targets = None
                 await arm.cycle.stop()
         angles, absent = asyncio.run(go())
-        for got, want in zip(angles, [70.0, -110.0, 50.0, -20.0]):
+        for got, want in zip(angles, [70.0, -110.0, 50.0]):
             self.assertAlmostEqual(got, want, delta=0.5)
-        self.assertEqual(absent, [False, False, True, True])
+        self.assertEqual(absent, [False, False, True])
 
     def test_the_check_asks_and_judges_only_what_is_installed(self):
         cfg = incomplete()
@@ -93,8 +93,7 @@ class Absent(unittest.TestCase):
         self.assertTrue(ok)
         self.assertEqual(stand_in.asked, [])
         self.assertIn("not installed", lines[3])
-        self.assertIn("not installed", lines[4])
-        self.assertIn("all 2 controllers answer; nothing was commanded; 2 not installed", lines[-1])
+        self.assertIn("all 2 controllers answer; nothing was commanded; 1 not installed", lines[-1])
 
     def test_the_composition_root_gives_the_real_bus_only_the_installed_controllers(self):
         vendor = types.SimpleNamespace(Register=Register, INT8=0, F32=3, Controller=Controller,

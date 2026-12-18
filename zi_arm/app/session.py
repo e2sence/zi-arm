@@ -10,9 +10,9 @@ import asyncio
 from .pictures import Pictures
 from ..domain.errors import Refusal
 
-PROTOCOL = 6
+PROTOCOL = 7
 # every note code a state may carry besides refusal codes; the page must have words for each
-NOTES = ("arrived", "lift_done", "parked", "stopped", "powered", "limp", "tour_done", "program_done",
+NOTES = ("arrived", "stopped", "powered", "limp", "tour_done", "program_done",
          "tour_point", "shot", "board_started", "zone_checked", "board_done",
          "mark_found", "fitted")
 
@@ -43,8 +43,7 @@ class Session:
                 "joints": [{"name": j["name"], "min": lo, "max": hi, "id": j["id"], "port": a.wiring.get(j["id"]),
                             "absent": j["id"] in a.absent}
                            for j, (lo, hi) in zip(a.joints, a.joints.limits)],
-                "rate_hz": round(1 / a.cycle.period), "watchdog_ms": round(a.watchdog * 1000),
-                "z": [round(v, 1) for v in a.z_range()]}
+                "rate_hz": round(1 / a.cycle.period), "watchdog_ms": round(a.watchdog * 1000)}
 
     def state(self):
         s = self.arm.snapshot()

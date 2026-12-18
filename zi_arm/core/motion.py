@@ -9,10 +9,9 @@ ARRIVE_CYCLES = 3                                      # cycles a command needs 
 
 
 class Motion:
-    def __init__(self, cycle, joints, envelope, settings):
+    def __init__(self, cycle, joints, settings):
         self.cycle = cycle
         self.joints = joints
-        self.envelope = envelope
         self.tol = settings.get("tolerance_deg", 0.5)
         self.settle_s = settings.get("settle_s", 0.3)
         self.rest_turns = settings.get("rest_dps", 0.5) / 360.0        # see rest()
@@ -23,19 +22,16 @@ class Motion:
 
     async def move(self, degrees, timeout=30.0):
         """Go to joint angles and return once the arm has arrived and come to rest. None leaves
-        a joint as it is (off stays off). The envelope may split the move into legs."""
+        a joint as it is (off stays off)."""
         if len(degrees) != len(self.joints):
             raise Refusal("bad_command", field="q")
         for i, (d, (lo, hi)) in enumerate(zip(degrees, self.joints.limits)):
             if d is not None and not lo - 1e-6 <= d <= hi + 1e-6:
                 raise Refusal("joint_limit", joint=i + 1, angle=round(d, 1), min=lo, max=hi)
-        legs = self.envelope.route(self.angles(), degrees)
         self.busy = True
         try:
-            for target, settle in legs:
-                await self._leg(target, timeout)
-                if settle:
-                    await self.rest()
+            await self._leg(degrees, timeout)
+            await self.rest()
         finally:
             self.busy = False
 
@@ -64,9 +60,7 @@ class Motion:
                 if off <= self.tol:
                     return
             if time.monotonic() - t0 > timeout:
-                # off, but a joint that carries weight stays where it is: it must not drop (D30)
-                held = {j["id"] for j in self.joints.holding() if c.powered(j["id"])}
-                c.targets = {i: c.state[i].position if i in held else None for i in self.joints.ids} if held else None
+                c.targets = None                       # something is in the way or too weak: stop pushing
                 raise Refusal("move_timeout", seconds=timeout)
 
     async def rest(self, timeout=3.0):

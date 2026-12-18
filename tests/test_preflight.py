@@ -33,7 +33,7 @@ class Preflight(unittest.TestCase):
         bus = Recording()
         ok, lines = run_check(bus)
         self.assertTrue(ok)
-        self.assertEqual(len(lines), 6)                 # header, four joints, verdict
+        self.assertEqual(len(lines), 5)                 # header, three joints, verdict
         self.assertIn("50/50", lines[1])
         self.assertIn("60.0", lines[1])                 # the angle by the settings' zero and sign
         self.assertIn("nothing was commanded", lines[-1])
@@ -70,16 +70,16 @@ class Preflight(unittest.TestCase):
             async def exchange(self, commands, dt):
                 out = await super().exchange(commands, dt)
                 out[1] = AxisState(out[1].position, 0.0, 0.0, MODE_FAULT, 33, False, 48.0, 25.0)
-                out[4] = out[4]._replace(voltage=3.1)
+                out[3] = out[3]._replace(voltage=3.1)
                 return out
         ok, lines = run_check(Bus(config.sim_start(CFG)))
         self.assertFalse(ok)
         self.assertIn("fault", lines[1])
-        self.assertEqual([line.split(":")[0] for line in lines[5:]], ["J1", "J4"])
+        self.assertEqual([line.split(":")[0] for line in lines[4:]], ["J1", "J3"])
         self.assertIn("supply voltage", lines[-1])
 
     def test_from_the_command_line(self):
         done = subprocess.run([sys.executable, "-m", "zi_arm", "--check", "--sim"], cwd=ROOT,
                               capture_output=True, text=True, timeout=60)
         self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertIn("all 4 controllers answer", done.stdout)
+        self.assertIn("all 3 controllers answer", done.stdout)

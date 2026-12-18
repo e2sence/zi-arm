@@ -1,6 +1,8 @@
 // The arm in the scene, built from meshes.json: a solid arm that shows where the arm is, and a
 // translucent ghost that shows where it is commanded. Both are the same tree of groups, posed by
 // joint angles alone; no kinematics is computed here.
+import { barsAngle } from './logic.js';
+
 const rad = (d) => d * Math.PI / 180;
 
 function bytes(b64) {
@@ -61,10 +63,10 @@ export function createArm(scene, data) {
     return g;
   }
 
-  let zero = [0, 0, 0, 0];                             // what each joint's zero is from the straight arm, the bars level
+  let zero = [0, 0, 0];                                // what each joint's zero is from the straight arm
+  let lift = 0;                                        // the bars' angle: fixed, the lens does not go up or down
 
   function pose(g, q) {
-    const lift = rad(q[3] + zero[3]);
     g.g1.rotation.z = rad(q[0] + zero[0]);
     g.g2.rotation.z = rad(q[1] + zero[1]);
     g.g3.rotation.z = rad(q[2] + zero[2]);
@@ -80,6 +82,8 @@ export function createArm(scene, data) {
     pose: (q) => pose(solid, q),
     // The zero pose from the settings (geometry.zero_pose), told once the process has answered.
     zero: (angles) => { zero = angles || zero; },
+    // The height the lens is fixed at: the model's bars are drawn at the angle that puts it there.
+    height: (mm) => { lift = barsAngle(m, mm); },
     // Joint angles for the ghost, or null to hide it.
     ghost: (q) => { ghost.all.visible = !!q; if (q) pose(ghost, q); },
     show: (bought, hardware) => solid.items.forEach((it) => {

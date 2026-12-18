@@ -39,14 +39,14 @@ export function cycleLine(st, hello) {
 }
 export const linkLine = (live, sim) => (!live ? 'нет связи с процессом управления'
   : sim ? 'симулятор: контроллеров и pi3hat нет, числа условные' : 'pi3hat, шина CAN-FD');
-export const JOINTS = ['Плечо, MAD 1005', 'Локоть, MAD 1005', 'Поворот головки, 8308', 'Подъём, 8308'];
-export const STEPS = { move: 'Ехать в точку', shot: 'Кадр зоны', wait: 'Пауза', park: 'Опустить подъём' };
+export const JOINTS = ['Плечо, MAD 1005', 'Локоть, MAD 1005', 'Поворот головки, 8308'];
+export const STEPS = { move: 'Ехать в точку', shot: 'Кадр зоны', wait: 'Пауза' };
 
 export function subtitle(live, limp, sim) {
   if (!live) return 'Рука станции Zone Inspect.';
   if (!limp) return 'Отпустите ползунок — рука поедет.';
-  return sim ? 'Моторы отпущены: ползунки двигают руку как рука оператора. Высота задаётся подъёмом.'
-    : 'Моторы отпущены: ведите руку рукой, высоту задавайте ползунком Z.';
+  return sim ? 'Моторы отпущены: ползунки двигают руку как рука оператора.'
+    : 'Моторы отпущены: ведите руку рукой.';
 }
 
 export const mm = (v) => (Math.abs(v) < 0.5 ? 0 : Math.round(v)) + ' мм';
@@ -57,15 +57,15 @@ export const degrees = (v) => v.toFixed(1).replace('.', ',') + '°';
 const signed = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
 export const travel = (j) => `ход ${signed(j.min)}…${signed(j.max)}°`;
 // Where the lens is in the zero pose, to check the arm against the table.
-export const zeroPose = ([x, y, z, yaw]) => `В этой позе объектив над точкой X ${Math.round(x)}, Y ${Math.round(y)} мм стола, `
-  + `на высоте ${Math.round(z)} мм, кадр повёрнут на ${Math.round(yaw)}°.`;
+export const zeroPose = ([x, y, yaw]) => `В этой позе объектив над точкой X ${Math.round(x)}, Y ${Math.round(y)} мм стола, `
+  + `кадр повёрнут на ${Math.round(yaw)}°.`;
 // The working screen's monitor: the live table's columns and the lines of the event log (events.js).
 export const LIVE = ['Ось', 'Угол', 'Цель', 'Ошибка', 'Момент', 'Режим', 'Код', 'В', '°C', 'Потери'];
 const num = (v, digits) => (v === null ? '—' : comma(v, digits));
 export const liveCells = (name, r) => [name, num(r.angle, 2), num(r.target, 2), num(r.error, 2), num(r.torque, 2),
   MODES[r.mode] || r.mode, r.fault || '', comma(r.voltage, 1), r.temperature, r.lost || ''];
-export const liveLine = (st) => `X ${num(st.pose[0], 1)}  Y ${num(st.pose[1], 1)}  Z ${num(st.pose[2], 1)} мм  `
-  + `кадр ${num(st.pose[3], 1)}°  ·  пауза цикла до ${st.cycle_ms} мс  ·  опросов ${st.asked}`;
+export const liveLine = (st) => `X ${num(st.pose[0], 1)}  Y ${num(st.pose[1], 1)} мм  `
+  + `кадр ${num(st.pose[2], 1)}°  ·  пауза цикла до ${st.cycle_ms} мс  ·  опросов ${st.asked}`;
 const EVENTS = {
   note: (e) => note(e.note),
   fault: (e) => 'Ошибка: ' + refusal(e.error),
@@ -83,7 +83,7 @@ export const event = (e) => EVENTS[e.kind](e);
 export const cycleShort = (st) => `цикл до ${st.cycle_ms} мс · потеряно ${st.joints.reduce((n, j) => n + Math.max(0, st.asked - j.heard), 0)}`;
 // The Work tab, in large: the step and the board (events.js, nowView).
 export const nowStep = (s) => (!s ? 'Программа не запущена' : s.active ? `Шаг ${s.n} из ${s.of}` : `Последний шаг: ${s.n} из ${s.of}`);
-export const nowAct = (s) => (STEPS[s.type] || s.type) + (s.type === 'move' ? ` · ${s.label || `${round(s.x)}, ${round(s.y)}, ${round(s.z)}`}`
+export const nowAct = (s) => (STEPS[s.type] || s.type) + (s.type === 'move' ? ` · ${s.label || `${round(s.x)}, ${round(s.y)}`}`
   : s.type === 'shot' ? ` · ${s.zone}` : s.type === 'wait' ? ` · ${s.s} с` : '');
 export const nowBoard = (b) => (b.serial || 'Плата: читается номер') + (b.verdict ? ' — ' + (VERDICTS[b.verdict] || b.verdict) : '');
 export const nowZones = (b) => `Зон проверено: ${b.checked}` + (b.bad ? ` · не в норме: ${b.bad}` : '');

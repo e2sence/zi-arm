@@ -4,25 +4,25 @@ import { texts } from './texts.js';
 
 const cell = (cls, ...content) => { const td = el('td', cls); td.append(...content); return td; };
 
-// The cells between the action's name and the tools: label or zone, then X, Y, Z.
+// The cells between the action's name and the tools: label or zone, then X, Y.
 function fields(step, i, api) {
   if (step.type === 'move') {
-    const xyz = ['x', 'y', 'z'].map((k) => numberInput(Math.round(step[k]), texts.axisLabel(k.toUpperCase(), 'mm'),
-      () => api.set(i, { x: +xyz[0].value, y: +xyz[1].value, z: +xyz[2].value })));
+    const xy = ['x', 'y'].map((k) => numberInput(Math.round(step[k]), texts.axisLabel(k.toUpperCase(), 'mm'),
+      () => api.set(i, { x: +xy[0].value, y: +xy[1].value })));
     return [cell('', textInput(step.label || '', texts.STEP.label, (v) => api.set(i, { label: v }), texts.STEP.labelHint)),
-      ...xyz.map((input) => cell('num', input))];
+      ...xy.map((input) => cell('num', input))];
   }
   if (step.type === 'shot') {
     const zone = textInput(String(step.zone), texts.STEP.zone, (v) => api.set(i, { zone: v }));
     zone.className = 'short';
-    return [cell('', zone), cell('num'), cell('num'), cell('num')];
+    return [cell('', zone), cell('num'), cell('num')];
   }
   if (step.type === 'wait') {
     const seconds = numberInput(step.s, texts.STEP.pause, () => api.set(i, { s: +seconds.value }), 0.1);
     seconds.className = 'short';
-    return [cell('', seconds), cell('num'), cell('num'), cell('num')];
+    return [cell('', seconds), cell('num'), cell('num')];
   }
-  return [cell(''), cell('num'), cell('num'), cell('num')];
+  return [cell(''), cell('num'), cell('num')];
 }
 
 // api: {select(i), set(i, patch), run(i), move(i, to), remove(i)}; editable: the steps may be changed

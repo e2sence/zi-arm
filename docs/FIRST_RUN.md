@@ -49,9 +49,9 @@ its configuration guide):
     conf set id.id 2
     conf write
 
-Use 1 for J1 (shoulder), 2 for J2 (elbow), 3 for J3 (head turn), 4 for J4 (lift). Then wire
+Use 1 for J1 (shoulder), 2 for J2 (elbow), 3 for J3 (head turn). Then wire
 the arm and write the wiring into `bus_map` in arm.json: pi3hat port number -> the ids on it.
-The example file expects ids 1 and 2 on JC1, 3 and 4 on JC2.
+The example file expects ids 1 and 2 on JC1, 3 on JC2.
 
 In the same console, ask whether the controller has been calibrated for its motor:
 
@@ -68,7 +68,7 @@ Ready when: every controller has its own id and a non-zero `motor.poles`.
 
 ## 3. Do the controllers answer?
 
-If the arm is powered up before all four joints are installed, mark the missing ones in
+If the arm is powered up before all three joints are installed, mark the missing ones in
 arm.json with `"absent": true` first (docs/OPERATIONS.md): they are not asked, and from stage 6
 on the process stands in for them.
 
@@ -76,7 +76,7 @@ Motor supply on, arm free, hands off:
 
     sudo ./run.sh --check
 
-It sends only stop commands. Ready when it prints `all 4 controllers answer; nothing was
+It sends only stop commands. Ready when it prints `all 3 controllers answer; nothing was
 commanded`: every joint 50/50, mode `off`, fault 0, a plausible supply voltage.
 
 | It prints | Look at |
@@ -101,22 +101,19 @@ middle of its joint's travel first (docs/DECISIONS.md, D22).
 Motors off. For each joint, in the vendor's console (`-t <id> --console`):
 
 1. Put the joint by hand at its zero as in the reference pose of docs/OPERATIONS.md ("Setting
-   up the joints"): links straight along X, the phone across, the lift bars level (hold or prop
-   the lift there; by eye is enough here, the exact zero is taken in stage 6).
+   up the joints"): links straight along X, the phone across (by eye is enough here, the
+   exact zero is taken in stage 6).
 2. `d cfg-set-output 0`: the controller now reads 0 here.
 3. `conf set servopos.position_min` and `position_max`: the joint's `min` and `max` of arm.json
    widened by 5 degrees, in turns (degrees / 360). For the example file: J1 and J3 -0.486 and
-   0.486, J2 -0.472 and 0.472, J4 -0.097 and 0.097. The margin keeps a joint that rests exactly
-   at its limit (the lift on its stop) startable. Both must stay inside -0.5..0.5.
-4. `conf set servo.max_current_A`: start low. The arm design needs about 6 A to hold the lift
-   and about 10 A for a 1.5 s quarter turn of the shoulder.
-5. On the lift (id 4), `servo.timeout_mode`: what it does when commands stop for longer than
-   `watchdog_s` (0.5 s). `12` (zero velocity, the firmware's default) or `10` (hold position)
-   keeps the phone up; `0` drops it onto its stop.
-6. `conf write` to keep all of it.
+   0.486, J2 -0.472 and 0.472. The margin keeps a joint that rests exactly at its limit
+   startable. Both must stay inside -0.5..0.5.
+4. `conf set servo.max_current_A`: start low. The arm design needs about 10 A for a 1.5 s
+   quarter turn of the shoulder.
+5. `conf write` to keep all of it.
 
 Ready when: `sudo ./run.sh --check` shows every joint's `turns` inside its limits wherever the
-joint is put by hand over its whole travel, the lift resting on its stop included, and the same
+joint is put by hand over its whole travel, and the same
 numbers after the motor supply has been switched off and on.
 
 ## 5. One joint moves
@@ -146,23 +143,23 @@ Ready when: moving each joint by hand moves the same joint of the model the same
 Lower `velocity`, `accel` and `torque` in arm.json for the first moves if in doubt; the
 example values are already slow. One hand on the supply's switch.
 
-1. "Motors on". The arm must hold still. If the lift sags or pushes, fix `gravity_nm`
-   (docs/OPERATIONS.md) before going on.
-2. Raise Z by 20 mm with the slider. Then X and Y by small steps.
-3. "Tour of the field" at a height of 200 mm.
+1. "Motors on". The arm must hold still.
+2. X and Y by small steps with the sliders.
+3. "Tour of the field".
 4. Watch "Cycle" on the page's "Controllers" tab: the longest gap between two command
    exchanges so far. It must stay far below the watchdog (500 ms), with the page open on the
    Pi's own screen and the model being turned: the browser shares the Pi's processor with the
    command cycle. No answer may be lost either.
 
 Ready when the tour completes and the lens stands where the page says, within a few mm.
-Measure the near corner (280, -150) at low height by eye before trusting it: the computed
-clearance there is 2 mm (docs/DEBT.md, item 5).
+Watch the head against link 2 at the near corners (280, -150) and (280, 150) before trusting it:
+nothing in the program keeps them apart, and the clearance at the fixed height is not measured
+(docs/DEBT.md, item 22).
 
 ## 8. The service
 
     sudo systemctl start zi_arm
-    sudo systemctl stop zi_arm        # must lower the lift, then switch the motors off
+    sudo systemctl stop zi_arm        # must switch the motors off
 
 Then reboot the Pi and check that the page comes back by itself.
 

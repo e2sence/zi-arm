@@ -1,10 +1,16 @@
 # The arm's model, from the CAD assembly
 
 `web/meshes.json` is what the operator's page draws. It is made from the STEP file of the
-assembly by `build.py`. The `travel` numbers in arm.json, which keep the arm from hitting
-itself, are found by `clash.py` on the same file (docs/DECISIONS.md, D5).
+assembly by `build.py`.
 
-Run both whenever the mechanical design changes.
+Since 2026-12-18 the arm has no lift (docs/DECISIONS.md, D45), and what is here is of the arm that
+had one: the model in the repository, the parts table and the frames of `build.py` (a post, two
+bars, a head on them), and `clash.py`, whose `travel` numbers the program no longer reads. The page
+draws that model with its bars set for the lens's fixed height. All of it is to be made again from
+the owner's new assembly file (docs/DEBT.md, 21); until then read the rest of this file as history
+that still runs.
+
+Run `build.py` whenever the mechanical design changes.
 
 ## What is needed
 
@@ -27,7 +33,10 @@ writes `web/meshes.json` (about 12 seconds). Then check it:
     ZI_MODEL_STEP=path/to/assembly.step .venv-model/bin/python -m unittest tests.test_model_tool
     ./run.sh --sim        # and look at the arm on the page, turn every joint
 
-## The self-collision study
+## The self-collision study (history: the arm with the lift)
+
+Nothing in the program uses its result any more. With the rebuilt head a new study is wanted for
+one question only: at which head turns the head meets link 2 at the fixed height (docs/DEBT.md, 22).
 
     .venv-model/bin/python tools/model/clash.py path/to/assembly.step [arm.json]
 

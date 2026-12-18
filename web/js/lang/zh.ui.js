@@ -39,14 +39,14 @@ export function cycleLine(st, hello) {
 }
 export const linkLine = (live, sim) => (!live ? '与控制进程的连接中断'
   : sim ? '仿真器：没有控制器和 pi3hat，数值为模拟值' : 'pi3hat，CAN-FD 总线');
-export const JOINTS = ['肩部，MAD 1005', '肘部，MAD 1005', '云台旋转，8308', '升降，8308'];
-export const STEPS = { move: '移动到点', shot: '拍摄检测区', wait: '暂停', park: '降下升降' };
+export const JOINTS = ['肩部，MAD 1005', '肘部，MAD 1005', '云台旋转，8308'];
+export const STEPS = { move: '移动到点', shot: '拍摄检测区', wait: '暂停' };
 
 export function subtitle(live, limp, sim) {
   if (!live) return 'Zone Inspect 工作站的机械臂。';
   if (!limp) return '松开滑块，机械臂即开始运动。';
-  return sim ? '电机已释放：滑块像操作员的手一样移动机械臂。高度由升降设定。'
-    : '电机已释放：请用手引导机械臂，用 Z 滑块设定高度。';
+  return sim ? '电机已释放：滑块像操作员的手一样移动机械臂。'
+    : '电机已释放：请用手引导机械臂。';
 }
 
 export const mm = (v) => (Math.abs(v) < 0.5 ? 0 : Math.round(v)) + ' mm';
@@ -57,15 +57,15 @@ export const degrees = (v) => v.toFixed(1) + '°';
 const signed = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
 export const travel = (j) => `行程 ${signed(j.min)}…${signed(j.max)}°`;
 // Where the lens is in the zero pose, to check the arm against the table.
-export const zeroPose = ([x, y, z, yaw]) => `在此姿态下，镜头位于工作台 X ${Math.round(x)}、Y ${Math.round(y)} mm 上方，`
-  + `高度 ${Math.round(z)} mm，画面旋转 ${Math.round(yaw)}°。`;
+export const zeroPose = ([x, y, yaw]) => `在此姿态下，镜头位于工作台 X ${Math.round(x)}、Y ${Math.round(y)} mm 上方，`
+  + `画面旋转 ${Math.round(yaw)}°。`;
 // The working screen's monitor: the live table's columns and the lines of the event log (events.js).
 export const LIVE = ['轴', '角度', '目标', '误差', '力矩', '模式', '代码', 'V', '°C', '丢失'];
 const num = (v, digits) => (v === null ? '—' : fixed(v, digits));
 export const liveCells = (name, r) => [name, num(r.angle, 2), num(r.target, 2), num(r.error, 2), num(r.torque, 2),
   MODES[r.mode] || r.mode, r.fault || '', fixed(r.voltage, 1), r.temperature, r.lost || ''];
-export const liveLine = (st) => `X ${num(st.pose[0], 1)}  Y ${num(st.pose[1], 1)}  Z ${num(st.pose[2], 1)} mm  `
-  + `画面 ${num(st.pose[3], 1)}°  ·  周期间隔最长 ${st.cycle_ms} ms  ·  轮询 ${st.asked} 次`;
+export const liveLine = (st) => `X ${num(st.pose[0], 1)}  Y ${num(st.pose[1], 1)} mm  `
+  + `画面 ${num(st.pose[2], 1)}°  ·  周期间隔最长 ${st.cycle_ms} ms  ·  轮询 ${st.asked} 次`;
 const EVENTS = {
   note: (e) => note(e.note),
   fault: (e) => '故障：' + refusal(e.error),
@@ -83,7 +83,7 @@ export const event = (e) => EVENTS[e.kind](e);
 export const cycleShort = (st) => `周期最长 ${st.cycle_ms} ms · 丢失 ${st.joints.reduce((n, j) => n + Math.max(0, st.asked - j.heard), 0)}`;
 // The Work tab, in large: the step and the board (events.js, nowView).
 export const nowStep = (s) => (!s ? '程序未运行' : s.active ? `第 ${s.n} 步，共 ${s.of} 步` : `最后一步：第 ${s.n} 步，共 ${s.of} 步`);
-export const nowAct = (s) => (STEPS[s.type] || s.type) + (s.type === 'move' ? ` · ${s.label || `${round(s.x)}, ${round(s.y)}, ${round(s.z)}`}`
+export const nowAct = (s) => (STEPS[s.type] || s.type) + (s.type === 'move' ? ` · ${s.label || `${round(s.x)}, ${round(s.y)}`}`
   : s.type === 'shot' ? ` · ${s.zone}` : s.type === 'wait' ? ` · ${s.s} 秒` : '');
 export const nowBoard = (b) => (b.serial || '电路板：正在读取编号') + (b.verdict ? ' — ' + (VERDICTS[b.verdict] || b.verdict) : '');
 export const nowZones = (b) => `已检查检测区：${b.checked}` + (b.bad ? ` · 异常：${b.bad}` : '');

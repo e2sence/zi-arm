@@ -39,14 +39,14 @@ export function cycleLine(st, hello) {
 }
 export const linkLine = (live, sim) => (!live ? 'no link to the control process'
   : sim ? 'simulator: no controllers and no pi3hat, the numbers are nominal' : 'pi3hat, CAN-FD bus');
-export const JOINTS = ['Shoulder, MAD 1005', 'Elbow, MAD 1005', 'Head rotation, 8308', 'Lift, 8308'];
-export const STEPS = { move: 'Move to point', shot: 'Zone frame', wait: 'Pause', park: 'Lower the lift' };
+export const JOINTS = ['Shoulder, MAD 1005', 'Elbow, MAD 1005', 'Head rotation, 8308'];
+export const STEPS = { move: 'Move to point', shot: 'Zone frame', wait: 'Pause' };
 
 export function subtitle(live, limp, sim) {
   if (!live) return 'The arm of a Zone Inspect station.';
   if (!limp) return 'Release the slider and the arm moves.';
-  return sim ? 'Motors released: the sliders move the arm as the operator\'s hand would. Height is set by the lift.'
-    : 'Motors released: guide the arm by hand, set the height with the Z slider.';
+  return sim ? 'Motors released: the sliders move the arm as the operator\'s hand would.'
+    : 'Motors released: guide the arm by hand.';
 }
 
 export const mm = (v) => (Math.abs(v) < 0.5 ? 0 : Math.round(v)) + ' mm';
@@ -57,15 +57,15 @@ export const degrees = (v) => v.toFixed(1) + '°';
 const signed = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
 export const travel = (j) => `travel ${signed(j.min)}…${signed(j.max)}°`;
 // Where the lens is in the zero pose, to check the arm against the table.
-export const zeroPose = ([x, y, z, yaw]) => `In this pose the lens is over X ${Math.round(x)}, Y ${Math.round(y)} mm of the table, `
-  + `at a height of ${Math.round(z)} mm, the frame turned by ${Math.round(yaw)}°.`;
+export const zeroPose = ([x, y, yaw]) => `In this pose the lens is over X ${Math.round(x)}, Y ${Math.round(y)} mm of the table, `
+  + `the frame turned by ${Math.round(yaw)}°.`;
 // The working screen's monitor: the live table's columns and the lines of the event log (events.js).
 export const LIVE = ['Joint', 'Angle', 'Target', 'Error', 'Torque', 'Mode', 'Code', 'V', '°C', 'Lost'];
 const num = (v, digits) => (v === null ? '—' : fixed(v, digits));
 export const liveCells = (name, r) => [name, num(r.angle, 2), num(r.target, 2), num(r.error, 2), num(r.torque, 2),
   MODES[r.mode] || r.mode, r.fault || '', fixed(r.voltage, 1), r.temperature, r.lost || ''];
-export const liveLine = (st) => `X ${num(st.pose[0], 1)}  Y ${num(st.pose[1], 1)}  Z ${num(st.pose[2], 1)} mm  `
-  + `frame ${num(st.pose[3], 1)}°  ·  cycle gap up to ${st.cycle_ms} ms  ·  polls ${st.asked}`;
+export const liveLine = (st) => `X ${num(st.pose[0], 1)}  Y ${num(st.pose[1], 1)} mm  `
+  + `frame ${num(st.pose[2], 1)}°  ·  cycle gap up to ${st.cycle_ms} ms  ·  polls ${st.asked}`;
 const EVENTS = {
   note: (e) => note(e.note),
   fault: (e) => 'Fault: ' + refusal(e.error),
@@ -83,7 +83,7 @@ export const event = (e) => EVENTS[e.kind](e);
 export const cycleShort = (st) => `cycle up to ${st.cycle_ms} ms · lost ${st.joints.reduce((n, j) => n + Math.max(0, st.asked - j.heard), 0)}`;
 // The Work tab, in large: the step and the board (events.js, nowView).
 export const nowStep = (s) => (!s ? 'No program running' : s.active ? `Step ${s.n} of ${s.of}` : `Last step: ${s.n} of ${s.of}`);
-export const nowAct = (s) => (STEPS[s.type] || s.type) + (s.type === 'move' ? ` · ${s.label || `${round(s.x)}, ${round(s.y)}, ${round(s.z)}`}`
+export const nowAct = (s) => (STEPS[s.type] || s.type) + (s.type === 'move' ? ` · ${s.label || `${round(s.x)}, ${round(s.y)}`}`
   : s.type === 'shot' ? ` · ${s.zone}` : s.type === 'wait' ? ` · ${s.s} s` : '');
 export const nowBoard = (b) => (b.serial || 'Board: reading the number') + (b.verdict ? ' — ' + (VERDICTS[b.verdict] || b.verdict) : '');
 export const nowZones = (b) => `Zones checked: ${b.checked}` + (b.bad ? ` · not ok: ${b.bad}` : '');

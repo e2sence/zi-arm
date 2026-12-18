@@ -38,7 +38,7 @@ class Process(unittest.TestCase):
                     status, _, body = asyncio.run(http(port, "POST", "/api/command", {"op": "power"}))
                     self.assertEqual((status, json.loads(body)), (200, {"ok": True}))
                     p.send_signal(sig)
-                    self.assertEqual(p.wait(timeout=20), 0)             # lowered the lift, motors off, then left
+                    self.assertEqual(p.wait(timeout=20), 0)             # motors off, then left
                     self.assertIn("stopped", p.stderr.read())
                 finally:
                     p.kill()

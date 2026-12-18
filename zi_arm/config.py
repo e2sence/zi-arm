@@ -6,6 +6,9 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+JOINTS = 3                                             # shoulder, elbow, head turn (D45)
+
+
 class ConfigError(Exception):
     pass
 
@@ -42,8 +45,14 @@ def check(cfg, path="settings"):
     for key in ("joints", "geometry"):
         if key not in cfg:
             raise ConfigError("%s: missing \"%s\"" % (path, key))
-    for key in ("L1", "L2", "lift_bar", "lens_ahead", "lens_height"):
-        if not isinstance(cfg["geometry"].get(key), (int, float)):
+    if len(cfg["joints"]) != JOINTS:
+        raise ConfigError("%s: the arm has %d joints (shoulder, elbow, head turn), the file has %d" % (path, JOINTS, len(cfg["joints"])))
+    if "lift_bar" in cfg["geometry"]:
+        # a file from the arm with a lift: there lens_ahead was counted from the end of the bars
+        raise ConfigError("%s: geometry.lift_bar is of the arm with a lift; remove it and give lens_ahead "
+                          "from the J3 axis and lens_height over the table (docs/OPERATIONS.md)" % path)
+    for key in ("L1", "L2", "lens_ahead", "lens_height"):
+        if not isinstance(cfg["geometry"].get(key), (int, float)) or isinstance(cfg["geometry"].get(key), bool):
             raise ConfigError("%s: geometry.%s must be a number" % (path, key))
     zero = cfg["geometry"].get("zero_pose")
     if zero is not None and not (isinstance(zero, list) and len(zero) == len(cfg["joints"])

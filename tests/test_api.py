@@ -38,8 +38,8 @@ class Station(unittest.TestCase):
         async def body(port, cmd, idle, path):
             return json.loads((await http(port, "GET", "/api/hello"))[2])
         hello = self.station(body)
-        self.assertEqual((hello["protocol"], hello["sim"], len(hello["joints"])), (6, True, 4))
-        self.assertEqual(hello["z"], [110.4, 260.4])
+        self.assertEqual((hello["protocol"], hello["sim"], len(hello["joints"])), (7, True, 3))
+        self.assertEqual((hello["geometry"]["lens_height"], "z" in hello), (130.0, False))      # one height, in the geometry
 
     def test_page_is_served(self):
         async def body(port, cmd, idle, path):
@@ -51,7 +51,7 @@ class Station(unittest.TestCase):
     def test_move_and_see_it_arrive(self):
         async def body(port, cmd, idle, path):
             self.assertEqual(await cmd(op="power"), (200, {"ok": True}))
-            self.assertEqual(await cmd(op="goto", x=500, y=-100, z=240), (200, {"ok": True}))
+            self.assertEqual(await cmd(op="goto", x=500, y=-100), (200, {"ok": True}))
             return await idle("arrived")
         state = self.station(body)
         self.assertAlmostEqual(state["pose"][0], 500, delta=0.5)
@@ -59,23 +59,23 @@ class Station(unittest.TestCase):
 
     def test_refusals_have_a_status_and_a_code(self):
         async def body(port, cmd, idle, path):
-            return (await cmd(op="goto", x=900, y=0, z=200), await cmd(op="goto", x=280, y=-150, z=111),
+            return (await cmd(op="goto", x=900, y=0), await cmd(op="lift"),
                     await cmd(op="fly"), await http(port, "POST", "/api/command", raw=b"{not json"),
-                    await cmd(op="plan", x=430, y=0, z=200))
-        far, link, unknown, garbage, plan = self.station(body)
+                    await cmd(op="plan", x=430, y=0))
+        far, lift, unknown, garbage, plan = self.station(body)
         self.assertEqual((far[0], far[1]["ok"], far[1]["error"]["code"]), (409, False, "out_of_reach"))
-        self.assertEqual((link[0], link[1]["error"]), (409, {"code": "head_in_link", "params": {"min_lift": -25}}))
+        self.assertEqual((lift[0], lift[1]["error"]["code"]), (400, "bad_command"))          # the arm has no lift (D45)
         self.assertEqual((unknown[0], unknown[1]["error"]["code"]), (400, "bad_command"))
         self.assertEqual((garbage[0], json.loads(garbage[2])["error"]["params"]), (400, {"field": "json"}))
-        self.assertEqual((plan[0], plan[1]["ok"], len(plan[1]["q"])), (200, True, 4))
+        self.assertEqual((plan[0], plan[1]["ok"], len(plan[1]["q"])), (200, True, 3))
 
     def test_programs_are_stored_and_announced(self):
         async def body(port, cmd, idle, path):
             first = await events(port, "/api/events", lambda e, d: e == "programs")
             await cmd(op="prog_create", name="FK-BA")
-            status, reply = await cmd(op="step_add", name="FK-BA", step={"type": "move", "x": 450, "y": 0, "z": 160})
+            status, reply = await cmd(op="step_add", name="FK-BA", step={"type": "move", "x": 450, "y": 0})
             seen = await events(port, "/api/events", lambda e, d: e == "programs")
-            await cmd(op="step_add", name="FK-BA", step={"type": "park"})
+            await cmd(op="step_add", name="FK-BA", step={"type": "wait", "s": 0.01})
             await cmd(op="power")
             await cmd(op="prog_run", name="FK-BA")
             done = await idle("program_done")
@@ -85,13 +85,13 @@ class Station(unittest.TestCase):
         self.assertEqual(added, (200, {"ok": True, "i": 0}))
         self.assertEqual(seen["FK-BA"]["steps"][0]["x"], 450.0)
         self.assertEqual((done["run"], done["note"]["params"]), ({"name": "FK-BA", "step": 1, "active": False}, {"name": "FK-BA"}))
-        self.assertEqual([s["type"] for s in stored["FK-BA"]["steps"]], ["move", "park"])
+        self.assertEqual([s["type"] for s in stored["FK-BA"]["steps"]], ["move", "wait"])
 
     def test_a_simulated_station_inspects_a_board_with_the_stand_in(self):
         async def body(port, cmd, idle, path):
             hello = json.loads((await http(port, "GET", "/api/hello"))[2])
             await cmd(op="prog_create", name="R")
-            for step in ({"type": "move", "x": 450, "y": 0, "z": 160}, {"type": "shot", "zone": "serial"},
+            for step in ({"type": "move", "x": 450, "y": 0}, {"type": "shot", "zone": "serial"},
                          {"type": "shot", "zone": 1}):
                 await cmd(op="step_add", name="R", step=step)
             await cmd(op="power")
@@ -107,7 +107,7 @@ class Station(unittest.TestCase):
     def test_the_journal_records_saves_lists_and_loads(self):
         async def body(port, cmd, idle, path):
             await cmd(op="power")
-            await cmd(op="goto", x=500, y=-100, z=240)
+            await cmd(op="goto", x=500, y=-100)
             await idle("arrived")
             saved = await cmd(op="journal_save", label="after move")
             name = saved[1]["name"]
@@ -127,10 +127,10 @@ class Station(unittest.TestCase):
         self.assertIn("arrived", [e["value"].get("code") for e in rec["events"]])
         self.assertEqual((bad[0], bad[1]["error"]["code"]), (409, "no_recording"))
 
-    def test_shutdown_parks_and_switches_off(self):
+    def test_shutdown_switches_off(self):
         async def body(port, cmd, idle, path):
             await cmd(op="power")
-            await cmd(op="lift", z=200)
-            await idle("lift_done")
+            await cmd(op="goto", x=500, y=0)
+            await idle("arrived")
             return None
-        self.assertIsNone(self.station(body))           # serve() is cancelled with the lift up and must end cleanly
+        self.assertIsNone(self.station(body))           # serve() is cancelled with the motors on and must end cleanly

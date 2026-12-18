@@ -31,6 +31,8 @@ implementation in JavaScript (the prototype), which already lacked the self-coll
 
 ## D5. Self-collision as a sector rule, not geometry (2026-12-05)
 
+Superseded by D45 (2026-12-18): the lift is gone, and `domain/envelope.py`, `travel` and `head_in_link` with it.
+
 The arm can hit itself in one way only: with the lift low, the phone sled runs into link 2 when
 the head turns far. `domain/envelope.py` holds this as two numbers: lift `above` -25 degrees is
 safe at any head turn; head turns inside `clear` [-151, 120] are safe at any lift.
@@ -43,6 +45,8 @@ Reopen when: the sled, head bracket, phone or link 2 change shape. The study is
 `tools/model/clash.py` and can be run again on a new assembly file (D34).
 
 ## D6. Programs store poses, named after the recipe (2026-12-05)
+
+Since D45 (2026-12-18) a pose is `(x, y, yaw)`: the lens has one height.
 
 A step holds `(x, y, z, yaw)` over the table, not joint angles; the program's name is the
 Zone Inspect recipe's name. Why: poses survive re-zeroing and can be corrected by typing a
@@ -204,6 +208,8 @@ as "Cycle" on the Controllers tab.
 
 ## D25. An arm that is not complete runs with stand-ins for the joints not installed (2026-12-07)
 
+Since D45 (2026-12-18) the arm has three joints; read "four" below as "all", and there is no envelope.
+
 A joint with `"absent": true` in arm.json has no controller yet. The composition root gives the
 real bus only the installed controllers and puts simulated joints in place of the others
 (`drivers/split.py`); everything above the bus still has four joints. Why: the arm is powered
@@ -281,6 +287,8 @@ S-shaped ramps (the controller offers a speed and an acceleration limit, no jerk
 
 ## D30. A move that does not arrive lets go of the arm, but not of the lift (2026-12-07)
 
+Superseded by D45 (2026-12-18): no joint carries weight any more; a move that does not arrive switches every motor off.
+
 On the first runs of J4 the lift stopped some degrees below every target (soft gains, no
 feedforward yet), each move ended in `move_timeout`, and the timeout switched every motor off:
 the lift fell onto its stop from wherever it was, each time. A timeout means "something is in
@@ -343,6 +351,9 @@ Lost: the command `journal_load`; a recording can no longer be checked by the pr
 it is sent, so a damaged file is the page's to refuse.
 
 ## D34. The model and the collision study are made by tools in the repository (2026-12-10)
+
+Changed by D45 (2026-12-18): the collision study made the `travel` numbers, and `travel` is gone. `tools/model/clash.py`
+is kept as it was and is used by nothing in the program; the model is still the arm with the lift (docs/DEBT.md, 21).
 
 `tools/model/build.py` makes `web/meshes.json` from the STEP file of the assembly;
 `tools/model/clash.py` repeats the self-collision study behind D5 and puts every pose to the
@@ -579,3 +590,44 @@ request the service has for that (`GET /api/v1/station/camera/<token>`, "changes
 What stays until the service is changed: the first asking after a start of the process still
 drops a phone that is waiting; the phone's page must then be loaded again (the link itself is
 still good). Reported to the owner for the Zone Inspect thread.
+
+## D45. Three joints; the lens at one height (2026-12-18, protocol 7)
+
+At the owner's word the fourth joint, the parallelogram lift (J4), is given up. The arm is the
+shoulder, the elbow and the head turn; the lens looks at the table from one height, 130 mm
+(`geometry.lens_height`). A pose is `(x, y, yaw)`.
+
+Why, from the station: J4 stood 2..4 degrees short of every target (recordings
+`20261217-175959-move_timeout`, `20261217-180410-move_timeout`, `20261218-065838-move_timeout`).
+With kp 20 and the integral term off, the load of about 0.2 N*m stayed as error; the feedforward
+for the weight was 0.03 N*m and its sign had never been proven. Arrival is judged within 0.5
+degrees, so every move ended in `move_timeout` after 30 s. On 2026-12-18 the station's service was
+failing at start with `no_answer` for J4. And the inspection is better served by one height: every
+zone is seen at one scale and from one viewpoint, on every board.
+
+What went with the lift:
+
+- `domain/envelope.py` and `travel` in arm.json (D5): the head could meet link 2 only with the lift
+  low. A move is one leg, all joints together, then rest. Refusal `head_in_link` is gone.
+- The weight: `gravity_nm`, `hold` and `park` of a joint, the feedforward torque of a command (the
+  bus port's `Command` has four fields), parking at shutdown, and D30. "Release motors" and a move
+  that does not arrive switch every motor off.
+- Commands `lift` and `park`, notes `lift_done` and `parked`, refusal `height_out_of_range`, the
+  step type `park`, `z` in a move step, in `plan`, `goto` and `tour`, and the range `z` in `hello`.
+- In arm.json: exactly three joints (another number is refused at start), `geometry.lift_bar`
+  refused, because in a file of the arm with the lift `lens_ahead` was counted from the end of the
+  bars and would be read wrongly. `lens_ahead` is now the lens's distance ahead of the J3 axis.
+  `travel`, `hold`, `park` and `gravity_nm` left in a file are ignored.
+
+Programs stored before are read without their heights and without their `park` steps
+(`app/programs.py`, at load), so the page can open them; their points belong to another geometry
+and are to be taught again.
+
+Lost: choosing the height per zone (a close look at a small zone, a wide one at a large zone);
+lifting the head over something tall on the way; a self-collision rule of any kind: until the
+head's clearance against link 2 is measured at the fixed height, J3's `min` and `max` are the only
+guard (docs/DEBT.md, 22). The page's model is still the arm with the lift, drawn with its bars set
+for `lens_height` (docs/DEBT.md, 21).
+Reopen when: zones need different scales and a second height cannot be had by another lens or
+phone; then a lift needs a drive that holds its weight without error (a gear or a screw, not a
+direct-drive motor with soft gains).

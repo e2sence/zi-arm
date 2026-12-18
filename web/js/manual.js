@@ -1,4 +1,4 @@
-// The "Manual" tab: the lens over the table (X, Y, Z) and the raw joint angles.
+// The "Manual" tab: the lens over the table (X, Y) and the raw joint angles.
 // With the motors on, a slider previews while dragged and commands on release. With the motors
 // released, the arm is led by hand: on the simulated arm the sliders are the hand.
 import { $, el, numberInput } from './dom.js';
@@ -8,7 +8,7 @@ import { texts } from './texts.js';
 
 export function createManual(app) {
   const S = app.S;
-  const cart = ['cx', 'cy', 'cz'].map($), cartOut = ['cx-out', 'cy-out', 'cz-out'].map($);
+  const cart = ['cx', 'cy'].map($), cartOut = ['cx-out', 'cy-out'].map($);
   const rows = [], numbers = [];
   let generation = 0;                                  // previews asked before the last release are ignored
   const limp = () => !!S.st && isLimp(S.st.target);
@@ -27,27 +27,27 @@ export function createManual(app) {
   }
 
   const preview = latestOnly(
-    (arg) => app.link.command({ op: 'plan', x: arg.x, y: arg.y, z: arg.z }).then((r) => ({ r, arg })),
+    (arg) => app.link.command({ op: 'plan', x: arg.x, y: arg.y }).then((r) => ({ r, arg })),
     ({ r, arg }) => {
       if (arg.generation !== generation) return;
       S.refused = r.ok ? '' : texts.refusal(r.error);
-      if (r.ok && arg.push) app.link.command({ op: 'push', q: [r.q[0], r.q[1], r.q[2], null] });
+      if (r.ok && arg.push) app.link.command({ op: 'push', q: r.q });
       else S.edit = r.ok ? r.q : null;
       app.render();
     });
 
   cart.forEach((slider, axis) => {
-    slider.before(numberFor(slider, texts.axisLabel('XYZ'[axis], 'mm')));
+    slider.before(numberFor(slider, texts.axisLabel('XY'[axis], 'mm')));
     slider.addEventListener('input', () => {
-      S.drag = { x: +cart[0].value, y: +cart[1].value, z: +cart[2].value };
+      S.drag = { x: +cart[0].value, y: +cart[1].value };
       const byHand = limp();
-      if (!byHand || (S.sim && axis < 2)) preview({ ...S.drag, generation, push: byHand });
+      if (!byHand || S.sim) preview({ ...S.drag, generation, push: byHand });
       app.render();
     });
     slider.addEventListener('change', () => {
-      const d = { x: +cart[0].value, y: +cart[1].value, z: +cart[2].value };
+      const d = { x: +cart[0].value, y: +cart[1].value };
       generation += 1;                                 // previews of this drag still on their way are dropped
-      const release = releaseOf(limp(), S.sim, axis, d);
+      const release = releaseOf(limp(), S.sim, d);
       if (release.send) app.send(release.send);
       if (release.push) preview({ ...release.push, generation, push: true });
       S.drag = null; S.edit = null;
@@ -88,13 +88,12 @@ export function createManual(app) {
       hello.joints.forEach((j, i) => { rows[i].slider.min = j.min; rows[i].slider.max = j.max; });
       cart[0].min = hello.field.x0; cart[0].max = hello.field.x0 + hello.field.size;
       cart[1].min = -hello.field.size / 2; cart[1].max = hello.field.size / 2;
-      cart[2].min = Math.ceil(hello.z[0]); cart[2].max = Math.floor(hello.z[1]);
     },
     render() {
       const st = S.st, live = S.live && !!st, byHand = limp();
       const goal = sliderPose(S.drag, st);
       cart.forEach((slider, k) => {
-        slider.disabled = !live || (byHand && !S.sim && k < 2);     // a real arm is led by hand, not from the page
+        slider.disabled = !live || (byHand && !S.sim);     // a real arm is led by hand, not from the page
         if (goal && !S.drag) slider.value = Math.round(goal[k]);
         cartOut[k].textContent = st ? texts.mm(st.pose[k]) : '';
       });

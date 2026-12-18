@@ -5,7 +5,7 @@ import { alarming, changes, clock, liveRow, nowView } from '../js/events.js';
 import { texts } from '../js/texts.js';
 
 const joint = (over) => ({ name: 'J1', mode: 'position', fault: 0, torque: 0.12, voltage: 48.1, temperature: 26, heard: 100, ...over });
-const state = (over) => ({ q: [10, -20], target: [10.5, null], pose: [430, 0, 185.4, 0], joints: [joint(), joint({ name: 'J2', mode: 'off' })],
+const state = (over) => ({ q: [10, -20], target: [10.5, null], pose: [430, 0, 0], joints: [joint(), joint({ name: 'J2', mode: 'off' })],
   asked: 100, cycle_ms: 22, note: null, fault: null, run: null, ...over });
 
 test('nothing is said of the first state, nor when nothing changed', () => {
@@ -58,7 +58,7 @@ test('the words of the log', () => {
   assert.equal(texts.event({ kind: 'sent', text: '{"op":"power"}' }), '→ {"op":"power"}');
   assert.equal(texts.event({ kind: 'refused', error: { code: 'busy' } }), '✗ Рука в движении: сначала остановите её');
   assert.equal(texts.event({ kind: 'cycle', ms: 91 }), 'Цикл команд: пауза 91 мс');
-  assert.match(texts.liveLine(state(), { rate_hz: 50 }), /^X 430,0 {2}Y 0,0 {2}Z 185,4 мм {2}кадр 0,0°/);
+  assert.match(texts.liveLine(state(), { rate_hz: 50 }), /^X 430,0 {2}Y 0,0 мм {2}кадр 0,0°/);
 });
 
 test('the time of day to the millisecond', () => {
@@ -66,7 +66,7 @@ test('the time of day to the millisecond', () => {
 });
 
 test('the Work tab says in large the step the process is on, and the board', () => {
-  const programs = { A: { steps: [{ type: 'move', x: 330, y: -80, z: 180, label: 'угол' }, { type: 'shot', zone: 1 }] } };
+  const programs = { A: { steps: [{ type: 'move', x: 330, y: -80, label: 'угол' }, { type: 'shot', zone: 1 }] } };
   assert.deepEqual(nowView(null, programs), { step: null, board: null });
   assert.deepEqual(nowView(state(), programs), { step: null, board: null });
   const v = nowView(state({ run: { name: 'A', step: 1, active: true },
@@ -75,7 +75,7 @@ test('the Work tab says in large the step the process is on, and the board', () 
   assert.deepEqual(v.board, { serial: 'SN7', verdict: null, active: true, checked: 2, bad: 1, url: '' });
   assert.equal(texts.nowStep(v.step), 'Шаг 2 из 2');
   assert.equal(texts.nowAct(v.step), 'Кадр зоны · 1');
-  assert.equal(texts.nowAct({ type: 'move', x: 330, y: -80, z: 180, label: '' }), 'Ехать в точку · 330, -80, 180');
+  assert.equal(texts.nowAct({ type: 'move', x: 330, y: -80, label: '' }), 'Ехать в точку · 330, -80');
   assert.equal(texts.nowZones(v.board), 'Зон проверено: 2 · не в норме: 1');
   assert.equal(texts.nowBoard({ serial: 'SN7', verdict: 'fail' }), 'SN7 — БРАК');
   assert.equal(texts.nowStep({ n: 2, of: 5, active: false }), 'Последний шаг: 2 из 5');

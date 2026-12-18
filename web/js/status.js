@@ -1,5 +1,5 @@
 // The bar over every tab: connection, what the arm is doing, how the last command ended, the
-// command cycle, and the buttons that are always at hand (stop, motors, park).
+// command cycle, and the buttons that are always at hand (stop, motors).
 import { $ } from './dom.js';
 import { isLimp, statusKey } from './logic.js';
 import { texts } from './texts.js';
@@ -10,8 +10,7 @@ export function createStatus(app, scene) {
   $('btn-stop').addEventListener('click', () => { app.S.edit = null; app.send({ op: 'stop' }); });
   $('btn-limp').addEventListener('click', () => app.send({ op: 'limp' }));
   $('btn-power').addEventListener('click', () => app.send({ op: 'power' }));
-  $('btn-park').addEventListener('click', () => app.send({ op: 'park' }));
-  $('btn-tour').addEventListener('click', () => app.send({ op: 'tour', z: +$('cz').value }));
+  $('btn-tour').addEventListener('click', () => app.send({ op: 'tour' }));
   $('btn-view').addEventListener('click', () => scene.home());
 
   return {
@@ -28,9 +27,9 @@ export function createStatus(app, scene) {
       $('top-cycle').classList.toggle('bad', !!st && st.joints.some((j) => j.heard < st.asked));
       const limp = !!st && isLimp(st.target);
       $('sub').textContent = texts.subtitle(live, limp, S.sim);
-      ['btn-stop', 'btn-limp', 'btn-park', 'btn-tour', 'btn-power'].forEach((id) => { $(id).disabled = !live; });
+      ['btn-stop', 'btn-limp', 'btn-tour', 'btn-power'].forEach((id) => { $(id).disabled = !live; });
       $('btn-power').hidden = !limp;
-      $('btn-limp').hidden = !!st && st.target.slice(0, 3).every((v) => v === null);     // already released
+      $('btn-limp').hidden = !!st && st.target.every((v) => v === null);     // already released
     },
   };
 }

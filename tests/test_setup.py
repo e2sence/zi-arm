@@ -43,17 +43,17 @@ def station(body, store=None):
 class SetUp(unittest.TestCase):
     def test_declaring_a_pose_changes_the_reading_and_moves_nothing(self):
         async def body(s, do):
-            reply = await do(op="zero", at=[0, 0, 0, 0])
+            reply = await do(op="zero", at=[0, 0, 0])
             return s.arm.cycle.state[1], s.state()["q"], reply
         state, q, reply = station(body)
         self.assertEqual((state.mode, state.velocity), (MODE_STOPPED, 0.0))
         for angle in q:
             self.assertAlmostEqual(angle, 0.0, delta=1e-6)
-        self.assertEqual((reply["saved"], [j["name"] for j in reply["joints"]]), (False, ["J1", "J2", "J3", "J4"]))
+        self.assertEqual((reply["saved"], [j["name"] for j in reply["joints"]]), (False, ["J1", "J2", "J3"]))
 
     def test_one_joint_at_a_given_angle(self):
         async def body(s, do):
-            await do(op="zero", at=[None, -90, None, None])
+            await do(op="zero", at=[None, -90, None])
             return s.state()["q"]
         q = station(body)
         self.assertAlmostEqual(q[0], 60.0, delta=1e-6)
@@ -61,10 +61,10 @@ class SetUp(unittest.TestCase):
 
     def test_after_zeroing_moves_go_by_the_new_angles(self):
         async def body(s, do):
-            await do(op="zero", at=[0, -120, 0, 0])
+            await do(op="zero", at=[0, -120, 0])
             start = s.arm.cycle.state[1].position
             await do(op="power")
-            await do(op="joints", q=[10, -120, 0, 0])
+            await do(op="joints", q=[10, -120, 0])
             return s.arm.cycle.state[1].position - start, s.state()["q"][0]
         moved, angle = station(body)
         self.assertAlmostEqual(moved, 10 / 360.0, delta=0.5 / 360.0)
@@ -75,7 +75,7 @@ class SetUp(unittest.TestCase):
             reply = await do(op="flip", joint=0)
             await do(op="power")
             start = s.arm.cycle.state[1].position
-            await do(op="joints", q=[70, None, None, None])
+            await do(op="joints", q=[70, None, None])
             return reply, s.state()["q"][0], s.arm.cycle.state[1].position - start
         reply, angle, moved = station(body)
         self.assertEqual(reply["joints"][0]["sign"], -1)
@@ -87,12 +87,12 @@ class SetUp(unittest.TestCase):
         store = MemoryStore(document)
 
         async def body(s, do):
-            return await do(op="zero", at=[0, 0, 0, 0]), await do(op="flip", joint=2)
+            return await do(op="zero", at=[0, 0, 0]), await do(op="flip", joint=2)
         first, second = station(body, store)
         self.assertTrue(first["saved"] and second["saved"])
         saved = store.data
-        self.assertEqual([j["sign"] for j in saved["joints"]], [1, 1, -1, 1])
-        self.assertEqual([j["zero"] for j in saved["joints"]], [0.0, 0.0, 0.0, 0.0])   # the controllers count from there
+        self.assertEqual([j["sign"] for j in saved["joints"]], [1, 1, -1])
+        self.assertEqual([j["zero"] for j in saved["joints"]], [0.0, 0.0, 0.0])   # the controllers count from there
         for j in saved["joints"]:
             j.pop("zero"), j.pop("sign")
         for j in document["joints"]:
@@ -102,14 +102,14 @@ class SetUp(unittest.TestCase):
     def test_refusals(self):
         async def body(s, do):
             out = []
-            for msg in ({"op": "zero", "at": [None, None, None, None]}, {"op": "zero", "at": [0, 0]},
-                        {"op": "zero", "at": [0, 0, 0, 45]}, {"op": "flip", "joint": 7}, {"op": "flip"}):
+            for msg in ({"op": "zero", "at": [None, None, None]}, {"op": "zero", "at": [0, 0]},
+                        {"op": "zero", "at": [0, 0, 175]}, {"op": "flip", "joint": 7}, {"op": "flip"}):
                 with self.assertRaises(Refusal) as r:
                     await commands.execute(s, msg)
                 out.append(r.exception.code)
             await commands.execute(s, {"op": "power"})
-            await commands.execute(s, {"op": "joints", "q": [0, -120, 60, 30]})
-            for msg in ({"op": "zero", "at": [0, 0, 0, 0]}, {"op": "flip", "joint": 0}):
+            await commands.execute(s, {"op": "joints", "q": [0, -120, -60]})
+            for msg in ({"op": "zero", "at": [0, 0, 0]}, {"op": "flip", "joint": 0}):
                 with self.assertRaises(Refusal) as r:
                     await commands.execute(s, msg)
                 out.append(r.exception.code)
@@ -131,7 +131,7 @@ class Controllers(unittest.TestCase):
             await commands.execute(s, {"op": "recount"})
             return hello, before, s.state()
         hello, before, after = run(body)
-        self.assertEqual([(j["id"], j["port"]) for j in hello["joints"]], [(1, 1), (2, 1), (3, 2), (4, 2)])
+        self.assertEqual([(j["id"], j["port"]) for j in hello["joints"]], [(1, 1), (2, 1), (3, 2)])
         self.assertEqual((hello["rate_hz"], hello["watchdog_ms"]), (200, 500))
         self.assertGreater(before["asked"], 3)
         self.assertTrue(all(j["heard"] == before["asked"] for j in before["joints"]))

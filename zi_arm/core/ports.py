@@ -9,12 +9,11 @@ MODE_NAMES = {MODE_STOPPED: "off", MODE_FAULT: "fault", MODE_POSITION: "position
 
 
 class Command(NamedTuple):
-    """Go to a position (turns) under limits; feedforward is torque added on top of the controller's own."""
+    """Go to a position (turns) under limits."""
     position: float
     velocity: float
     accel: float
     torque: float
-    feedforward: float = 0.0
 
 
 class AxisState(NamedTuple):

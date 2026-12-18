@@ -28,7 +28,7 @@ const S = {
   st: null,          // the last state event
   programs: {},      // the last programs event
   edit: null,        // joint angles being previewed, not yet commanded
-  drag: null,        // {x, y, z} while an X, Y, Z slider is dragged
+  drag: null,        // {x, y} while an X or Y slider is dragged
   refused: '',       // why the last command was refused, in words
   replay: null,      // {recording, index} while a recording is shown instead of the live arm
   mismatch: false,   // the process answers, but speaks another version of the protocol
@@ -99,7 +99,7 @@ async function start() {
     arm.show(...shown);
     const frame = overlay.update(st.pose);
     $('fr').textContent = Math.round(frame[0]) + ' × ' + Math.round(frame[1]);
-    $('yaw').textContent = Math.round(st.pose[3]) + '°';
+    $('yaw').textContent = Math.round(st.pose[st.pose.length - 1]) + '°';
     scene.redraw();
   };
 
@@ -116,8 +116,10 @@ async function start() {
       monitor.limits(hello);
       setup.limits(hello);
       arm.zero(hello.geometry.zero_pose);
+      arm.height(hello.geometry.lens_height);
+      $('cz-out').textContent = texts.mm(hello.geometry.lens_height);
       controllers.limits(hello);
-      overlay = createOverlay(scene, hello.field, ['dim-x', 'dim-y', 'dim-z'].map($));
+      overlay = createOverlay(scene, hello.field, ['dim-x', 'dim-y', 'dim-z'].map($), hello.geometry.lens_height);
       break;
     } catch (e) {
       S.mismatch = e.protocol !== undefined;

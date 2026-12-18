@@ -8,7 +8,7 @@ model, away from the arm.
 A recording:
     {"name", "reason", "saved": "2026-12-05 11:40:02", "period": 0.05,
      "columns": ["t", "q", "target", "pose", "torque", "mode", "voltage", "temperature"],
-     "rows": [[-119.95, [..4], [..4 or null], [x, y, z, yaw], [..4], ["position", ..], [..4], [..4]], ...],
+     "rows": [[-119.95, [..3], [..3 or null], [x, y, yaw], [..3], ["position", ..], [..3], [..3]], ...],
      "events": [{"t": -3.2, "kind": "note" | "fault" | "run", ...}]}
 t is seconds before the moment of saving, so the last row is at 0.
 """

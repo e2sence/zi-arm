@@ -44,7 +44,7 @@ class ZeroInTheController(unittest.TestCase):
     def test_the_controller_counts_from_the_joints_zero_by_the_joints_sign(self):
         async def body(s, do):
             await do(op="flip", joint=1)                                  # the elbow counts the other way
-            await do(op="zero", at=[30, -90, None, None])
+            await do(op="zero", at=[30, -90, None])
             bus = s.arm.cycle.bus
             return bus.pos[1], bus.pos[2], bus.pos[3], [j["zero"] for j in s.arm.joints.cfg], s.state()["q"][:2]
         shoulder, elbow, head, zeros, q = station(body)
@@ -60,7 +60,7 @@ class ZeroInTheController(unittest.TestCase):
         with these numbers the controller would have let the joint go from -155 to 35 degrees."""
         async def body(s, do):
             await s.arm.cycle.bus.write_settings(1, {LOW: -0.264, HIGH: 0.264})
-            await do(op="zero", at=[0, None, None, None])                 # it woke up at 60 degrees
+            await do(op="zero", at=[0, None, None])                 # it woke up at 60 degrees
             return (await do(op="conf_read"))["controllers"][0]["reach"]
         reach = station(body)
         self.assertEqual((reach["from"], reach["to"]), (-95.0, 95.0))
@@ -70,7 +70,7 @@ class ZeroInTheController(unittest.TestCase):
             await do(op="power")
             before = dict(s.arm.cycle.bus.pos), s.state()["q"]
             codes = []
-            for msg in ({"op": "zero", "at": [0, 0, 0, 0]}, {"op": "flip", "joint": 0}):
+            for msg in ({"op": "zero", "at": [0, 0, 0]}, {"op": "flip", "joint": 0}):
                 with self.assertRaises(Refusal) as r:
                     await commands.execute(s, msg)
                 codes.append((r.exception.code, r.exception.params))
@@ -81,20 +81,20 @@ class ZeroInTheController(unittest.TestCase):
 
     def test_a_joint_that_is_not_installed_keeps_its_zero_in_the_file(self):
         cfg = settings()
-        cfg["joints"][3]["absent"] = True
+        cfg["joints"][2]["absent"] = True
         store = MemoryStore(cfg)
 
         def bus(c):
             start = config.sim_start(c)
-            return SplitBus(SimBus({i: start[i] for i in (1, 2, 3)}), SimBus({4: start[4]}), [4])
+            return SplitBus(SimBus({i: start[i] for i in (1, 2)}), SimBus({3: start[3]}), [3])
 
         async def body(s, arm):
-            await commands.execute(s, {"op": "zero", "at": [0, None, None, 10]})
-            return arm.cycle.bus._installed.pos[1], arm.cycle.bus._stand_in.pos[4]
-        shoulder, lift = on(bus, body, cfg, store)
+            await commands.execute(s, {"op": "zero", "at": [0, None, 10]})
+            return arm.cycle.bus._installed.pos[1], arm.cycle.bus._stand_in.pos[3]
+        shoulder, head = on(bus, body, cfg, store)
         self.assertEqual(shoulder, 0.0)
-        self.assertAlmostEqual(lift, -30 / 360.0)                         # the stand-in was not touched
-        self.assertAlmostEqual(store.data["joints"][3]["zero"], -40 / 360.0, places=5)
+        self.assertAlmostEqual(head, 60 / 360.0)                          # the stand-in was not touched
+        self.assertAlmostEqual(store.data["joints"][2]["zero"], 50 / 360.0, places=5)
         self.assertEqual(store.data["joints"][0]["zero"], 0.0)
 
     def test_a_controller_silent_part_of_the_way_leaves_the_file_true_to_the_controllers(self):
@@ -102,7 +102,7 @@ class ZeroInTheController(unittest.TestCase):
 
         async def body(s, arm):
             with self.assertRaises(Refusal) as r:
-                await commands.execute(s, {"op": "zero", "at": [0, 0, 0, 0]})
+                await commands.execute(s, {"op": "zero", "at": [0, 0, 0]})
             return r.exception.code, r.exception.params, dict(arm.cycle.bus.pos)
         code, params, pos = on(lambda c: Deaf(config.sim_start(c)), body, store=store)
         self.assertEqual((code, params), ("no_answer", {"joints": ["J3"]}))
@@ -110,7 +110,6 @@ class ZeroInTheController(unittest.TestCase):
         zeros = [j["zero"] for j in store.data["joints"]]
         self.assertEqual(zeros[:2], [0.0, 0.0])
         self.assertAlmostEqual(zeros[2], settings()["joints"][2]["zero"])
-        self.assertAlmostEqual(zeros[3], settings()["joints"][3]["zero"])
 
 
 class MoteusZero(unittest.TestCase):

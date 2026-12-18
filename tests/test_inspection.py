@@ -9,9 +9,9 @@ from zi_arm.app.programs import Programs
 from zi_arm.app.session import Session
 from zi_arm.domain.errors import Refusal
 
-PROGRAM = [{"type": "move", "x": 450, "y": 0, "z": 160}, {"type": "shot", "zone": "serial"},
-           {"type": "move", "x": 520, "y": 100, "z": 150}, {"type": "shot", "zone": 1},
-           {"type": "move", "x": 500, "y": -80, "z": 150}, {"type": "shot", "zone": 2}, {"type": "park"}]
+PROGRAM = [{"type": "move", "x": 450, "y": 0}, {"type": "shot", "zone": "serial"},
+           {"type": "move", "x": 520, "y": 100}, {"type": "shot", "zone": 1},
+           {"type": "move", "x": 500, "y": -80}, {"type": "shot", "zone": 2}, {"type": "wait", "s": 0.01}]
 
 
 class Scripted:

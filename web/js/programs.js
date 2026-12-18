@@ -32,7 +32,7 @@ export function createPrograms(app) {
     showBoard(board);
     showFix(current());
     const usable = !!current() && S.live;
-    ['add-move', 'add-shot', 'add-wait', 'add-park', 'btn-run', 'btn-step', 'btn-from', 'btn-pdel', 'btn-pcopy']
+    ['add-move', 'add-shot', 'add-wait', 'btn-run', 'btn-step', 'btn-from', 'btn-pdel', 'btn-pcopy']
       .forEach((id) => { $(id).disabled = !usable; });
     $('btn-inspect').disabled = !usable || S.inspection === 'off';
     ['btn-cam', 'btn-frame'].forEach((id) => { $(id).disabled = !S.live || S.inspection === 'off'; });
@@ -115,7 +115,6 @@ export function createPrograms(app) {
   $('add-move').addEventListener('click', () => addStep({ type: 'move', here: true }));
   $('add-shot').addEventListener('click', () => addStep({ type: 'shot', zone: nextZone(current().steps) }));
   $('add-wait').addEventListener('click', () => addStep({ type: 'wait', s: 1 }));
-  $('add-park').addEventListener('click', () => addStep({ type: 'park' }));
   $('btn-fix').addEventListener('click', () => send('prog_fix', {}));
   $('btn-run').addEventListener('click', () => send('prog_run', { from: 0 }));
   $('btn-inspect').addEventListener('click', () => send('prog_run', { inspect: true }));

@@ -27,7 +27,7 @@ Dependencies point downward only.
 | `adapters` | HTTP server, the API, the JSON file store | `domain`, `app`, `adapters` |
 | `app` | the station: session, hand control, program editor, runner, board inspection | `domain`, `core`, `app` |
 | `core` | the arm: command cycle, joints, motion, the bus port | `domain`, `core` |
-| `domain` | pure calculations: kinematics, timing, envelope, steps, refusals | `domain` |
+| `domain` | pure calculations: kinematics, timing, steps, refusals | `domain` |
 | `drivers` | bus implementations: simulation, moteus | `core.ports` only |
 
 `zi_arm/__main__.py` is the composition root. It is the only module that knows which bus,
@@ -35,8 +35,8 @@ which store and which server are in use, and the only one allowed to import ever
 `zi_arm/preflight.py` (the `--check` mode) belongs to it and has the same freedom.
 `zi_arm/config.py` reads and checks the settings file and imports no layer.
 
-`tools/` is not part of the program. `tools/model` makes `web/meshes.json` and the `travel`
-numbers from the CAD assembly on a development machine, and is the one place where third-party
+`tools/` is not part of the program. `tools/model` makes `web/meshes.json` from the CAD
+assembly on a development machine, and is the one place where third-party
 libraries are allowed (docs/DECISIONS.md, D34). Nothing in `zi_arm/` may import it.
 
 `domain` does no I/O and reads no clock, so its tests need nothing but the functions.
@@ -69,8 +69,8 @@ against every bus.
 3. The handler checks the request and either answers at once or starts a motion through
    `Session.begin`. Only one motion exists at a time; a new one cancels the old one. A command
    that is refused changes nothing.
-4. `core/motion.py` asks `domain/envelope.py` for the legs of the move, sets the targets and
-   the pace for each leg, and waits for arrival and rest.
+4. `core/motion.py` sets the targets and the pace of the move, all joints together, and waits
+   for arrival and rest.
 5. `core/cycle.py` sends a command to every controller in every period, whatever else is
    happening, and stops the whole arm if a controller faults, times out or falls silent.
 
@@ -118,7 +118,8 @@ display text. The page owns the wording and the language. The codes are part of 
 
 Origin on the table under the J1 axis; X along the straight arm, Y sideways, Z up; millimetres.
 Joint angles in degrees. Controller positions in turns, and only inside `core` and `drivers`.
-A pose is `(x, y, z, yaw)`: the table point under the lens, the lens height, the turn of the frame.
+A pose is `(x, y, yaw)`: the table point under the lens and the turn of the frame. The lens has
+one height over the table, `geometry.lens_height` (D45).
 Programs store poses, not joint angles, so they survive re-zeroing a joint.
 
 ## Adding things

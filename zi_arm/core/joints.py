@@ -54,7 +54,3 @@ class Joints:
     def set_pace(self, index, velocity, accel):
         """Give joint `index` its own speed and acceleration limits, degrees/s and degrees/s^2."""
         self.cfg[index]["velocity"], self.cfg[index]["accel"] = round(velocity / 360.0, 6), round(accel / 360.0, 6)
-
-    def holding(self):
-        """Joints that carry weight and must not be switched off casually."""
-        return [j for j in self.cfg if j.get("hold")]

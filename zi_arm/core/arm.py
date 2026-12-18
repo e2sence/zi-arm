@@ -2,7 +2,6 @@
 import asyncio
 
 from ..domain import kin
-from ..domain.envelope import Envelope
 from ..domain.errors import Refusal
 from .cycle import Cycle
 from .joints import Joints
@@ -19,21 +18,15 @@ class Arm:
         self.absent = {j["id"] for j in cfg["joints"] if j.get("absent")}      # joints not installed yet, stood in for
         self.watchdog = cfg.get("watchdog_s", 0.5)
         self.joints = Joints(cfg["joints"])
-        self.envelope = Envelope(cfg.get("travel"), cfg.get("tolerance_deg", 0.5))
         self.cycle = Cycle(bus, self.joints, cfg.get("rate_hz", 50))
-        self.motion = Motion(self.cycle, self.joints, self.envelope, cfg)
+        self.motion = Motion(self.cycle, self.joints, cfg)
         self.bench = Bench(self.cycle, self.joints, self.motion, self.absent)
 
     async def start(self):
         await self.cycle.start()
 
     async def close(self):
-        """Lower the lift if it is held, then motors off and the bus released."""
-        if not self.cycle.fault:
-            try:
-                await self.park()
-            except Refusal:
-                pass
+        """Motors off and the bus released."""
         self.cycle.targets = None
         await asyncio.sleep(self.cycle.period * 6)     # let the stop commands go out
         await self.cycle.stop()
@@ -63,10 +56,6 @@ class Arm:
         return {"points": [[round(v, 1) for v in p] for p in points], "turn": [round(a, 2) for a in turn],
                 "pose": [round(v, 1) for v in kin.fk(still, self.geometry)]}
 
-    def z_range(self):
-        lo, hi = self.joints.limits[self.envelope.lift]
-        return kin.lens_z(self.geometry, lo), kin.lens_z(self.geometry, hi)
-
     def snapshot(self):
         c = self.cycle
         return {
@@ -85,11 +74,9 @@ class Arm:
         }
 
     # ---- planning ---------------------------------------------------------------
-    def plan(self, x, y, z, yaw=0.0):
+    def plan(self, x, y, yaw=0.0):
         """Joint angles for a pose; Refusal if the arm cannot stand there."""
-        q = kin.ik(x, y, z, yaw, self.geometry, self.joints.limits)
-        self.envelope.check(q)
-        return q
+        return kin.ik(x, y, yaw, self.geometry, self.joints.limits)
 
     # ---- motors -----------------------------------------------------------------
     def grip(self):
@@ -99,11 +86,9 @@ class Arm:
         c.targets = {i: c.state[i].position for i in self.joints.ids}
 
     def limp(self):
-        """Motors off for leading the arm by hand; joints that carry weight keep their place."""
+        """Motors off for leading the arm by hand."""
         c = self.cycle
-        c.fault, c.pace = None, {}
-        held = {j["id"]: c.state[j["id"]].position for j in self.joints.holding()}
-        c.targets = {i: held.get(i) for i in self.joints.ids} if held else None
+        c.fault, c.pace, c.targets = None, {}, None
 
     def hold(self):
         """Stop where the arm is and keep holding there."""
@@ -124,22 +109,9 @@ class Arm:
     async def move(self, degrees, timeout=30.0):
         await self.motion.move(degrees, timeout)
 
-    async def move_to(self, x, y, z, yaw=0.0, timeout=30.0):
-        """Put the lens over table point (x, y) at height z, frame turned by yaw."""
-        await self.motion.move(self.plan(x, y, z, yaw), timeout)
-
-    async def lift_to(self, z, timeout=15.0):
-        """Only the lift moves, to the angle that puts the lens at height z."""
-        k = self.envelope.lift
-        angle = kin.lift_for(self.geometry, z)
-        await self.motion.move([angle if i == k else None for i in range(len(self.joints))], timeout)
+    async def move_to(self, x, y, yaw=0.0, timeout=30.0):
+        """Put the lens over table point (x, y), frame turned by yaw."""
+        await self.motion.move(self.plan(x, y, yaw), timeout)
 
     async def rest(self):
         await self.motion.rest()
-
-    async def park(self):
-        """Lower the joints that carry weight to their park angle, if they are held."""
-        down = [j.get("park", j["min"]) if j.get("hold") and self.cycle.powered(j["id"]) else None
-                for j in self.joints]
-        if any(d is not None for d in down):
-            await self.motion.move(down, timeout=15.0)

@@ -1,11 +1,10 @@
 """The command cycle: every period, one command to every controller and one state back.
 
-It never stops while the arm is in use. A controller that hears nothing for its watchdog
-time stops holding, and the lift carries weight. Everything else in the program only changes
+It never stops while the arm is in use: a controller that hears nothing for its watchdog
+time stops holding. Everything else in the program only changes
 what the cycle sends: targets (where each joint should be) and pace (how fast it may go).
 """
 import asyncio
-import math
 import time
 
 from ..domain.errors import Refusal
@@ -51,14 +50,6 @@ class Cycle:
     def powered(self, cid):
         return self.targets is not None and self.targets.get(cid) is not None
 
-    def _feedforward(self, j):
-        """Torque that carries the weight on a lift joint: gravity_nm with the bars level, times cos(angle)."""
-        g = j.get("gravity_nm", 0.0)
-        if not g or j["id"] not in self.state:
-            return 0.0
-        angle = self.joints.degrees(j, self.state[j["id"]].position)
-        return j.get("sign", 1) * g * math.cos(math.radians(angle))
-
     async def _once(self, dt):
         own = self.joints.own_pace()
         commands = {}
@@ -68,7 +59,7 @@ class Cycle:
                 commands[cid] = None
                 continue
             v, a = self.pace.get(cid, own[cid])
-            commands[cid] = Command(self.targets[cid], v, a, j.get("torque", 1.0), self._feedforward(j))
+            commands[cid] = Command(self.targets[cid], v, a, j.get("torque", 1.0))
         answers = await self.bus.exchange(commands, dt)
         for cid in self.joints.ids:
             if cid in answers:

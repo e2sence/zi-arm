@@ -52,7 +52,8 @@ Things learned the hard way:
 
 ## The station
 
-Raspberry Pi 4 with a pi3hat, four moteus controllers (ids 1..4), booted from a USB SSD.
+Raspberry Pi 4 with a pi3hat, three moteus controllers in use (ids 1..3; the fourth, the lift's, is
+given up since 2026-12-18, D45), booted from a USB SSD.
 `./deploy.sh <user>@<host>` tests, copies and installs. On the Pi the code is in `~/zi_arm`;
 hardware access needs root (`sudo ./run.sh ...`); the service is `zi_arm`
 (`journalctl -u zi_arm`). `sudo ./run.sh --check` asks the controllers and moves nothing.
@@ -248,13 +249,35 @@ service answers both. Not yet seen: the phone staying online, a frame, a try, a 
 service's own fault is reported to the owner for the Zone Inspect thread; until it is cured the first
 asking after a start of the process drops a connected phone once (reload the phone's page).
 
+2026-12-18: the lift is given up (D45, protocol 7). The owner's complaint: J4 never reaches its place
+and the motors go off after 30 seconds. Read from the station's recordings (`20261217-175959`,
+`20261217-180410`, `20261218-065838`, all `move_timeout`): at rest J4 stood 2..4 degrees short of
+every target, always the same way, holding about 0.2 N*m of its 1.2, at 35..40 degrees C and a steady
+48 V, in position mode with no fault. kp 20 N*m per turn with the integral off (`ilimit` 0) leaves
+exactly that load as that error; the feedforward was 0.03 N*m at the motor and its sign was never
+proven. The 30 seconds are the process's own: arrival is judged within 0.5 degrees, and a move that
+does not arrive ends in `move_timeout`. Nothing was overheating and nothing was short of torque. I
+offered a larger `gravity_nm`, the integral on J4 or a higher kp; he chose to drop the fourth axis
+and keep the lens at one height, 130 mm, and said he will change the head's geometry.
+Made on branch `three-axes`, not on `main` and not on the station: three joints, a pose is
+`(x, y, yaw)`, no envelope, no `travel`, no `hold`, `park` or `gravity_nm`, no lift or park commands
+and no park step; a timed-out move and "Release motors" switch every motor off. The example file's
+`lens_ahead` 197.4 is what the old head gives with its bars set for 130 mm: my choice, so that the
+page's old model and the kinematics agree (docs/DEBT.md, 21); it is not a measurement of his new head.
+On the station that day: arm.json still has J4, and the service fails at start with `no_answer` for
+J4. A script of mine that only asks one controller and writes what it says is in the station's home
+folder (`~/j4_log.py`, not part of this project); it was not run.
+To do on the station with him, service stopped: convert arm.json (docs/OPERATIONS.md, "A file of the
+arm with the lift"; copy first as `~/arm.json.before-three-axes`), measure `lens_ahead` on the
+rebuilt head, find where the head meets link 2 and set J3's `min` and `max` inside that
+(docs/DEBT.md, 22), teach `inn` again.
+
 Next, in order:
 
-1. The rest of docs/FIRST_RUN.md when J3 and J4 are installed: ids, calibration before the
-   joints are coupled, zero and limits, the sign of `gravity_nm` on the lift; then remove
-   `absent`, set the full limits in arm.json and in the controllers, retune J2 with its link.
-   The bus contract passed on the station with the two joints
-   (`sudo ZI_HARDWARE=1 ./test.sh -k MoteusBus`, service stopped); run it again with four.
+1. The three-joint arm on the station (the paragraph of 2026-12-18 above), then the rest of
+   docs/FIRST_RUN.md: full limits in arm.json and in the controllers, retune J2 with its link.
+   The bus contract passed on the station with two joints
+   (`sudo ZI_HARDWARE=1 ./test.sh -k MoteusBus`, service stopped); run it again with three.
 2. On the station, watch the longest command gap with the browser open (docs/DEBT.md, 10).
 3. Done 2026-12-07 (D27): controller settings are kept in arm.json and read, written and
    taken on the Controllers tab. Not done from the page, on purpose: ids, calibration, zero.
