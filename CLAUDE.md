@@ -290,7 +290,9 @@ minutes of moves from the page (recording `20261218-144309-move_timeout`): J1 we
 -166..-39, J3 -90..128 degrees, about 25 moves ended in `arrived`, 48 V throughout, 34..38 degrees C,
 no fault, torque at most 2.1, 1.1 and 0.06 N*m. The last move ended in `move_timeout` and the motors
 went off: J3 stood 0.55 degrees from its target with 0.02..0.05 N*m (kp 20, no integral, arrival is
-within 0.5), the old complaint of J3. Offered again and not answered: J3 kp 60, kd 1.5. The longest
+within 0.5), the old complaint of J3. At his word, motors off, J3 is kp 60, kd 1.5 (were 20, 0.5), in
+arm.json and in the controller, written through the process and read back (copy before:
+`~/arm.json.before-j3-kp60`); not driven with them. The longest
 gap of the command cycle read 47 ms with his browser open (docs/DEBT.md, 10). arm.json was written
 by the process at 14:46; what changed then is not known. mousepad is closed. Not done: `lens_ahead`
 measured, J3's limits against link 2, `inn` taught again, the bus contract with three joints.
