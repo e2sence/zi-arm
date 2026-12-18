@@ -631,3 +631,16 @@ for `lens_height` (docs/DEBT.md, 21).
 Reopen when: zones need different scales and a second height cannot be had by another lens or
 phone; then a lift needs a drive that holds its weight without error (a gear or a screw, not a
 direct-drive motor with soft gains).
+
+## D46. A recording saved on request reaches the moment of the request (2026-12-18)
+
+The journal samples the arm twenty times a second and a recording used to end at the last sample.
+A recording asked for right after something happened (within 50 ms) did not hold it: the test
+`test_the_journal_records_saves_lists_and_loads` saved the moment it saw "arrived" and failed
+about one run in eight with no events in the recording. `journal_save` now takes a sample first,
+so the recording's zero is the moment of the request and what happened just before is in it. The
+rows are then not all 50 ms apart: the last one can follow its neighbour sooner.
+
+Found because a commit of the station's state went to `main` on a failed run: the test's result
+had been piped through `tail`, which hid it from `&&`. The result of `./test.sh` is never piped
+when a commit hangs on it.

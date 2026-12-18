@@ -93,7 +93,9 @@ def _recorder(session):
 
 async def journal_save(session, msg):
     label = str(msg.get("label", "")).strip() or "manual"
-    name, written = _recorder(session).save(label)
+    recorder = _recorder(session)
+    recorder.sample()                                  # up to this moment: what happened since the last sample is in it
+    name, written = recorder.save(label)
     await written
     return {"name": name}
 

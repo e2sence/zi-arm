@@ -36,7 +36,8 @@ Conventions:
    `lang/` and is tested in `web/tests/`; then look at the page in a real browser.
 3. `./test.sh` on every Python at hand (the suite is kept clean on 3.11, 3.13 and 3.15, with
    ResourceWarning as an error) and `node --test web/tests/*.test.mjs`.
-   Commit only after they pass: chain with `&&`, never `;`.
+   Commit only after they pass: chain with `&&`, never `;`, and never pipe `./test.sh` in that chain
+   (a pipe hides its result; D46).
 4. Update docs/PROTOCOL.md for any change of the HTTP interface (a test checks that every
    command and code is mentioned), docs/OPERATIONS.md for anything an operator or installer
    does differently.
@@ -306,7 +307,8 @@ process's torque cap (`torque` in arm.json) is 5.0 N*m on J1 and J2 (were 3.0 an
 `~/arm.json.before-torque50`; the service was restarted for it with the motors off. Not driven with
 it. Then at his word `servo.max_current_A` is 50 in all three controllers and in arm.json, written
 through the process with the motors off and read back (copy before: `~/arm.json.before-current50`).
-On 2026-12-16 the supply gave up at 30 A in two motors at stall: with 50 it will sooner. The longest
+On 2026-12-16 the supply gave up at 30 A in two motors at stall: with 50 it will sooner. D46 (a
+recording saved on request reaches the moment of the request) is on `main` and not on the station. The longest
 gap of the command cycle read 47 ms with his browser open (docs/DEBT.md, 10). arm.json was written
 by the process at 14:46; what changed then is not known. mousepad is closed. Not done: `lens_ahead`
 measured, J3's limits against link 2, `inn` taught again, the bus contract with three joints.

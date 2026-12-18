@@ -228,7 +228,7 @@ ends in a refusal. The newest 50 recordings are kept.
 
 | op | fields | effect |
 |---|---|---|
-| `journal_save` | `[label]` | save what is in memory now; replies `{"name"}` |
+| `journal_save` | `[label]` | save what is in memory, up to this moment (a sample is taken first, D46); replies `{"name"}` |
 | `journal_list` | | replies `{"names": [...]}`, newest first |
 
 A recording:

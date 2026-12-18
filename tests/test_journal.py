@@ -69,7 +69,7 @@ class Journal(unittest.TestCase):
         self.assertEqual(rec["columns"], COLUMNS)
         self.assertEqual(len(rec["rows"]), int(KEEP_S / PERIOD_S))
         self.assertEqual(rec["rows"][-1][0], 0.0)
-        self.assertAlmostEqual(rec["rows"][0][0], -(KEEP_S - PERIOD_S), places=2)
+        self.assertAlmostEqual(rec["rows"][0][0], -(KEEP_S - PERIOD_S), delta=PERIOD_S)    # saving takes a sample too
         t, q, target, pose, torque, mode, voltage, temperature = rec["rows"][-1]
         self.assertEqual((len(q), target, len(pose), len(torque), mode), (3, [None] * 3, 3, 3, ["off"] * 3))
         self.assertEqual((voltage, temperature), ([48.0] * 3, [25] * 3))
@@ -94,6 +94,16 @@ class Journal(unittest.TestCase):
         self.assertTrue(all(e["t"] <= 0 for e in rec["events"]))
         self.assertNotEqual(rec["rows"][0][1], rec["rows"][-1][1])       # the motion is in the rows
         self.assertEqual(rec["rows"][-1][5], ["position"] * 3)
+
+    def test_saving_on_request_holds_what_happened_since_the_last_sample(self):
+        async def body(s, archive, tick):
+            tick()
+            await commands.execute(s, {"op": "power"})           # between two samples
+            name = (await commands.execute(s, {"op": "journal_save"}))["name"]
+            return archive.saved[name]
+        rec = station(body)
+        self.assertEqual([(e["value"]["code"], e["t"]) for e in rec["events"]], [("powered", 0.0)])
+        self.assertEqual((len(rec["rows"]), rec["rows"][-1][0]), (2, 0.0))
 
     def test_a_failed_motion_saves_a_recording_by_itself_a_moment_later(self):
         async def body(s, archive, tick):
